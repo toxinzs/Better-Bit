@@ -2,7 +2,7 @@
 // Core Update or DLC pack landing, major for something that changes the
 // game in a fundamental way. Add a matching CHANGELOG entry (newest first)
 // whenever the version bumps - that's what WhatsNewModal reads from.
-export const APP_VERSION = "2.12.0";
+export const APP_VERSION = "2.13.0";
 
 export type ChangelogEntry = {
   version: string;
@@ -11,6 +11,16 @@ export type ChangelogEntry = {
 };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "2.13.0",
+    title: "Memories & Consequences",
+    highlights: [
+      "Your life now remembers things. Dropping out, getting fired, going bankrupt, a lottery win, a divorce, a lent-out loan, an arrest, a viral scandal, getting sober: the big moments are written down as memories",
+      "And they come back. Years later, a memory can trigger its own event: the old classmate who got the diploma you didn't, the boss who calls out of the blue, the friend you lent money to, the record that shows up on a background check, the old scandal resurfacing. What you did then is why this is happening now",
+      "A new Memories screen (Activities, under Growth) shows your life as a timeline with a net worth graph, a happiness graph and category filters. When something came back to find you, it says what it came back because of",
+      "The game-over screen now ends with your net worth graph and your turning points, so you can see how the life added up",
+    ],
+  },
   {
     version: "2.12.0",
     title: "People, Work & Money Polish",

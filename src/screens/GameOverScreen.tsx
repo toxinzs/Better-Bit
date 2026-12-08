@@ -12,6 +12,9 @@ import { fmt as fmtC } from "../data/social";
 import { creatorSummary } from "../engine/creator";
 import { lifeScore } from "../engine/achievements";
 import { lifeFromSpec, rollLifeSpec } from "../engine/randomLife";
+import NetWorthChart from "../components/NetWorthChart";
+import MemoryTimeline from "../components/MemoryTimeline";
+import { memoriesByAge } from "../engine/memory";
 
 export default function GameOverScreen() {
   const character = useGameStore((s) => s.character);
@@ -60,6 +63,20 @@ export default function GameOverScreen() {
             value={String(character.relationships.filter((r) => r.alive).length)}
           />
         </Card>
+
+        {(character.wealthHistory ?? []).length >= 2 && (
+          <Card>
+            <Text style={styles.sectionTitle}>How the money went</Text>
+            <NetWorthChart points={(character.wealthHistory ?? []).slice(-80)} />
+          </Card>
+        )}
+
+        {(character.memories ?? []).length > 0 && (
+          <Card>
+            <Text style={styles.sectionTitle}>Turning points</Text>
+            <MemoryTimeline character={character} memories={memoriesByAge(character)} compact />
+          </Card>
+        )}
 
         {Object.keys(character.achievements ?? {}).length > 0 && (
           <Card>

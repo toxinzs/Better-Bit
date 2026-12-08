@@ -68,6 +68,7 @@ export function ProfileMenu() {
         {character.currentSchool && <Row label="Attending" value={character.currentSchool} />}
         {character.social && character.social.channels.length > 0 && <Row label="Online" value={`${fameWord(character.social.fame)} · ${fmtC(totalFollowers(character))} followers · ${imageWord(character.social.image)}`} />}
         <Row label="Life score" value={`${lifeScore(character)} · ${Object.keys(character.achievements ?? {}).length} achievements`} />
+        <Row label="Memories" value={`${(character.memories ?? []).length} turning points`} />
         <Row label="Net worth" value={money(totalNetWorth(character, world))} />
         <Row label="Living in" value={`${cityOf(character).name}, ${region.label}`} />
         <Row label="Citizen of" value={(character.citizenships ?? [character.birthRegion ?? character.originRegion ?? "us"]).map((r) => COUNTRIES[r].demonym).join(", ")} />

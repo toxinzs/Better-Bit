@@ -7,6 +7,14 @@ system (`assets.ts`, `finance.ts`, `debt.ts`, `stocks.ts`, `taxes.ts`,
 `retirement.ts`, and whatever joins them next) that would otherwise get
 re-learned (or re-broken) every time a new financial system gets added.
 
+## Memories (v2.13)
+`memory.ts` owns `character.memories`. Never push to it by hand: call `remember(c, kind, text, cat, {who, cause, echo, unique})`.
+New memories come from (a) `RULES`, regexes over `yearLog` lines, run by `harvestNotices` (so a new event that logs
+"You were fired..." is remembered automatically; add a RULE when you add a new kind of turning point) and (b) `tickMemory`,
+state checks once a year. Consequence events live in `data/events/ripples.ts`, ids start with `ripple-` (that prefix is what
+gives them the draw nudge in `ageUp`), use `fresh()` to require an old-enough memory and mark it `used` so it fires once.
+Run `node --import ./scripts/register-ts.mjs scripts/test-ripples.mjs` after touching either.
+
 ## World-level vs character-level state
 
 Before adding a new field, ask: does this belong to *this one life*, or

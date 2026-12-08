@@ -1,4 +1,5 @@
 import { Character, Notice } from "../types";
+import { harvestMemories } from "./memory";
 
 // Some things you shouldn't have to dig through the life log to find out: a
 // layoff, a promotion, a visa decision, a bankruptcy. Anything the engine
@@ -88,6 +89,7 @@ export function notify(c: Character, title: string, text: string, icon: string, 
 // Scan lines the engine just wrote and queue headlines for the important ones.
 // Returns the lines that became headlines so callers can skip repeating them.
 export function harvestNotices(c: Character, from = 0): string[] {
+  harvestMemories(c, from);
   const lines = c.yearLog.slice(from);
   const used: string[] = [];
   const achievements: string[] = [];

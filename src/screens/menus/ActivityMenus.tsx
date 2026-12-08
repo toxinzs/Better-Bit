@@ -70,6 +70,7 @@ export function ActivitiesHub() {
       <SectionLabel>Fame</SectionLabel>
       <MenuRow icon="phone-portrait" color={colors.looks} title="Social media" summary={socialSummary} badge={(character.social?.inbox.length ?? 0) > 0 ? String(character.social?.inbox.length) : undefined} delay={190} onPress={() => push("social")} />
       <SectionLabel>Growth</SectionLabel>
+      <MenuRow icon="time" color={colors.gold} title="Memories" summary={(character.memories ?? []).length > 0 ? `${(character.memories ?? []).length} turning points · net worth graph` : "Your life, remembered"} delay={190} onPress={() => push("memories")} />
       <MenuRow icon="ribbon" color={colors.smarts} title="Lessons & Skills" summary={skills > 0 ? `${skills} skill${skills === 1 ? "" : "s"}` : "Learn something new"} delay={200} onPress={() => push("lessons")} />
       <MenuRow icon="trophy" color={colors.gold} title="Achievements" summary={`${Object.keys(character.achievements ?? {}).length} earned · life score ${lifeScore(character)}`} delay={220} onPress={() => push("achievements")} />
       <SectionLabel>The dark side</SectionLabel>

@@ -481,6 +481,20 @@ export type WorldSocial = {
   mood: string; // a line about what the internet's obsessed with this year
 };
 
+// ---- memories (v2.13) ----
+export type MemoryCat = "School" | "Work" | "Money" | "Love" | "Family" | "Trouble" | "Health" | "Fame" | "World";
+export type Memory = {
+  id: string;
+  kind: string; // what happened, in machine words: dropped_out, fired, bankruptcy, lent_money...
+  cat: MemoryCat;
+  age: number;
+  text: string; // how the timeline tells it
+  who?: string; // a person it involved
+  cause?: string; // id of the memory this one is an echo of
+  echo?: boolean; // it happened because of an earlier choice
+  used?: boolean; // a consequence event has already used it
+};
+
 export type Background = {
   wealthClass: WealthClass;
   parentValues: string; // one line of flavour about how the family sees the world
@@ -552,6 +566,7 @@ export type Character = {
   notices?: Notice[]; // queued headline popups (v2.8)
   social?: SocialState; // channels, fame, deals (v2.9)
   wealthHistory?: { age: number; nw: number }[]; // net worth at the end of each year (v2.12)
+  memories?: Memory[]; // turning points that can come back years later (v2.13)
   // ---- working life (v2.6) ----
   workMode?: "coast" | "steady" | "grind";
   // ---- body, mind and things to do (v2.7) ----

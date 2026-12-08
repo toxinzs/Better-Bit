@@ -15,6 +15,7 @@ import { getRegion } from "../data/regions";
 import { MIN_AGE_CONVERSATION, getLifeStage } from "./lifeStage";
 import { tickWorldState, hasActiveCondition, effectiveSalary } from "./worldState";
 import { tickCreator } from "./creator";
+import { tickMemory } from "./memory";
 import { tickSocialWorld } from "./socialWorld";
 import { ambientMessageTick } from "./relationships";
 import { addPerson, ensurePeople, newPerson, refreshCoworkers } from "./people";
@@ -112,6 +113,7 @@ export function totalNetWorth(c: Character, world: WorldState): number {
 function recordWealth(c: Character, world: WorldState): void {
   const h = (c.wealthHistory ??= []);
   const nw = Math.round(totalNetWorth(c, world));
+  tickMemory(c, nw);
   if (h.length && h[h.length - 1].age === c.age) h[h.length - 1].nw = nw;
   else h.push({ age: c.age, nw });
   if (h.length > 110) h.shift();
@@ -445,14 +447,19 @@ export function ageUp(c: Character, world: WorldState, opts: { skipRandomEvents?
       c.fullLog.push({ age: c.age, text });
     }
 
+    const due = choicePool.filter((e) => e.id.startsWith("ripple-"));
     const decision = nextDecisionEvent(c, world);
-    const quiet = !decision && !c.social?.crisis && Math.random() < (c.quietLastYear ? QUIET_AFTER_QUIET_CHANCE : QUIET_YEAR_CHANCE);
+    const quiet = !decision && !c.social?.crisis && due.length === 0 && Math.random() < (c.quietLastYear ? QUIET_AFTER_QUIET_CHANCE : QUIET_YEAR_CHANCE);
     c.quietLastYear = quiet;
     if (decision) {
       pendingEvent = decision;
     } else if (quiet) {
       const lines = QUIET_LINES[getLifeStage(c.age)] ?? QUIET_LINES.adult;
       c.yearLog.push(lines[randomInt(0, lines.length - 1)]);
+    } else if (due.length > 0 && Math.random() < 0.45) {
+      // something you did years ago comes back: these get a nudge ahead of the ordinary draw, and
+      // they interrupt a fast-forward, since they're the payoff for earlier choices
+      pendingEvent = pickWeighted(due);
     } else if (opts.skipRandomEvents && !choicePool.some((e) => e.id === "creator-backlash")) {
       c.quietLastYear = true;
     } else {
