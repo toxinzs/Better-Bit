@@ -258,7 +258,10 @@ export type AgeUpResult = {
   pendingEvent?: LifeEvent;
 };
 
-export function ageUp(c: Character, world: WorldState): AgeUpResult {
+// `skipRandomEvents` is for fast-forward: the year still happens (auto events, the life log, every
+// system's tick) but an ordinary random choice popup isn't drawn, so only things that really need
+// an answer (a funeral, a pregnancy decision, a controversy) interrupt it.
+export function ageUp(c: Character, world: WorldState, opts: { skipRandomEvents?: boolean } = {}): AgeUpResult {
   ensurePeople(c);
   ensureSchool(c);
   ensureHigher(c);
@@ -440,6 +443,8 @@ export function ageUp(c: Character, world: WorldState): AgeUpResult {
     } else if (quiet) {
       const lines = QUIET_LINES[getLifeStage(c.age)] ?? QUIET_LINES.adult;
       c.yearLog.push(lines[randomInt(0, lines.length - 1)]);
+    } else if (opts.skipRandomEvents && !choicePool.some((e) => e.id === "creator-backlash")) {
+      c.quietLastYear = true;
     } else {
       // a live controversy always gets its moment; otherwise it's a weighted draw
       pendingEvent = choicePool.find((e) => e.id === "creator-backlash") ?? pickWeighted(choicePool);

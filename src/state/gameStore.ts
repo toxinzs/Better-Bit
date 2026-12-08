@@ -125,7 +125,7 @@ type GameState = {
   // begin with a character the creation flow already built (so the family
   // revealed on screen is the one you actually get)
   beginLife: (character: Character) => void;
-  ageUp: () => void;
+  ageUp: (fast?: boolean) => void;
   chooseEventOption: (choiceIndex: number) => void;
   clearActionResult: () => void;
   dismissNotice: (id: string) => void;
@@ -360,11 +360,11 @@ export const useGameStore = create<GameState>((set, get) => {
       persist(character, "home", get().worldState);
     },
 
-    ageUp: () => {
+    ageUp: (fast = false) => {
       const character = get().character;
       const worldState = get().worldState;
       if (!character || !character.alive) return;
-      const result = engineAgeUp(character, worldState);
+      const result = engineAgeUp(character, worldState, { skipRandomEvents: fast });
       if (result.died) {
         set({ character: { ...character }, worldState: { ...worldState }, screen: "gameover", actionResultLines: null });
         persist(character, "gameover", worldState);
@@ -585,8 +585,19 @@ export const useGameStore = create<GameState>((set, get) => {
         const s = get();
         if (s.screen !== "home" || !s.character || !s.character.alive) break;
         // something is waiting on the player: stop here so nothing gets skipped
-        if (s.pendingEvent || s.character.pendingBabyId || (s.character.notices ?? []).length > 0) break;
-        get().ageUp();
+        if (s.pendingEvent || s.character.pendingBabyId) break;
+        // bad news and warnings stop the run; good news waits in the queue
+        if ((s.character.notices ?? []).some((n) => n.tone === "bad" || n.tone === "warn")) break;
+        get().ageUp(true);
+      }
+      // a long run shouldn't leave a wall of pop-ups: keep the last few happy headlines (they're in the life log anyway)
+      const c = get().character;
+      if (c && (c.notices ?? []).length > 4) {
+        const keep = (c.notices ?? []).filter((n) => n.tone === "bad" || n.tone === "warn");
+        const rest = (c.notices ?? []).filter((n) => n.tone !== "bad" && n.tone !== "warn").slice(-3);
+        c.notices = [...keep, ...rest];
+        set({ character: { ...c } });
+        persist(c, get().screen, get().worldState);
       }
     },
 

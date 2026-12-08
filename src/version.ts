@@ -2,7 +2,7 @@
 // Core Update or DLC pack landing, major for something that changes the
 // game in a fundamental way. Add a matching CHANGELOG entry (newest first)
 // whenever the version bumps - that's what WhatsNewModal reads from.
-export const APP_VERSION = "2.11.0";
+export const APP_VERSION = "2.11.1";
 
 export type ChangelogEntry = {
   version: string;
@@ -11,6 +11,14 @@ export type ChangelogEntry = {
 };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "2.11.1",
+    title: "Fast-forward fix",
+    highlights: [
+      "Fixed the +5 years, +10 years and 'Until something happens' buttons, which stopped after a single year. Nearly every year drew a random choice pop-up, and any pop-up stopped the run. Now a fast-forward skips ordinary random choices (they're skipped, not chosen for you) and only stops for things that really need you: a funeral or other life decision, a controversy, bad news like a health scare or a layoff, and death",
+      "Good-news headlines from a long run wait for you after it ends, and only the last few are shown so you don't get a wall of pop-ups. Everything is still in your life log",
+    ],
+  },
   {
     version: "2.11.0",
     title: "Living Scenes & Random Lives",
