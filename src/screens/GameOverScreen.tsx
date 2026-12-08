@@ -1,21 +1,25 @@
-import React from "react";
-import { SafeAreaView, ScrollView, StyleSheet, Text, View } from "react-native";
+import React, { useRef } from "react";
+import { Animated, SafeAreaView, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useGameStore } from "../state/gameStore";
 import Card from "../components/Card";
 import Button from "../components/Button";
 import { colors, fonts, fontSize, spacing } from "../theme";
 import { totalNetWorth } from "../engine/lifeEngine";
-import Avatar from "../components/Avatar";
+import LifeScene from "../components/LifeScene";
 import { ACHIEVEMENTS, achievementDef } from "../data/achievements";
 import { fmt as fmtC } from "../data/social";
 import { creatorSummary } from "../engine/creator";
 import { lifeScore } from "../engine/achievements";
+import { lifeFromSpec, rollLifeSpec } from "../engine/randomLife";
 
 export default function GameOverScreen() {
   const character = useGameStore((s) => s.character);
   const worldState = useGameStore((s) => s.worldState);
   const restart = useGameStore((s) => s.restart);
+  const beginLife = useGameStore((s) => s.beginLife);
+
+  const zeroScroll = useRef(new Animated.Value(0)).current;
 
   if (!character) return null;
 
@@ -23,8 +27,8 @@ export default function GameOverScreen() {
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={styles.scroll}>
         <View style={styles.headerWrap}>
-          <View style={styles.badge}>
-            <Avatar character={character} size={52} />
+          <View style={{ width: "100%" }}>
+            <LifeScene character={character} world={worldState} scrollY={zeroScroll} ending />
           </View>
           <Text style={styles.title}>End of the line</Text>
           <Text style={styles.subtitle}>
@@ -79,7 +83,8 @@ export default function GameOverScreen() {
           ))}
         </Card>
 
-        <Button label="Start a new life" icon="refresh" variant="primary" size="lg" onPress={restart} style={styles.restartBtn} />
+        <Button label="Live another random life" icon="dice" variant="primary" size="lg" onPress={() => beginLife(lifeFromSpec(rollLifeSpec()))} style={styles.restartBtn} />
+        <Button label="Create a new life" icon="create" variant="secondary" size="lg" onPress={restart} style={styles.restartBtn} />
       </ScrollView>
     </SafeAreaView>
   );

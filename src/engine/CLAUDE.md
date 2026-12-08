@@ -225,3 +225,13 @@ to `hydrate` must also be added there. `ageUpMany` must never skip a decision: i
 or add a pattern in `data/eventScenes.ts`. Avatars read `job.field`, `inJail`,
 `educationStage` and `social.fame` straight off the character; add an outfit in
 `outfitFor` / `outfitUnder` / `outfitOver`.
+
+## Scenes and random lives (v2.11)
+
+`LifeScene` takes the Life tab's `scrollY` (an `Animated.Value`) and moves its SVG layers by it
+(`shift(factor)`); pass a fresh `new Animated.Value(0)` anywhere else. A new place is a new
+case in `settingFor` and `Place`: draw it with the same hand-placed shapes (buildings on the
+right at x 230-390, props on the left at x 40-140, the figure stands at x 200). Sky palettes are
+per age bucket in `skyFor`; keep any new colours readable in both the day and the dark
+overlay. Starting a life from code: `beginLife(lifeFromSpec(rollLifeSpec()))`. Avatars take a
+`blink` prop and use per-colour gradient ids, so don't reuse those ids for anything else.

@@ -1,5 +1,7 @@
-import React, { useState } from "react";
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import React, { useEffect, useRef, useState } from "react";
+import { Animated, Easing, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import LifeScene from "../../components/LifeScene";
+import { settings } from "../../settings";
 import { Ionicons } from "@expo/vector-icons";
 import { useGameStore } from "../../state/gameStore";
 import GradientBg from "../../components/GradientBg";
@@ -69,6 +71,31 @@ function history(c: Character): YearRecord[] {
   return [...byAge.entries()].map(([age, lines]) => ({ age, lines })).sort((a, b) => b.age - a.age);
 }
 
+// the big age number rolls up like an odometer when a year passes
+function AgeRoll({ value }: { value: number }) {
+  const prev = useRef(value);
+  const roll = useRef(new Animated.Value(1)).current;
+  const [shown, setShown] = useState({ from: value, to: value });
+  useEffect(() => {
+    if (prev.current === value) return;
+    setShown({ from: prev.current, to: value });
+    prev.current = value;
+    if (settings.reduceMotion) {
+      roll.setValue(1);
+      return;
+    }
+    roll.setValue(0);
+    Animated.timing(roll, { toValue: 1, duration: 520, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+  }, [value, roll]);
+  const H = 56;
+  return (
+    <View style={{ height: H, overflow: "hidden" }}>
+      <Animated.Text style={[styles.heroAge, { position: "absolute", left: 0, top: 0, opacity: roll.interpolate({ inputRange: [0, 0.7], outputRange: [1, 0], extrapolate: "clamp" }), transform: [{ translateY: roll.interpolate({ inputRange: [0, 1], outputRange: [0, -H] }) }] }]}>{shown.from}</Animated.Text>
+      <Animated.Text style={[styles.heroAge, { transform: [{ translateY: roll.interpolate({ inputRange: [0, 1], outputRange: [H, 0] }) }] }]}>{shown.to}</Animated.Text>
+    </View>
+  );
+}
+
 const PAGE = 10;
 
 // quick filters for a long life story, matched on the same icon kinds the feed already uses
@@ -90,6 +117,7 @@ export default function LifeTab() {
   const worldState = useGameStore((s) => s.worldState);
   const [shown, setShown] = useState(PAGE);
   const [filter, setFilter] = useState<string>("all");
+  const scrollY = useRef(new Animated.Value(0)).current;
 
   if (!character) return null;
 
@@ -106,12 +134,17 @@ export default function LifeTab() {
   const news = [...worldState.log];
 
   return (
-    <ScrollView contentContainerStyle={styles.scroll}>
+    <Animated.ScrollView
+      contentContainerStyle={styles.scroll}
+      scrollEventThrottle={16}
+      onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: true })}
+    >
+      <LifeScene character={character} world={worldState} scrollY={scrollY} />
       <FadeInUp key={`hero-${character.age}`} distance={20} duration={420}>
       <GradientBg id="lifeHero" from={mixColors(colors.gradLife, stageTint(character.age), colors.mode === "light" ? 0.2 : 0.28)} to={colors.surface} radius={radii.lg} style={styles.hero}>
         <View style={styles.heroTop}>
           <View>
-            <Text style={styles.heroAge}>{character.age}</Text>
+            <AgeRoll value={character.age} />
             <Text style={styles.heroAgeLabel}>{character.age === 1 ? "year old" : "years old"}</Text>
           </View>
           <View style={styles.heroMeta}>
@@ -212,7 +245,7 @@ export default function LifeTab() {
           <Text style={styles.emptyText}>Tap Age Up to live your first year. Everything that happens will be written down right here.</Text>
         </Card>
       )}
-    </ScrollView>
+    </Animated.ScrollView>
   );
 }
 

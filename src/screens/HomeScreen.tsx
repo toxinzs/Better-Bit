@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { creatorLabel } from "../engine/creatorCore";
-import { Animated, Platform, Pressable, SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Animated, Easing, Platform, Pressable, SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useGameStore } from "../state/gameStore";
 import EventModal from "../components/EventModal";
@@ -78,12 +78,21 @@ export default function HomeScreen() {
 
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(0)).current;
+  const prevStack = useRef(stack.length);
+  const fromX = useRef(0);
+  const fromY = useRef(14);
+  // opening a menu slides it in from the right, going back slides it in from the left, and
+  // switching tabs fades up
   useEffect(() => {
+    const dir = stack.length > prevStack.current ? 1 : stack.length < prevStack.current ? -1 : 0;
+    prevStack.current = stack.length;
+    fromX.current = dir * 38;
+    fromY.current = dir === 0 ? 14 : 0;
     fadeAnim.setValue(0);
     slideAnim.setValue(0);
     Animated.parallel([
-      Animated.timing(fadeAnim, { toValue: 1, duration: 260, useNativeDriver: true }),
-      Animated.spring(slideAnim, { toValue: 1, friction: 9, tension: 70, useNativeDriver: true }),
+      Animated.timing(fadeAnim, { toValue: 1, duration: settings.reduceMotion ? 0 : 240, useNativeDriver: true }),
+      Animated.spring(slideAnim, { toValue: 1, friction: 9, tension: 85, useNativeDriver: true }),
     ]).start();
   }, [tab, stack.length, fadeAnim, slideAnim]);
 
@@ -237,7 +246,7 @@ export default function HomeScreen() {
       <Animated.View
         style={[
           styles.tabContent,
-          { opacity: fadeAnim, transform: [{ translateY: slideAnim.interpolate({ inputRange: [0, 1], outputRange: [14, 0] }) }] },
+          { opacity: fadeAnim, transform: [{ translateX: slideAnim.interpolate({ inputRange: [0, 1], outputRange: [fromX.current, 0] }) }, { translateY: slideAnim.interpolate({ inputRange: [0, 1], outputRange: [fromY.current, 0] }) }] },
         ]}
       >
         {stack.length > 0 ? (
@@ -296,12 +305,7 @@ export default function HomeScreen() {
       </View>
 
       {confetti > 0 && <Confetti key={confetti} />}
-      {milestone && (
-        <FadeInUp key={milestone} distance={-18} style={styles.milestone}>
-          <Ionicons name="gift" size={16} color={colors.gold} />
-          <Text style={styles.milestoneText}>{milestone}</Text>
-        </FadeInUp>
-      )}
+      {milestone && <MilestoneCard key={milestone} age={character.age} label={milestone} />}
 
       {(character.notices ?? []).length > 0 && !character.pendingBabyId ? (
         <NoticeModal key={character.notices![0].id} notice={character.notices![0]} remaining={character.notices!.length - 1} onClose={() => dismissNotice(character.notices![0].id)} />
@@ -317,6 +321,31 @@ export default function HomeScreen() {
         <TextThreadModal relationship={viewingThread} onClose={() => setViewingThreadId(null)} />
       )}
     </SafeAreaView>
+  );
+}
+
+// The big birthdays get a proper moment: the number swells in over a soft glow and settles out again.
+function MilestoneCard({ age, label }: { age: number; label: string }) {
+  const v = useRef(new Animated.Value(0)).current;
+  const spin = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (settings.reduceMotion) {
+      v.setValue(1);
+      return;
+    }
+    Animated.spring(v, { toValue: 1, friction: 6, tension: 90, useNativeDriver: true }).start();
+    Animated.loop(Animated.timing(spin, { toValue: 1, duration: 2200, easing: Easing.inOut(Easing.sin), useNativeDriver: true })).start();
+  }, [v, spin]);
+  const tint = stageTint(age);
+  return (
+    <View style={styles.milestoneWrap} pointerEvents="none">
+      <Animated.View style={[styles.milestoneCard, { borderColor: tint + "aa", opacity: v, transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }) }, { translateY: v.interpolate({ inputRange: [0, 1], outputRange: [24, 0] }) }] }]}>
+        <Animated.View style={[styles.milestoneGlow, { backgroundColor: tint, transform: [{ scale: spin.interpolate({ inputRange: [0, 0.5, 1], outputRange: [1, 1.18, 1] }) }] }]} />
+        <Ionicons name="gift" size={22} color={colors.gold} />
+        <Text style={[styles.milestoneNum, { color: tint }]}>{age}</Text>
+        <Text style={styles.milestoneText}>{label}</Text>
+      </Animated.View>
+    </View>
   );
 }
 
@@ -360,20 +389,37 @@ const styles = StyleSheet.create({
     right: 6,
     top: -14,
   },
-  milestone: {
+  milestoneWrap: {
     position: "absolute",
-    top: 92,
-    alignSelf: "center",
-    flexDirection: "row",
+    top: 96,
+    left: 0,
+    right: 0,
     alignItems: "center",
-    gap: 8,
-    backgroundColor: colors.surfaceRaised,
-    borderWidth: 1,
-    borderColor: colors.gold + "88",
-    borderRadius: radii.pill,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm + 2,
     zIndex: 60,
+  },
+  milestoneCard: {
+    alignItems: "center",
+    gap: 2,
+    backgroundColor: colors.surface,
+    borderWidth: 1.5,
+    borderRadius: radii.xl,
+    paddingHorizontal: spacing.xl + 8,
+    paddingVertical: spacing.md,
+    overflow: "hidden",
+    minWidth: 190,
+  },
+  milestoneGlow: {
+    position: "absolute",
+    width: 150,
+    height: 150,
+    top: -34,
+    opacity: 0.16,
+    borderRadius: 75,
+  },
+  milestoneNum: {
+    fontFamily: fonts.extraBold,
+    fontSize: 44,
+    lineHeight: 48,
   },
   milestoneText: {
     color: colors.textPrimary,

@@ -1,5 +1,5 @@
 import React from "react";
-import Svg, { Circle, Ellipse, G, Line, Path, Rect } from "react-native-svg";
+import Svg, { Circle, Defs, Ellipse, G, Line, LinearGradient, Path, RadialGradient, Rect, Stop } from "react-native-svg";
 import { Character, Gender, RegionKey, RelationType } from "../types";
 import { EYE_COLORS, appearanceFromSeed } from "../data/appearance";
 
@@ -254,11 +254,13 @@ export default function Avatar({
   size = 64,
   ring,
   mood = "happy",
+  blink = false,
 }: {
   character: AvatarChar;
   size?: number;
   ring?: string;
   mood?: Mood;
+  blink?: boolean;
 }) {
   const seed = character.avatarSeed ?? 0;
   const ap = character.appearance ?? appearanceFromSeed(seed, character.gender, character.originRegion);
@@ -286,21 +288,41 @@ export default function Avatar({
 
   return (
     <Svg width={size} height={size} viewBox="0 0 64 64">
+      <Defs>
+        <RadialGradient id={`face-${skin.slice(1)}`} cx="38%" cy="30%" r="75%">
+          <Stop offset="0" stopColor="#ffffff" stopOpacity={0.2} />
+          <Stop offset="0.55" stopColor="#ffffff" stopOpacity={0} />
+          <Stop offset="1" stopColor="#3a1f10" stopOpacity={0.2} />
+        </RadialGradient>
+        <LinearGradient id={`cloth-${shirt.slice(1)}`} x1="0" y1="0" x2="0" y2="1">
+          <Stop offset="0" stopColor="#ffffff" stopOpacity={0.16} />
+          <Stop offset="1" stopColor="#000000" stopOpacity={0.24} />
+        </LinearGradient>
+        <LinearGradient id={`neck-${skin.slice(1)}`} x1="0" y1="0" x2="0" y2="1">
+          <Stop offset="0" stopColor="#2a140a" stopOpacity={0.34} />
+          <Stop offset="0.6" stopColor="#2a140a" stopOpacity={0.05} />
+        </LinearGradient>
+      </Defs>
       {ring && <Circle cx={32} cy={32} r={31} fill="none" stroke={ring} strokeWidth={2} />}
       <G transform={`translate(${32 - 32 * k} ${64 - 64 * k}) scale(${k})`}>
         {/* back hair sits behind the shoulders */}
         {hairBack(style, hairColor)}
         {/* shoulders / shirt */}
         <Rect x={32 - shoulderW / 2} y={46} width={shoulderW} height={22} rx={13} fill={shirt} />
+        <Rect x={32 - shoulderW / 2} y={46} width={shoulderW} height={22} rx={13} fill={`url(#cloth-${shirt.slice(1)})`} />
         {outfitUnder(outfit.kind, shoulderW)}
         {/* neck */}
         <Rect x={27} y={38} width={10} height={11} rx={4} fill={skin} />
+        <Rect x={27} y={38} width={10} height={11} rx={4} fill={`url(#neck-${skin.slice(1)})`} />
         {outfitOver(outfit.kind)}
         {/* ears */}
         <Circle cx={18.2} cy={27} r={2.6} fill={skin} />
         <Circle cx={45.8} cy={27} r={2.6} fill={skin} />
         {/* head */}
         <Circle cx={32} cy={26} r={headR} fill={skin} />
+        <Circle cx={32} cy={26} r={headR} fill={`url(#face-${skin.slice(1)})`} />
+        <Ellipse cx={24.4} cy={31.2} rx={3.2} ry={2} fill="#ff6f7d" opacity={mood === "sad" ? 0.06 : 0.16} />
+        <Ellipse cx={39.6} cy={31.2} rx={3.2} ry={2} fill="#ff6f7d" opacity={mood === "sad" ? 0.06 : 0.16} />
         {/* nose */}
         <Path d="M32 28.5 Q30.8 31 32.4 31.2" stroke={dark} strokeWidth={0.9} fill="none" opacity={0.28} strokeLinecap="round" />
         {ap.freckles && [[26, 30], [28.6, 31.2], [24.6, 31.4], [37.4, 30], [35.4, 31.2], [39.4, 31.4]].map(([x, y], i) => (
@@ -331,6 +353,14 @@ export default function Avatar({
         <Circle cx={37} cy={eyeY} r={eyeR * 0.5} fill={dark} />
         <Circle cx={27.7} cy={eyeY - 0.7} r={0.5} fill="#ffffff" />
         <Circle cx={37.7} cy={eyeY - 0.7} r={0.5} fill="#ffffff" />
+        {blink && (
+          <>
+            <Ellipse cx={27} cy={eyeY} rx={eyeR + 1.2} ry={eyeR + 0.9} fill={skin} />
+            <Ellipse cx={37} cy={eyeY} rx={eyeR + 1.2} ry={eyeR + 0.9} fill={skin} />
+            <Path d={`M${27 - eyeR - 0.6} ${eyeY + 0.2} Q27 ${eyeY + 1.6} ${27 + eyeR + 0.6} ${eyeY + 0.2}`} stroke={dark} strokeWidth={0.9} fill="none" strokeLinecap="round" opacity={0.7} />
+            <Path d={`M${37 - eyeR - 0.6} ${eyeY + 0.2} Q37 ${eyeY + 1.6} ${37 + eyeR + 0.6} ${eyeY + 0.2}`} stroke={dark} strokeWidth={0.9} fill="none" strokeLinecap="round" opacity={0.7} />
+          </>
+        )}
         {health < 40 && (
           <>
             <Path d="M24.5 29.6 Q27 31.2 29.5 29.6" stroke="#6b5a8a" strokeWidth={1} fill="none" opacity={0.35} />

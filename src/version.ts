@@ -2,7 +2,7 @@
 // Core Update or DLC pack landing, major for something that changes the
 // game in a fundamental way. Add a matching CHANGELOG entry (newest first)
 // whenever the version bumps - that's what WhatsNewModal reads from.
-export const APP_VERSION = "2.10.0";
+export const APP_VERSION = "2.11.0";
 
 export type ChangelogEntry = {
   version: string;
@@ -11,6 +11,18 @@ export type ChangelogEntry = {
 };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "2.11.0",
+    title: "Living Scenes & Random Lives",
+    highlights: [
+      "Random life: one tap on the start screen rolls everything (name, gender, country and city, family, looks) and shows it as a birth card. Begin it, roll another, or switch to customising. Game over now offers 'Live another random life' too",
+      "A living scene sits at the top of your Life tab. You stand in the place your life is in right now (home, school, campus, office, hospital, shop, studio, cottage, or prison), and the sky runs from sunrise to starlight as you age, with the sun crossing the sky over a whole life, drifting clouds, a gloomy sky in a recession and layers that slide at different speeds as you scroll",
+      "Avatars have real shading now: soft light and shadow on the face, blush, shaded clothes and necks, and they breathe and blink in the scene",
+      "Menus slide in from the right and back out to the left, instead of just fading",
+      "The big age number rolls over like an odometer when a year passes, and big birthdays (18, 30, 65...) get a proper pop-up card",
+      "The game-over screen shows your last scene at dusk with a candle burning",
+    ],
+  },
   {
     version: "2.10.0",
     title: "Quality of Life & Looks",

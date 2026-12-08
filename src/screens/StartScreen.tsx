@@ -15,6 +15,7 @@ import {
 import { CLASSES } from "../data/traits";
 import { quirkDef } from "../data/traits";
 import { createCharacter } from "../engine/lifeEngine";
+import { LifeSpec, rollLifeSpec } from "../engine/randomLife";
 import { ageOf } from "../engine/people";
 import { APP_VERSION } from "../version";
 import { colors, fonts, fontSize, mixColors, radii, spacing } from "../theme";
@@ -136,6 +137,7 @@ export default function StartScreen() {
   const [showWhatsNew, setShowWhatsNew] = useState(false);
   const [showThemes, setShowThemes] = useState(false);
   const [showLoad, setShowLoad] = useState(false);
+  const [revealKey, setRevealKey] = useState(0);
 
   const setApp = (patch: Partial<Appearance>) => setAppearance((a) => ({ ...a, ...patch }));
   const rerollLook = () => setAppearance(appearanceFromSeed((Math.random() * 999983) | 0, gender, region));
@@ -147,6 +149,23 @@ export default function StartScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [firstName, lastName, gender, region, seed, nonce, cityKey],
   );
+
+  const applySpec = (sp: LifeSpec) => {
+    setGender(sp.gender);
+    setRegion(sp.region);
+    setCityKey(sp.cityKey);
+    setFirstName(sp.firstName);
+    setLastName(sp.lastName);
+    setSeed(sp.seed);
+    setAppearance(sp.appearance);
+    setNonce((n) => n + 1);
+  };
+  // roll the whole life at once and show it as a birth card you can accept, reroll or customise
+  const rollRandom = () => {
+    applySpec(rollLifeSpec());
+    setRevealKey((k) => k + 1);
+    setStep(-2);
+  };
 
   const begin = () => {
     family.appearance = appearance;
@@ -161,6 +180,65 @@ export default function StartScreen() {
     setRegion(r);
     setAppearance(appearanceFromSeed(seed, gender, r));
   };
+
+  if (step === -2) {
+    const m = family.relationships.find((r) => r.type === "mother");
+    const f = family.relationships.find((r) => r.type === "father");
+    const kls = CLASSES[family.background!.wealthClass];
+    const city = cityByKey(family.birthCity);
+    const word = gender === "female" ? "It's a girl!" : gender === "male" ? "It's a boy!" : "Welcome, little one!";
+    return (
+      <SafeAreaView style={styles.root}>
+        <GradientBg id="startReveal" from={colors.gradStart} to={colors.background} radius={0} vertical style={StyleSheet.absoluteFill} />
+        <Orb size={240} color={colors.primary} x="-16%" y="4%" delay={0} />
+        <Orb size={190} color={colors.looks} x="64%" y="30%" delay={1200} />
+        <ScrollView contentContainerStyle={styles.revealBody} showsVerticalScrollIndicator={false}>
+          <FadeInUp key={`r-${revealKey}`} distance={22} duration={420}>
+            <Text style={styles.revealKicker}>{word}</Text>
+            <View style={[styles.previewWrapLg, { borderColor: stageTint(1) + "cc", backgroundColor: mixColors(colors.surfaceRaised, stageTint(1), 0.2) }]}>
+              <Avatar character={{ gender, originRegion: region, avatarSeed: seed, appearance, age: 1 }} size={150} />
+            </View>
+            <Text style={styles.confirmName}>{firstName} {lastName}</Text>
+            <Text style={[styles.hint, { textAlign: "center", marginBottom: spacing.lg }]}>Born in {city?.name}, {REGIONS[region].label} {FLAGS[region]}</Text>
+          </FadeInUp>
+          <FadeInUp key={`c-${revealKey}`} delay={220} distance={18}>
+            <Card>
+              <Text style={styles.cardKicker}>The family you're born into</Text>
+              <Text style={[styles.classTitle, { color: colors.primary }]}>{kls.label}</Text>
+              <Text style={styles.cardText}>{kls.blurb}</Text>
+              <Text style={[styles.cardText, { fontFamily: fonts.semiBold, marginTop: spacing.sm }]}>"{family.background!.parentValues}"</Text>
+            </Card>
+          </FadeInUp>
+          <FadeInUp key={`p-${revealKey}`} delay={340} distance={18}>
+            <View style={styles.parentsRow}>
+              {[m, f].map((p) => p && (
+                <Card key={p.id} style={styles.parentMini}>
+                  <Ionicons name={p.gender === "female" ? "woman" : "man"} size={22} color={colors.looks} />
+                  <Text style={styles.parentName} numberOfLines={1}>{p.name}</Text>
+                  <Text style={styles.regionSub} numberOfLines={1}>{p.type === "mother" ? "Mother" : "Father"} · {ageOf(family, p)}</Text>
+                  <Text style={styles.regionSub} numberOfLines={1}>{p.job}</Text>
+                </Card>
+              ))}
+            </View>
+          </FadeInUp>
+          <FadeInUp key={`q-${revealKey}`} delay={460} distance={18}>
+            <Card>
+              <Text style={styles.cardKicker}>Born with</Text>
+              <Text style={styles.cardText}>{family.quirks!.map((q) => quirkDef(q)?.label ?? q).join(" · ")}</Text>
+            </Card>
+          </FadeInUp>
+        </ScrollView>
+        <View style={styles.revealFooter}>
+          <Button label="Begin this life" icon="sparkles" variant="primary" size="lg" onPress={begin} style={styles.wide} />
+          <View style={styles.revealSecondary}>
+            <Button label="Roll another" icon="dice" variant="secondary" onPress={rollRandom} />
+            <Button label="Customise" icon="create" variant="ghost" onPress={() => setStep(0)} />
+            <Button label="Back" variant="ghost" onPress={() => setStep(-1)} />
+          </View>
+        </View>
+      </SafeAreaView>
+    );
+  }
 
   if (step < 0) {
     return (
@@ -181,7 +259,8 @@ export default function StartScreen() {
             <Text style={styles.subtitle}>A life, from birth.</Text>
           </View>
           <LifeCarousel gender={gender} region={region} seed={seed} appearance={appearance} />
-          <Button label="Start a new life" icon="arrow-forward" variant="primary" size="lg" onPress={() => setStep(0)} style={styles.wide} />
+          <Button label="Random life" icon="dice" variant="primary" size="lg" onPress={rollRandom} style={styles.wide} />
+          <Button label="Create my own" icon="create" variant="secondary" size="lg" onPress={() => setStep(0)} style={styles.wideGap} />
           <TouchableOpacity accessibilityRole="button" activeOpacity={0.7} onPress={() => setShowLoad(true)} style={styles.loadRow}>
             <Ionicons name="download" size={14} color={colors.textSecondary} />
             <Text style={styles.loadText}>Load a saved life</Text>
@@ -455,6 +534,12 @@ const styles = StyleSheet.create({
   loadRow: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: spacing.md, padding: spacing.sm },
   loadText: { color: colors.textSecondary, fontFamily: fonts.semiBold, fontSize: fontSize.md },
   loadTitle: { color: colors.textPrimary, fontFamily: fonts.extraBold, fontSize: fontSize.xl, marginBottom: spacing.sm },
+  revealBody: { zIndex: 1, padding: spacing.lg, paddingBottom: spacing.xl, width: "100%", maxWidth: 480, alignSelf: "center" },
+  revealKicker: { color: colors.gold, fontFamily: fonts.extraBold, fontSize: fontSize.xl, textAlign: "center", marginBottom: spacing.md, letterSpacing: 0.5 },
+  revealFooter: { zIndex: 1, padding: spacing.lg, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.surface, alignItems: "center", gap: spacing.sm },
+  revealSecondary: { flexDirection: "row", gap: spacing.sm, flexWrap: "wrap", justifyContent: "center" },
+  parentsRow: { flexDirection: "row", gap: spacing.md },
+  parentMini: { flex: 1, alignItems: "center", gap: 2 },
   logoWrap: { alignItems: "center", marginBottom: spacing.xl },
   logoBadge: { width: 56, height: 56, borderRadius: radii.xl, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center", marginBottom: spacing.md },
   title: { fontSize: fontSize.display, fontFamily: fonts.extraBold, color: colors.textPrimary },
@@ -468,6 +553,7 @@ const styles = StyleSheet.create({
     overflow: "hidden", alignItems: "center", justifyContent: "center", alignSelf: "center", marginBottom: spacing.md,
   },
   wide: { width: "100%", maxWidth: 340, alignSelf: "center" },
+  wideGap: { width: "100%", maxWidth: 340, alignSelf: "center", marginTop: spacing.sm },
   versionRow: { marginTop: spacing.lg, padding: spacing.sm },
   versionText: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: fontSize.sm },
 
