@@ -16,7 +16,7 @@ export type MenuId =
   | "place" | "move" | "movecity" | "rent" | "budget"
   | "social" | "newchannel" | "channel" | "socialfeed" | "inbox" | "deals" | "analytics" | "trending" | "team" | "createpost" | "settings"
   | "peopleGroup"
-  | "profile" | "statDetail" | "memories";
+  | "profile" | "statDetail" | "memories" | "person" | "relmap";
 
 export type Route = { id: MenuId; params?: Record<string, string | number | undefined> };
 

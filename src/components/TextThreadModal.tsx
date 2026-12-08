@@ -5,7 +5,7 @@ import { Relationship } from "../types";
 import { colors, fonts, fontSize, radii, spacing } from "../theme";
 
 // The message history with someone. Everything you can *do* with a person -
-// texting, calling, gifts, the ex options - lives on their PersonSheet so the
+// texting, calling, gifts, the ex options - lives on their person page (PersonPage) so the
 // same rules (yearly limits, restraining orders, age gates) apply everywhere.
 export default function TextThreadModal({ relationship, onClose }: { relationship: Relationship; onClose: () => void }) {
   const messages = relationship.messages ?? [];

@@ -7,12 +7,9 @@ import Chip from "../../components/Chip";
 import { FadeInUp } from "../../motion";
 import { PersonAvatar } from "../../components/Avatar";
 import { Character, Relationship, RelationType, RegionKey } from "../../types";
-import PersonSheet from "../../components/PersonSheet";
-import AmountPicker from "../../components/AmountPicker";
-import { askCeiling, askChance, giveCeiling } from "../../engine/lifeEngine";
-import type { ActionKey } from "../../engine/lifeEngine";
+import { lostTouch, sortPeople, stageOf } from "../../engine/bonds";
+import type { SortKey } from "../../engine/bonds";
 import { ageOf, jobLine } from "../../engine/people";
-import { playSound } from "../../sound";
 import { useNav } from "../../nav/navStore";
 import MenuScreen from "../../nav/MenuScreen";
 import { colors, fonts, fontSize, radii, spacing } from "../../theme";
@@ -46,61 +43,67 @@ function levelColor(level: number): string {
   return colors.primary;
 }
 
-// One group of people (Family, Friends, Exes, In memory...) as a drill-down
-// list; tapping a person opens their sheet.
+// One group of people (Family, Friends, Exes, Lost touch, In memory...) as a drill-down
+// list; tapping a person opens their page.
+const SORTS: { key: SortKey; label: string }[] = [
+  { key: "closest", label: "Closest" },
+  { key: "drifting", label: "Drifting" },
+  { key: "owes", label: "Money" },
+  { key: "name", label: "A-Z" },
+];
+
 export default function PeopleTab({ group }: { group: string }) {
-  const setThread = useNav((s) => s.setThread);
+  const push = useNav((s) => s.push);
   const character = useGameStore((s) => s.character);
-  const personAction = useGameStore((s) => s.personAction);
-  const pendingEvent = useGameStore((s) => s.pendingEvent);
-  const actionResultLines = useGameStore((s) => s.actionResultLines);
-  const [sheetId, setSheetId] = useState<string | null>(null);
-  const [picker, setPicker] = useState<{ kind: "giveMoney" | "askMoney"; id: string } | null>(null);
+  const [sort, setSort] = useState<SortKey>("closest");
 
   if (!character) return null;
 
   // The school roster (classmates, teachers) is shown here too so a crush or
   // a friend-to-be is one tap away; teachers stay in the School tab.
   const relationships = character.relationships.filter((r) => r.alive && r.type !== "teacher" && !r.hidden);
-  const sheetRel = sheetId ? character.relationships.find((r) => r.id === sheetId && (r.alive || r.diedAge !== undefined)) : undefined;
   const memorial = character.relationships.filter(
     (r) => !r.alive && r.diedAge !== undefined && r.type !== "classmate" && r.type !== "teacher",
   );
-  const pickerRel = picker ? character.relationships.find((r) => r.id === picker.id && r.alive) : undefined;
-
-  // The sheet steps aside while a popup (a conversation, a result) is up and
-  // comes back, refreshed, once it's dismissed.
-  const sheetVisible = !!sheetRel && !pendingEvent && !actionResultLines && !picker;
-
-  const doAction = (key: ActionKey) => {
-    if (!sheetRel) return;
-    playSound("choice");
-    personAction(sheetRel.id, key);
-  };
 
   const groupDef = GROUPS.find((g) => g.key === group);
-  const members = groupDef ? relationships.filter((r) => groupDef.types.includes(r.type)).sort((a, b) => b.level - a.level) : [];
+  const lost = group === "lost";
+  const open = (id: string) => push("person", { id });
+  const base = lost ? lostTouch(character) : groupDef ? relationships.filter((r) => groupDef.types.includes(r.type)) : [];
+  const members = sortPeople(base, sort);
+  const title = lost ? "Lost touch" : groupDef ? groupDef.title : "In memory";
+  const icon = lost ? "heart-dislike" : groupDef ? groupDef.icon : "rose";
+  const color = lost ? colors.danger : groupDef ? groupDef.color : colors.textSecondary;
 
   return (
-    <MenuScreen title={groupDef ? groupDef.title : "In memory"} icon={groupDef ? groupDef.icon : "rose"} color={groupDef ? groupDef.color : colors.textSecondary} scroll={false}>
+    <MenuScreen title={title} icon={icon} color={color} scroll={false}>
       <ScrollView contentContainerStyle={tabStyles.scroll} showsVerticalScrollIndicator={false}>
-        {groupDef && members.length === 0 && (
+        {(groupDef || lost) && members.length >= 3 && (
+          <View style={styles.sortRow}>
+            {SORTS.map((o) => (
+              <TouchableOpacity key={o.key} accessibilityRole="button" activeOpacity={0.8} onPress={() => setSort(o.key)} style={[styles.sortChip, sort === o.key && { backgroundColor: color + "33", borderColor: color }]}>
+                <Text style={[styles.sortText, sort === o.key && { color }]}>{o.label}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        )}
+        {(groupDef || lost) && members.length === 0 && (
           <Card style={styles.empty}>
-            <Ionicons name={groupDef.icon} size={24} color={groupDef.color} />
-            <Text style={styles.emptyTitle}>No one here right now</Text>
+            <Ionicons name={icon} size={24} color={color} />
+            <Text style={styles.emptyTitle}>{lost ? "Nobody's slipped away. Good." : "No one here right now"}</Text>
           </Card>
         )}
-        {groupDef &&
+        {(groupDef || lost) &&
           members.map((r, idx) => (
             <FadeInUp key={r.id} delay={Math.min(idx, 8) * 50}>
-              <PersonCard c={character} r={r} region={character.originRegion} onOpen={() => setSheetId(r.id)} />
+              <PersonCard c={character} r={r} region={character.originRegion} onOpen={() => open(r.id)} />
             </FadeInUp>
           ))}
-        {!groupDef &&
+        {!groupDef && !lost &&
           memorial.map((r, idx) => (
             <FadeInUp key={r.id} delay={Math.min(idx, 8) * 50}>
               <Card style={styles.person}>
-                <TouchableOpacity accessibilityRole="button" activeOpacity={0.7} style={styles.personRow} onPress={() => setSheetId(r.id)}>
+                <TouchableOpacity accessibilityRole="button" activeOpacity={0.7} style={styles.personRow} onPress={() => open(r.id)}>
                   <View style={[styles.avatarWrap, { borderColor: colors.border, opacity: 0.55 }]}>
                     <PersonAvatar name={r.name} id={r.id} type={r.type} gender={r.gender} region={character.originRegion} age={r.diedAge} size={46} />
                   </View>
@@ -117,59 +120,6 @@ export default function PeopleTab({ group }: { group: string }) {
             </FadeInUp>
           ))}
       </ScrollView>
-
-      {sheetVisible && sheetRel && (
-        <PersonSheet
-          character={character}
-          rel={sheetRel}
-          onClose={() => setSheetId(null)}
-          onAction={doAction}
-          onMoney={(kind) => setPicker({ kind, id: sheetRel.id })}
-          onMessages={() => {
-            setSheetId(null);
-            setThread(sheetRel.id);
-          }}
-        />
-      )}
-
-      {picker && pickerRel && picker.kind === "giveMoney" && (
-        <AmountPicker
-          title={`Give ${pickerRel.name.split(" ")[0]} money`}
-          subtitle={`You have $${Math.floor(character.money).toLocaleString()}`}
-          min={5}
-          max={giveCeiling(character)}
-          confirmLabel="Give"
-          onConfirm={(amt) => {
-            setPicker(null);
-            playSound("choice");
-            personAction(pickerRel.id, "giveMoney", amt);
-          }}
-          onCancel={() => setPicker(null)}
-        />
-      )}
-      {picker && pickerRel && picker.kind === "askMoney" && (
-        <AmountPicker
-          title={`Ask ${pickerRel.name.split(" ")[0]} for money`}
-          subtitle="The more you ask, the harder it is to say yes"
-          min={10}
-          max={askCeiling(character, pickerRel)}
-          confirmLabel="Ask"
-          caption={(amt) => {
-            const p = askChance(character, pickerRel, amt);
-            return p > 0.6
-              ? { text: "Likely to say yes", color: colors.primary }
-              : p > 0.35
-                ? { text: "Could go either way", color: colors.happiness }
-                : { text: "Unlikely", color: colors.danger };
-          }}
-          onConfirm={(amt) => {
-            setPicker(null);
-            playSound("choice");
-            personAction(pickerRel.id, "askMoney", amt);
-          }}
-          onCancel={() => setPicker(null)}
-        />
-      )}
     </MenuScreen>
   );
 }
@@ -178,6 +128,7 @@ function PersonCard({ c, r, region, onOpen }: { c: Character; r: Relationship; r
   const meta = RELATION_META[r.type] ?? { label: r.type, color: colors.textSecondary };
   const lc = levelColor(r.level);
   const ledger = r.ledger ?? 0;
+  const stage = stageOf(c, r);
 
   return (
     <Card style={styles.person}>
@@ -190,6 +141,7 @@ function PersonCard({ c, r, region, onOpen }: { c: Character; r: Relationship; r
             <Text style={styles.personName} numberOfLines={1}>
               {r.name}
             </Text>
+            {r.favorite ? <Ionicons name="star" size={13} color={colors.gold} /> : null}
             {r.married ? <Chip label="MARRIED" color={colors.love} /> : r.engaged ? <Chip label="ENGAGED" color={colors.love} /> : null}
             {r.type === "child" || r.type === "grandchild" ? (
               <Chip label={r.gender === "male" ? "BOY" : r.gender === "female" ? "GIRL" : "NB"} color={colors.looks} />
@@ -199,7 +151,7 @@ function PersonCard({ c, r, region, onOpen }: { c: Character; r: Relationship; r
           </View>
           <View style={styles.metaRow}>
             <View style={styles.metaLeft}>
-              <Chip label={meta.label.toUpperCase()} color={meta.color} />
+              <Chip label={stage.label.toUpperCase()} color={stage.color} />
               <Text style={styles.subline} numberOfLines={1}>
                 {jobLine(c, r)}
               </Text>
@@ -217,6 +169,9 @@ function PersonCard({ c, r, region, onOpen }: { c: Character; r: Relationship; r
 }
 
 const styles = StyleSheet.create({
+  sortRow: { flexDirection: "row", gap: 6, marginBottom: spacing.sm },
+  sortChip: { borderWidth: 1, borderColor: colors.border, borderRadius: radii.pill, paddingHorizontal: 12, paddingVertical: 5 },
+  sortText: { color: colors.textSecondary, fontFamily: fonts.bold, fontSize: fontSize.xs },
   empty: {
     alignItems: "center",
     gap: 8,

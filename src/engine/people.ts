@@ -127,6 +127,7 @@ export function newPerson(c: Character, spec: PersonSpec): Relationship {
     fertility: randomInt(35, 95),
     wealth: age < 18 ? randomInt(5, 15) : randomInt(15, 85),
     status: "active",
+    met: c.age,
     // grown-up partners already have a romantic history behind them; a teen
     // couple starts from a first date
     dates: 0,

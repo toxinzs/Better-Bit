@@ -241,6 +241,7 @@ type GameState = {
   treatCondition: (key: string) => void;
   buyInsurance: () => void;
   personAction: (relationshipId: string, key: ActionKey, amount?: number) => void;
+  toggleFavorite: (relationshipId: string) => void;
   restart: () => void;
   // age several years in a row, stopping at the first thing that needs an answer
   ageUpMany: (years: number | "event") => void;
@@ -551,6 +552,12 @@ export const useGameStore = create<GameState>((set, get) => {
       if (get().pendingEvent || get().character?.pendingBabyId) return;
       applyChained((c, world) => engineRunPersonAction(c, world, relationshipId, key, amount));
     },
+
+    toggleFavorite: (relationshipId) =>
+      applyToCharacter((c) => {
+        const r = c.relationships.find((x) => x.id === relationshipId);
+        if (r) r.favorite = !r.favorite;
+      }),
 
     attack: (relationshipId) => {
       const character = get().character;

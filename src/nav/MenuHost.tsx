@@ -12,6 +12,8 @@ import { BankruptMenu, BusinessMenu, CareerMenu, RentalsMenu, StartBusinessMenu,
 import { AchievementsMenu, BodyMenu, HabitsMenu, HobbiesMenu, MindMenu, TreeMenu } from "../screens/menus/LifestyleMenus";
 import { AnalyticsMenu, ChannelMenu, CreatePostMenu, DealsMenu, FeedMenu, InboxMenu, NewChannelMenu, SocialHub, TeamMenu, TrendingMenu } from "../screens/menus/SocialMenus";
 import { MemoriesMenu } from "../screens/menus/MemoriesMenu";
+import { PersonPage } from "../screens/menus/PersonPage";
+import { RelationshipMap } from "../screens/menus/RelationshipMap";
 import { SettingsMenu } from "../screens/menus/SettingsMenus";
 import PeopleTab from "../screens/tabs/PeopleTab";
 import { RegionKey, StatKey } from "../types";
@@ -87,6 +89,8 @@ export default function MenuHost({ route }: { route: Route }) {
     case "createpost": return <CreatePostMenu platform={String(route.params?.platform ?? "")} />;
     case "peopleGroup": return <PeopleTab group={String(route.params?.group ?? "family")} />;
     case "memories": return <MemoriesMenu />;
+    case "person": return <PersonPage id={String(route.params?.id ?? "")} />;
+    case "relmap": return <RelationshipMap />;
     case "profile": return <ProfileMenu />;
     case "statDetail": return <StatDetailMenu stat={(route.params?.stat as StatKey) ?? "health"} />;
     default: return null;

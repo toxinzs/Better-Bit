@@ -2,7 +2,7 @@
 // Core Update or DLC pack landing, major for something that changes the
 // game in a fundamental way. Add a matching CHANGELOG entry (newest first)
 // whenever the version bumps - that's what WhatsNewModal reads from.
-export const APP_VERSION = "2.14.0";
+export const APP_VERSION = "2.15.0";
 
 export type ChangelogEntry = {
   version: string;
@@ -11,6 +11,17 @@ export type ChangelogEntry = {
 };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "2.15.0",
+    title: "People & Relationships Overhaul",
+    highlights: [
+      "Every person now has a full page instead of a pop-up. Tap anyone and you get a hero card with a stage word (Soulmates, Close friend, Drifting apart, Rival, Estranged...), and three tabs: Overview (what's on their mind, health, job, how long you've known them), History, and Do together",
+      "History is a timeline of everything between you: gifts, loans, favours, rows, their news, the things they remember. It fills in as your life goes on, and your own memories that name them show up there too",
+      "A new Relationship map: you in the middle, everyone else around you by how close you are, grouped by partner, family, friends and work. Rivals and people who've drifted or been cut off are dashed lines. Tap anyone to open them",
+      "Star your favourite people from their page. They lead your circle and sit first on lists and on the map",
+      "The People tab has a 'This year' strip (kids hitting milestones, goals about to resolve, money owed either way), a 'Lost touch' list for people who've faded, and a sort bar on every list (closest, drifting, money, A-Z)",
+    ],
+  },
   {
     version: "2.14.0",
     title: "People Who Remember",

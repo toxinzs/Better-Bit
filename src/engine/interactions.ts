@@ -1,5 +1,5 @@
 import { Character, EventChoice, LifeEvent, Relationship, WorldState } from "../types";
-import { settle, standing, tell } from "./personMemory";
+import { noteHistory, settle, standing, tell } from "./personMemory";
 import { Venue, MINOR_VENUES, ADULT_VENUES, MINOR_DATE_VENUES, PARTY_VENUES, SLEEPOVER_MINOR, SLEEPOVER_ADULT } from "../data/outings";
 import { MIN_AGE_CONVERSATION } from "./lifeStage";
 import { romanceAllowed } from "./romanceRules";
@@ -502,7 +502,20 @@ const TIME_LINES: Record<string, string[]> = {
 
 // ---------- the actions ----------
 
-export function runPersonAction(
+const HISTORY_KEYS: ActionKey[] = ["giveMoney", "askMoney", "askOut", "holdHands", "firstKiss", "doFavor", "askFavor", "argue", "askBack", "writeLetter", "visitChild", "askAdvice"];
+
+export function runPersonAction(c: Character, world: WorldState, relId: string, key: ActionKey, amount?: number): LifeEvent | null {
+  const before = c.yearLog.length;
+  const ev = runPersonActionInner(c, world, relId, key, amount);
+  if (HISTORY_KEYS.includes(key)) {
+    const r = c.relationships.find((x) => x.id === relId);
+    const line = c.yearLog.slice(before)[0];
+    if (r && line) noteHistory(r, c.age, line.replace(/\s{2,}.*$/, "").slice(0, 150), key === "argue" ? "flash" : key === "giveMoney" || key === "askMoney" ? "cash" : "chatbubble");
+  }
+  return ev;
+}
+
+function runPersonActionInner(
   c: Character,
   _world: WorldState,
   relId: string,

@@ -119,7 +119,13 @@ export type Relationship = {
   goal?: PersonGoal; // something they're working towards (and may ask you to help with)
   rival?: { since: number; why: string }; // they're working against you
   owedStrikes?: number; // times you've dodged paying them back
+  // ---- the relationship overhaul (v2.15) ----
+  history?: HistoryEntry[]; // what's happened between you, newest last (capped)
+  favorite?: boolean; // starred: first in your circle and on the map
+  met?: number; // your age when you met (friends, coworkers, partners)
 };
+
+export type HistoryEntry = { age: number; text: string; icon?: string };
 
 // What a person remembers about you. w is how it sits with them: positive is warmth, negative is a grudge.
 export type PersonMem = { kind: string; age: number; text: string; w: number; used?: boolean; raised?: number };

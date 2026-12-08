@@ -10,6 +10,7 @@ import { PersonAvatar } from "../../components/Avatar";
 import { FadeInUp } from "../../motion";
 import { GROUPS } from "../tabs/PeopleTab";
 import { ageOf } from "../../engine/people";
+import { lostTouch, stageOf, thisYear } from "../../engine/bonds";
 import { colors, fonts, fontSize, radii, spacing } from "../../theme";
 import { tabStyles } from "../tabs/sharedStyles";
 import type { Character, Relationship } from "../../types";
@@ -60,8 +61,10 @@ export default function PeopleHub() {
   const teenDatingOpen = c.age >= 13 && c.age < 18 && !alive.some((r) => r.type === "partner");
   const circle = alive
     .filter((r) => ["partner", "mother", "father", "sibling", "child", "grandchild", "friend"].includes(r.type) && r.status !== "placed")
-    .sort((a, b) => Number(b.type === "partner") - Number(a.type === "partner") || b.level - a.level)
+    .sort((a, b) => Number(b.type === "partner") - Number(a.type === "partner") || Number(!!b.favorite) - Number(!!a.favorite) || b.level - a.level)
     .slice(0, 9);
+  const upcoming = thisYear(c);
+  const lost = lostTouch(c);
   const nudges = needsYou(c, alive);
   const avg = circle.length ? Math.round(circle.reduce((t, r) => t + r.level, 0) / circle.length) : 0;
 
@@ -96,14 +99,14 @@ export default function PeopleHub() {
             </View>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.circleRow}>
               {circle.map((r) => (
-                <TouchableOpacity key={r.id} accessibilityRole="button" activeOpacity={0.8} style={styles.person} onPress={() => push("peopleGroup", { group: groupOf(r) })}>
+                <TouchableOpacity key={r.id} accessibilityRole="button" activeOpacity={0.8} style={styles.person} onPress={() => push("person", { id: r.id })}>
                   <Ring size={64} stroke={4} value={r.level} color={bondColor(r.level)}>
                     <View style={styles.avatarClip}>
                       <PersonAvatar name={r.name} id={r.id} type={r.type} gender={r.gender} region={c.originRegion} age={ageOf(c, r)} size={50} />
                     </View>
                   </Ring>
                   <Text style={styles.personName} numberOfLines={1}>{r.name.split(" ")[0]}</Text>
-                  <Text style={[styles.personRole, { color: bondColor(r.level) }]} numberOfLines={1}>{roleWord(r)}</Text>
+                  <Text style={[styles.personRole, { color: bondColor(r.level) }]} numberOfLines={1}>{r.favorite ? "★ " : ""}{roleWord(r)}</Text>
                 </TouchableOpacity>
               ))}
             </ScrollView>
@@ -116,7 +119,7 @@ export default function PeopleHub() {
           <SectionLabel>Needs you</SectionLabel>
           {nudges.map((n, i) => (
             <FadeInUp key={n.r.id} delay={80 + i * 60}>
-              <TouchableOpacity accessibilityRole="button" activeOpacity={0.8} style={[styles.nudge, { borderColor: n.color + "66" }]} onPress={() => push("peopleGroup", { group: groupOf(n.r) })}>
+              <TouchableOpacity accessibilityRole="button" activeOpacity={0.8} style={[styles.nudge, { borderColor: n.color + "66" }]} onPress={() => push("person", { id: n.r.id })}>
                 <View style={[styles.nudgeIcon, { backgroundColor: n.color + "22" }]}>
                   <Ionicons name={n.icon} size={18} color={n.color} />
                 </View>
@@ -127,6 +130,23 @@ export default function PeopleHub() {
           ))}
         </>
       ) : null}
+
+      {upcoming.length > 0 ? (
+        <>
+          <SectionLabel>This year</SectionLabel>
+          <Card style={styles.yearCard}>
+            {upcoming.map((u, i) => (
+              <TouchableOpacity key={i} accessibilityRole="button" activeOpacity={0.7} disabled={!u.relId} style={[styles.yearRow, i === upcoming.length - 1 && { marginBottom: 0 }]} onPress={() => u.relId && push("person", { id: u.relId })}>
+                <Ionicons name={u.icon as keyof typeof Ionicons.glyphMap} size={15} color={u.color} />
+                <Text style={styles.yearText}>{u.text}</Text>
+              </TouchableOpacity>
+            ))}
+          </Card>
+        </>
+      ) : null}
+
+      <SectionLabel>Explore</SectionLabel>
+      <MenuRow icon="git-network" color={colors.looks} title="Relationship map" summary="Everyone around you, by how close they are" delay={0} onPress={() => push("relmap")} />
 
       <SectionLabel>Everyone</SectionLabel>
       {GROUPS.map((g, i) => {
@@ -156,7 +176,10 @@ export default function PeopleHub() {
           />
         );
       })}
-      <MenuRow icon="git-network" color={colors.looks} title="Family tree" summary="Parents, partner, children and beyond" delay={280} onPress={() => push("tree")} />
+      {lost.length > 0 && (
+        <MenuRow icon="heart-dislike" color={colors.danger} title="Lost touch" summary={summarize(lost.map((m) => m.name))} badge={String(lost.length)} delay={270} onPress={() => push("peopleGroup", { group: "lost" })} />
+      )}
+      <MenuRow icon="git-merge" color={colors.looks} title="Family tree" summary="Parents, partner, children and beyond" delay={280} onPress={() => push("tree")} />
       {memorial.length > 0 && (
         <MenuRow icon="rose" color={colors.textSecondary} title="In memory" summary={summarize(memorial.map((m) => m.name))} badge={String(memorial.length)} delay={300} onPress={() => push("peopleGroup", { group: "memory" })} />
       )}
@@ -165,6 +188,9 @@ export default function PeopleHub() {
 }
 
 const styles = StyleSheet.create({
+  yearCard: { gap: 0 },
+  yearRow: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 10 },
+  yearText: { flex: 1, color: colors.textPrimary, fontFamily: fonts.semiBold, fontSize: fontSize.md },
   hint: { flexDirection: "row", alignItems: "center", gap: spacing.md },
   hintText: { flex: 1, color: colors.textSecondary, fontFamily: fonts.semiBold, fontSize: fontSize.md, lineHeight: 19 },
   circleCard: { backgroundColor: colors.surface, borderRadius: radii.lg, borderWidth: 1, borderColor: colors.border, paddingVertical: spacing.md, marginBottom: spacing.sm },

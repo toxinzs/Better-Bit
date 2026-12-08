@@ -1,4 +1,4 @@
-import { Character, PersonMem, Relationship } from "../types";
+import { Character, HistoryEntry, PersonMem, Relationship } from "../types";
 import { clamp } from "./util";
 import { remember as remember_ } from "./memory";
 import { MemoryCat } from "../types";
@@ -12,6 +12,16 @@ const first = (r: Relationship) => r.name.split(" ")[0];
 export const money = (n: number) => `$${Math.round(n).toLocaleString()}`;
 
 const MAX_MEM = 8;
+const MAX_HISTORY = 60;
+
+// A line in the shared history between you and them (shown on their page).
+export function noteHistory(r: Relationship, age: number, text: string, icon?: string): void {
+  const list = (r.history ??= []);
+  if (list.some((h) => h.age === age && h.text === text)) return;
+  const entry: HistoryEntry = { age, text, icon };
+  list.push(entry);
+  if (list.length > MAX_HISTORY) list.shift();
+}
 
 // Note something about the player. The same kind in the same year is only written once.
 export function tell(r: Relationship, age: number, kind: string, text: string, w: number): PersonMem {
@@ -20,6 +30,7 @@ export function tell(r: Relationship, age: number, kind: string, text: string, w
   if (dup) return dup;
   const m: PersonMem = { kind, age, text, w };
   list.push(m);
+  if (Math.abs(w) >= 1) noteHistory(r, age, text, w > 0 ? "heart" : "sad");
   if (list.length > MAX_MEM) {
     // forget the faintest one first (never a fresh one)
     let faint = 0;

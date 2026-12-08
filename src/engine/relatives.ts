@@ -1,5 +1,5 @@
 import { Character, NewsKind, Relationship, WorldState } from "../types";
-import { settle } from "./personMemory";
+import { noteHistory, settle } from "./personMemory";
 import { AGE_MILESTONES, NEWS } from "../data/news";
 import { CONDITIONS, ConditionDef, causeOfDeathFor, relativeDeathChance } from "./mortality";
 import { PERSON_JOBS, ageOf, markDeceased } from "./people";
@@ -30,6 +30,7 @@ export function addNews(c: Character, kind: NewsKind, r: Relationship | undefine
     if (used >= (priority ? NEWS_BUDGET_PRIORITY : NEWS_BUDGET)) return false;
   }
   list.push({ kind, text, relId: r?.id });
+  if (r) noteHistory(r, c.age, text, kind === "death" ? "rose" : kind === "wedding" || kind === "baby" ? "gift" : kind === "breakup" ? "heart-dislike" : "newspaper");
   return true;
 }
 
