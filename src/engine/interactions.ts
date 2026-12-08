@@ -1,4 +1,5 @@
 import { Character, EventChoice, LifeEvent, Relationship, WorldState } from "../types";
+import { settle, standing, tell } from "./personMemory";
 import { Venue, MINOR_VENUES, ADULT_VENUES, MINOR_DATE_VENUES, PARTY_VENUES, SLEEPOVER_MINOR, SLEEPOVER_ADULT } from "../data/outings";
 import { MIN_AGE_CONVERSATION } from "./lifeStage";
 import { romanceAllowed } from "./romanceRules";
@@ -110,6 +111,7 @@ export function askChance(c: Character, r: Relationship, amount: number): number
   const owed = Math.max(0, -(r.ledger ?? 0));
   let p = 0.28 + (r.favor ?? 50) / 220 + r.level / 260 - ratio * 0.55 - Math.min(0.3, (owed / cap) * 0.5);
   if (c.age < 18 && (r.type === "mother" || r.type === "father")) p += 0.12;
+  p += standing(r) / 60; // what they remember about you counts for something
   if (ratio > 1) p *= 0.2;
   return clamp(p, 0.03, 0.9);
 }
@@ -683,8 +685,10 @@ export function runPersonAction(
       r.favor = clamp((r.favor ?? 50) + Math.round(1 + ratio * 10));
       c.stats.happiness = clamp(c.stats.happiness + 2);
       let extra = "";
+      if (ratio > 0.25) tell(r, c.age, "helped", `You gave them ${money(amt)} when it counted.`, 2);
       if ((r.ledger ?? 0) < 0) {
         r.ledger = Math.min(0, (r.ledger ?? 0) + amt);
+        if ((r.ledger ?? 0) === 0) settle(r, "owing", "stiffed");
         extra = r.ledger === 0 ? ` That settles what you owed ${n}.` : ` You still owe ${n} ${money(-(r.ledger ?? 0))}.`;
       }
       c.yearLog.push(`You gave ${n} ${money(amt)}. ${ratio > 0.25 ? "That means a lot." : "Kind of you."}${extra}  ${bond(r, lvl)}`);

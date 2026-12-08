@@ -2,7 +2,7 @@
 // Core Update or DLC pack landing, major for something that changes the
 // game in a fundamental way. Add a matching CHANGELOG entry (newest first)
 // whenever the version bumps - that's what WhatsNewModal reads from.
-export const APP_VERSION = "2.13.0";
+export const APP_VERSION = "2.14.0";
 
 export type ChangelogEntry = {
   version: string;
@@ -11,6 +11,17 @@ export type ChangelogEntry = {
 };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "2.14.0",
+    title: "People Who Remember",
+    highlights: [
+      "The people in your life now remember specific things about you: the loan you lent or never paid back, the wedding you missed, the time you were there when they were ill, the money you refused them. Tap anyone and the new 'On their mind' card shows what they're holding on to",
+      "They have goals of their own: open a café, buy a first home, go back to school, move away, change careers. Some will come to you for help. Put money in for a share and it can pay off big, or vanish; turn them down and they may do it without you and remember that",
+      "And they start things. A friend asks for what you owe them (ignore it and they cut you off, and word gets around). Someone brings up an old grudge. A coworker or friend turns into a rival. A friend invites you into a scheme (fast money, real risk, maybe a record). Someone you've been good to introduces you to a person who changes your network",
+      "What they remember changes what they'll do for you: asking someone for money now depends on how they feel about you. The People tab's 'Needs you' list also flags rivals, goals they might want help with, and old grudges",
+      "At most one person starts something with you in a year, and fast-forward stops for it, same as any other life decision",
+    ],
+  },
   {
     version: "2.13.0",
     title: "Memories & Consequences",

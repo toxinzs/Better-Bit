@@ -25,6 +25,7 @@ import { tickAdoption, tickPregnancy } from "./intimacy";
 import { tickExes, tickSanity } from "./exes";
 import { tickKids } from "./kids";
 import "./decisions"; // registers the funeral/crisis/request decision builders
+import { tickMinds } from "./initiative"; // registers what people start themselves (v2.14)
 import { nextDecisionEvent } from "./decisionQueue";
 import { tickAssets, netWorth } from "./assets";
 import { ensureLocation, tickLocation } from "./location";
@@ -352,6 +353,7 @@ export function ageUp(c: Character, world: WorldState, opts: { skipRandomEvents?
   tickKids(c);
   tickExes(c);
   tickSanity(c);
+  tickMinds(c); // what they remember, what they want, and what they bring to you
   if ((c.griefYears ?? 0) > 0) {
     c.griefYears = (c.griefYears ?? 0) - 1;
     c.stats.happiness = clamp(c.stats.happiness - 4);

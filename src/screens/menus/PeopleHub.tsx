@@ -38,7 +38,12 @@ const groupOf = (r: Relationship) => GROUPS.find((g) => g.types.includes(r.type)
 function needsYou(c: Character, alive: Relationship[]): { r: Relationship; why: string; icon: keyof typeof Ionicons.glyphMap; color: string }[] {
   const out: { r: Relationship; why: string; icon: keyof typeof Ionicons.glyphMap; color: string; sev: number }[] = [];
   for (const r of alive) {
-    if (!["partner", "mother", "father", "sibling", "child", "friend"].includes(r.type) || r.status === "placed") continue;
+    if (!["partner", "mother", "father", "sibling", "child", "friend", "coworker"].includes(r.type) || r.status === "placed") continue;
+    if (r.type === "coworker" && !r.rival) continue;
+    const open = (r.mem ?? []).find((m) => !m.used && m.w <= -2);
+    if (r.rival) out.push({ r, why: `${r.name.split(" ")[0]} is working against you. ${r.rival.why}`, icon: "flash", color: colors.danger, sev: 90 });
+    else if (r.goal && !r.goal.asked && r.level >= 35) out.push({ r, why: `${r.name.split(" ")[0]} is planning to ${r.goal.text}. They might want your help.`, icon: "flag", color: colors.smarts, sev: 55 });
+    else if (open && r.level >= 25) out.push({ r, why: `${r.name.split(" ")[0]} hasn't forgotten something: ${open.text.charAt(0).toLowerCase()}${open.text.slice(1)}`, icon: "sad", color: colors.happiness, sev: 50 + Math.abs(open.w) });
     if ((r.health ?? 100) < 40) out.push({ r, why: `${r.name.split(" ")[0]} isn't well. A visit would mean a lot.`, icon: "medkit", color: colors.health, sev: 100 - (r.health ?? 100) });
     else if (r.level < 30 && r.status !== "estranged") out.push({ r, why: `${r.name.split(" ")[0]} feels distant. Spend some time together before it's too late.`, icon: "heart-dislike", color: colors.danger, sev: 60 - r.level });
   }

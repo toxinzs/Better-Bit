@@ -1,4 +1,5 @@
 import { Character, NewsKind, Relationship, WorldState } from "../types";
+import { settle } from "./personMemory";
 import { AGE_MILESTONES, NEWS } from "../data/news";
 import { CONDITIONS, ConditionDef, causeOfDeathFor, relativeDeathChance } from "./mortality";
 import { PERSON_JOBS, ageOf, markDeceased } from "./people";
@@ -181,10 +182,11 @@ export function tickRelatives(c: Character, world: WorldState): void {
     }
 
     // they repay what they owe you, in time
-    if ((r.ledger ?? 0) > 0 && age >= 18 && Math.random() < 0.12) {
+    if ((r.ledger ?? 0) > 0 && age >= 18 && Math.random() < 0.12 + (["loyal", "generous", "patient"].some((t) => r.traits?.includes(t)) ? 0.08 : 0) - (["dramatic", "stubborn", "flirty"].some((t) => r.traits?.includes(t)) ? 0.06 : 0) - (r.rival ? 0.1 : 0)) {
       const back = Math.max(10, Math.round(((r.ledger ?? 0) * (0.3 + Math.random() * 0.7)) / 10) * 10);
       const paid = Math.min(back, r.ledger ?? 0);
       r.ledger = (r.ledger ?? 0) - paid;
+      if ((r.ledger ?? 0) <= 0) settle(r, "lent");
       c.money += paid;
       c.yearLog.push(`${first(r)} paid you back $${paid.toLocaleString()}.`);
     }

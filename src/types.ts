@@ -114,6 +114,23 @@ export type Relationship = {
   seen?: string[]; // conversation scenes already played with them
   dates?: number; // teen dating: dates/outings had together
   kissed?: boolean; // teen dating: first kiss happened
+  // ---- people who remember (v2.14) ----
+  mem?: PersonMem[]; // specific things they remember about you (engine/personMemory.ts)
+  goal?: PersonGoal; // something they're working towards (and may ask you to help with)
+  rival?: { since: number; why: string }; // they're working against you
+  owedStrikes?: number; // times you've dodged paying them back
+};
+
+// What a person remembers about you. w is how it sits with them: positive is warmth, negative is a grudge.
+export type PersonMem = { kind: string; age: number; text: string; w: number; used?: boolean; raised?: number };
+export type PersonGoal = {
+  kind: string; // business | house | degree | move | career | family
+  since: number; // your age when they set it
+  years: number; // how long it takes
+  text: string; // "open a cafe"
+  asked?: boolean; // they've already come to you about it
+  help?: "backed" | "refused"; // what you did
+  stake?: number; // money you put in for a share
 };
 
 export type JobKind = "parttime" | "fulltime";
@@ -557,6 +574,7 @@ export type Character = {
   fertility?: number; // 0-100
   decisions?: PendingDecision[];
   yearNews?: NewsItem[];
+  initiativeAge?: number; // the last age a person started something with you (one a year, tops)
   // one entry per year lived (age, then the four stats as the year closed) -
   // drives the sparkline on the stat detail screens
   statHistory?: { age: number; health: number; happiness: number; smarts: number; looks: number }[];

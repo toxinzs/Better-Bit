@@ -3,6 +3,7 @@ import { registerDecision, finishDecision } from "./decisionQueue";
 import { conditionDef } from "./mortality";
 import { fillTokens } from "./conversations";
 import { clamp } from "./util";
+import { tell } from "./personMemory";
 
 // The builders behind Character.decisions (see decisionQueue.ts). Each turns a
 // small saved descriptor into a LifeEvent, and only commits its effects on the
@@ -331,7 +332,11 @@ registerDecision("request", (c, _world, d) => {
     cc.money = Math.max(0, cc.money - amt);
     rr.level = clamp(rr.level + lvl);
     rr.favor = clamp((rr.favor ?? 50) + favor);
-    if (lend) rr.ledger = (rr.ledger ?? 0) + amt;
+    if (lend) {
+      rr.ledger = (rr.ledger ?? 0) + amt;
+      tell(rr, cc.age, "lent", `You lent them ${money(amt)}.`, 0.5);
+    }
+    tell(rr, cc.age, "helped", `You helped when they were in a tight spot (${money(amt)}).`, amt >= amount ? 3 : 1);
     rr.wealth = clamp((rr.wealth ?? 40) + Math.round(amt / 400));
     result = lend
       ? `You lent ${n} ${money(amt)}. ${n} promised to pay you back.`
@@ -371,6 +376,7 @@ registerDecision("request", (c, _world, d) => {
         const rr = rel(cc, d.relId) ?? r;
         rr.level = clamp(rr.level - 4);
         rr.favor = clamp((rr.favor ?? 50) - 4);
+        tell(rr, cc.age, "turned_down", `You turned them down when they asked for money.`, -2);
         result = `You turned ${n} down. It was awkward.`;
         done(cc);
       },
@@ -383,6 +389,7 @@ registerDecision("request", (c, _world, d) => {
         const rr = rel(cc, d.relId) ?? r;
         rr.level = clamp(rr.level - 10);
         rr.favor = clamp((rr.favor ?? 50) - 9);
+        tell(rr, cc.age, "turned_down", `You told them to sort their money out themselves.`, -3);
         cc.stats.happiness = clamp(cc.stats.happiness - 1);
         result = `You told ${n} to work it out on their own. They hung up.`;
         done(cc);

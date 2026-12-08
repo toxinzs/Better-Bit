@@ -7,6 +7,14 @@ system (`assets.ts`, `finance.ts`, `debt.ts`, `stocks.ts`, `taxes.ts`,
 `retirement.ts`, and whatever joins them next) that would otherwise get
 re-learned (or re-broken) every time a new financial system gets added.
 
+## People who remember (v2.14)
+`personMemory.ts` is what each person remembers about the player (`r.mem`); never push to it by hand, use `tell(r, age, kind, text, w)`
+(w positive = warmth, negative = grudge; `settle()` marks it dealt with). A new way for the player to help or hurt someone
+should `tell` the right memory so `standing()`, grudges and `PersonSheet` pick it up. `initiative.ts` owns everything people start:
+`tickMinds` (yearly, after `tickRelatives`) plus the `p*` decision builders. Rules: ONE initiative per year (`c.initiativeAge`), every
+choice of a builder must end with `finishDecision`, and numbers touched by choices must stay finite (the sim checks).
+Run `node --import ./scripts/register-ts.mjs scripts/sim-people.mjs 300` after touching either.
+
 ## Memories (v2.13)
 `memory.ts` owns `character.memories`. Never push to it by hand: call `remember(c, kind, text, cat, {who, cause, echo, unique})`.
 New memories come from (a) `RULES`, regexes over `yearLog` lines, run by `harvestNotices` (so a new event that logs

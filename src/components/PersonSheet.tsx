@@ -9,6 +9,7 @@ import { FadeInUp } from "../motion";
 import { ActionCategory, ActionDef, ActionKey, actionsFor } from "../engine/interactions";
 import { ageOf, healthWord, jobLine } from "../engine/people";
 import { bracketOf } from "../engine/kids";
+import { standing } from "../engine/personMemory";
 import { colors, fonts, fontSize, radii, spacing } from "../theme";
 
 const TYPE_LABEL: Record<string, string> = {
@@ -92,6 +93,8 @@ export default function PersonSheet({
               <Chip label={bracketOf(ageOf(character, rel)).toUpperCase()} color={colors.smarts} />
             ) : null}
             {rel.alive && rel.blocked ? <Chip label="BLOCKED" color={colors.danger} /> : null}
+            {rel.alive && rel.rival ? <Chip label="RIVAL" color={colors.danger} /> : null}
+            {rel.alive && rel.goal?.help === "backed" ? <Chip label="YOU BACK THEM" color={colors.primary} /> : null}
             {rel.married ? <Chip label="MARRIED" color={colors.love} /> : rel.engaged ? <Chip label="ENGAGED" color={colors.love} /> : null}
             {rel.type === "partner" && isMinor ? <Chip label="DATING" color={colors.love} /> : null}
             {(rel.traits ?? []).slice(0, 2).map((t) => (
@@ -118,6 +121,44 @@ export default function PersonSheet({
             {ledger < 0 ? `You owe them $${Math.round(-ledger).toLocaleString()}` : `They owe you $${Math.round(ledger).toLocaleString()}`}
           </Text>
         )}
+
+        {rel.alive && (rel.goal || rel.rival || (rel.mem ?? []).some((m) => !m.used)) ? (
+          <View style={styles.mind}>
+            <Text style={[styles.sectionTitle, { color: colors.gold }]}>ON THEIR MIND</Text>
+            {rel.goal ? (
+              <View style={styles.mindRow}>
+                <Ionicons name="flag" size={13} color={colors.smarts} />
+                <Text style={styles.mindText}>
+                  Working towards: {rel.goal.text}
+                  {rel.goal.stake ? ` (you put in $${rel.goal.stake.toLocaleString()})` : ""}
+                </Text>
+              </View>
+            ) : null}
+            {rel.rival ? (
+              <View style={styles.mindRow}>
+                <Ionicons name="flash" size={13} color={colors.danger} />
+                <Text style={styles.mindText}>{rel.rival.why}</Text>
+              </View>
+            ) : null}
+            {[...(rel.mem ?? [])]
+              .filter((m) => !m.used && Math.abs(m.w) >= 1)
+              .sort((a, b) => Math.abs(b.w) - Math.abs(a.w))
+              .slice(0, 3)
+              .map((m) => (
+                <View key={m.kind + m.age} style={styles.mindRow}>
+                  <Ionicons name={m.w > 0 ? "heart" : "sad"} size={13} color={m.w > 0 ? colors.primary : colors.danger} />
+                  <Text style={styles.mindText}>
+                    {m.text} <Text style={styles.mindAge}>(age {m.age})</Text>
+                  </Text>
+                </View>
+              ))}
+            {Math.abs(standing(rel)) >= 3 ? (
+              <Text style={[styles.mindNote, { color: standing(rel) > 0 ? colors.primary : colors.danger }]}>
+                {standing(rel) > 0 ? "They think well of you. It'd take a lot to change that." : "They haven't forgotten. It colours how they see you."}
+              </Text>
+            ) : null}
+          </View>
+        ) : null}
 
         {CAT_ORDER.map((cat) => {
           const list = actions.filter((a) => a.cat === cat);
@@ -204,6 +245,11 @@ const styles = StyleSheet.create({
   track: { height: 8, borderRadius: radii.pill, backgroundColor: colors.surfaceRaised, overflow: "hidden", marginTop: 2 },
   fill: { height: "100%", borderRadius: radii.pill },
   ledger: { fontFamily: fonts.bold, fontSize: fontSize.sm, marginTop: 6, textAlign: "center" },
+  mind: { marginTop: spacing.md, padding: spacing.md, borderRadius: radii.md, backgroundColor: colors.surfaceRaised, gap: 6 },
+  mindRow: { flexDirection: "row", gap: 8, alignItems: "flex-start" },
+  mindText: { flex: 1, color: colors.textPrimary, fontFamily: fonts.semiBold, fontSize: fontSize.sm },
+  mindAge: { color: colors.textMuted, fontFamily: fonts.regular },
+  mindNote: { fontFamily: fonts.bold, fontSize: fontSize.xs, marginTop: 2 },
   section: { marginTop: spacing.md },
   sectionTitle: { fontFamily: fonts.extraBold, fontSize: fontSize.xs, letterSpacing: 1, marginBottom: 6 },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
