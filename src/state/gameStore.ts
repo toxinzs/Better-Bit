@@ -87,6 +87,8 @@ import { apply as engineApplyVisa, ensureAbroad, leaveVoluntarily as engineLeave
 import type { LanguageKey } from "../data/countries";
 import { askForPromotion, askForRaise, doNetwork as engineNetwork, retire, setWorkMode, takeCourse as engineCourse, toggleUnion } from "../engine/career";
 import { expand, fireStaff, hire, marketing, sellBusiness, closeBusiness, startBusiness } from "../engine/business";
+import { addHolding, dismissManager, goPublic as engineGoPublic, hireManager, holdingAction, sellHolding, takePrivate as engineTakePrivate, MgrTier } from "../engine/empire";
+import { buyLuxury, sellLuxury } from "../engine/luxury";
 import { buyRental, declareBankruptcy, sellRental } from "../engine/wealth";
 import type { RentalListing } from "../engine/wealth";
 import { dismissNotice as dismissNoticeEngine, harvestNotices } from "../engine/notify";
@@ -184,6 +186,15 @@ type GameState = {
   expandBiz: () => void;
   sellBiz: () => void;
   closeBiz: () => void;
+  addCompany: (key: string, name: string, mode: "fresh" | "buy") => void;
+  hireMgr: (id: string, tier: MgrTier) => void;
+  dismissMgr: (id: string) => void;
+  holdingAct: (id: string, what: "hire" | "fire" | "market" | "expand") => void;
+  sellCompany: (id: string) => void;
+  goPublic: (pct: number) => void;
+  takePrivate: () => void;
+  buyLux: (key: string) => void;
+  sellLux: (key: string) => void;
   buyRental: (listing: RentalListing) => void;
   sellRental: (index: number) => void;
   declareBankruptcy: () => void;
@@ -484,6 +495,15 @@ export const useGameStore = create<GameState>((set, get) => {
     expandBiz: () => applyToCharacter((c) => { expand(c); }),
     sellBiz: () => applyToCharacter((c) => { sellBusiness(c); }),
     closeBiz: () => applyToCharacter((c) => { closeBusiness(c); }),
+    addCompany: (key, name, mode) => applyToCharacter((c) => { addHolding(c, key, name, mode); }),
+    hireMgr: (id, tier) => applyToCharacter((c) => { hireManager(c, id, tier); }),
+    dismissMgr: (id) => applyToCharacter((c) => { dismissManager(c, id); }),
+    holdingAct: (id, what) => applyToCharacterWithWorld((c, w) => { holdingAction(c, w, id, what); }),
+    sellCompany: (id) => applyToCharacter((c) => { sellHolding(c, id); }),
+    goPublic: (pct) => applyToCharacter((c) => { engineGoPublic(c, pct); }),
+    takePrivate: () => applyToCharacter((c) => { engineTakePrivate(c); }),
+    buyLux: (key) => applyToCharacter((c) => { buyLuxury(c, key); }),
+    sellLux: (key) => applyToCharacter((c) => { sellLuxury(c, key); }),
     buyRental: (listing) => applyToCharacter((c) => { buyRental(c, listing); }),
     sellRental: (index) => applyToCharacter((c) => { sellRental(c, index); }),
     declareBankruptcy: () => applyToCharacter((c) => { declareBankruptcy(c); }),

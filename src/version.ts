@@ -2,7 +2,7 @@
 // Core Update or DLC pack landing, major for something that changes the
 // game in a fundamental way. Add a matching CHANGELOG entry (newest first)
 // whenever the version bumps - that's what WhatsNewModal reads from.
-export const APP_VERSION = "2.15.0";
+export const APP_VERSION = "2.16.0";
 
 export type ChangelogEntry = {
   version: string;
@@ -11,6 +11,18 @@ export type ChangelogEntry = {
 };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "2.16.0",
+    title: "Empire & Luxury",
+    highlights: [
+      "A fully expanded business is no longer the end. Once your first company reaches level 3 (or you have $300,000), Work > Business > Your empire lets you start or buy up to four more companies, from a food truck to a farm to a start-up",
+      "Every company needs someone running it. Hire a general manager (Capable, Strong or Star) and they become a real person in your People tab with a loyalty of their own. Without one a company makes about 60% of what it could and wears you down. With a good one it thrives, until they ask for a raise, get caught skimming, or you let them go",
+      "Things happen to a growing empire: a buyer offers far more than a company is worth, a customer sues, a chain opens across the road, the tax authority audits you, a manager's loyalty cracks. Every one is a real decision with a cost",
+      "Take the whole group public. Sell 15, 25 or 40% for a pile of cash, then live with a share price that rises and falls with your profits and the economy, outside shareholders who take their cut, and board meetings where activists want growth. Or buy everyone out and take it private again",
+      "A new Luxury & status screen (Money > What you own): watches, art, a supercar, a penthouse, a yacht, a vineyard, a private jet, a sports team stake, an island. Each one costs upkeep every year, some only lose value, and together with your wealth and your giving they make up your status. Higher status means better moods, and invitations like charity galas where you can meet someone useful",
+      "Everything you own counts toward net worth, including the empire, any listed shares, and your luxuries",
+    ],
+  },
   {
     version: "2.15.0",
     title: "People & Relationships Overhaul",

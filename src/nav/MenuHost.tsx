@@ -8,6 +8,7 @@ import { FindWorkMenu, OccupationMenu } from "../screens/menus/JobMenus";
 import { ProfileMenu, StatDetailMenu } from "../screens/menus/ProfileMenus";
 import { BudgetMenu, MoveCityMenu, MoveMenu, PlaceHub, RentMenu } from "../screens/menus/PlaceMenus";
 import { AbroadHub, AbroadListMenu, CitizenMenu, CountryMenu, GoHomeMenu, PassportMenu, TravelMenu } from "../screens/menus/AbroadMenus";
+import { AcquireMenu, EmpireMenu, HoldingMenu, LuxuryMenu } from "../screens/menus/EmpireMenus";
 import { BankruptMenu, BusinessMenu, CareerMenu, RentalsMenu, StartBusinessMenu, TaxMenu } from "../screens/menus/CareerMenus";
 import { AchievementsMenu, BodyMenu, HabitsMenu, HobbiesMenu, MindMenu, TreeMenu } from "../screens/menus/LifestyleMenus";
 import { AnalyticsMenu, ChannelMenu, CreatePostMenu, DealsMenu, FeedMenu, InboxMenu, NewChannelMenu, SocialHub, TeamMenu, TrendingMenu } from "../screens/menus/SocialMenus";
@@ -61,6 +62,10 @@ export default function MenuHost({ route }: { route: Route }) {
     case "career": return <CareerMenu />;
     case "business": return <BusinessMenu />;
     case "bizstart": return <StartBusinessMenu bizKey={String(route.params?.key ?? "")} />;
+    case "empire": return <EmpireMenu />;
+    case "holding": return <HoldingMenu id={String(route.params?.id ?? "")} />;
+    case "acquire": return <AcquireMenu bizKey={route.params?.key ? String(route.params.key) : undefined} />;
+    case "luxury": return <LuxuryMenu />;
     case "taxes": return <TaxMenu />;
     case "rentals": return <RentalsMenu />;
     case "bankrupt": return <BankruptMenu />;

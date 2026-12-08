@@ -203,6 +203,19 @@ export type Business = {
   marketAge?: number; // last year you ran marketing
 };
 
+// v2.16 Empire: companies you own beyond the flagship `c.business`.
+export type Holding = Business & {
+  id: string;
+  acquired: number; // age you bought/started it
+  managerId?: string; // relationship id of the general manager
+  skill?: number; // manager's skill 20-95
+  salary?: number; // manager's yearly pay (baseline-scaled at hire time)
+  mgrSince?: number;
+};
+export type Ipo = { pct: number; index: number; since: number; raised: number };
+export type Empire = { holdings: Holding[]; ipo?: Ipo | null; sold: number; lastEvent?: number };
+export type LuxuryItem = { key: string; bought: number; paid: number; value: number };
+
 // ---- body, mind and hobbies (v2.7) ----
 export type Diet = "junk" | "normal" | "healthy" | "strict";
 export type Routine = "none" | "light" | "regular" | "intense";
@@ -622,6 +635,9 @@ export type Character = {
   inUnion?: boolean;
   promotions?: number;
   business?: Business | null;
+  empire?: Empire | null;
+  luxuries?: LuxuryItem[];
+  givingTotal?: number; // lifetime donations (v2.17 ambitions read this)
   rentals?: Rental[];
   bankruptAge?: number;
   citizenships?: RegionKey[]; // passports you hold

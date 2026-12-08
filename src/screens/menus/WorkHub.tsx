@@ -173,7 +173,7 @@ export function WorkHub() {
       />
       <MenuRow
         icon="storefront" color={colors.gold} title="Business"
-        summary={c.business ? `${c.business.name} · ${c.business.lastProfit >= 0 ? "+" : "-"}$${Math.abs(c.business.lastProfit).toLocaleString()} last year` : "Start your own"}
+        summary={c.business ? `${c.business.name} · ${c.business.lastProfit >= 0 ? "+" : "-"}$${Math.abs(c.business.lastProfit).toLocaleString()} last year${(c.empire?.holdings ?? []).length ? ` · +${c.empire!.holdings.length} more` : ""}` : "Start your own"}
         delay={22} onPress={() => push("business")}
       />
       <SectionLabel>Getting somewhere</SectionLabel>

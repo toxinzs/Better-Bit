@@ -22,12 +22,12 @@ export function startupCost(c: Character, def: BizDef): number {
 export type Outlook = { revenue: number; costs: number; wages: number; profit: number };
 
 // what a year is expected to look like, before luck
-export function outlook(c: Character, world: WorldState, b: Business | null | undefined = c.business): Outlook {
+export function outlook(c: Character, world: WorldState, b: Business | null | undefined = c.business, founderOverride?: number): Outlook {
   const def = b ? bizDef(b.type) : undefined;
   if (!b || !def) return { revenue: 0, costs: 0, wages: 0, profit: 0 };
   const econ = hasActiveCondition(world, "recession") ? 0.82 : hasActiveCondition(world, "boom") ? 1.14 : 1;
   const talent = c.talents?.[def.talent] ?? 50;
-  const founder = 1 + (talent - 50) / 200 + ((c.personality?.c ?? 50) - 50) / 400 + (c.workMode === "grind" ? 0.1 : c.workMode === "coast" ? -0.1 : 0);
+  const founder = founderOverride ?? 1 + (talent - 50) / 200 + ((c.personality?.c ?? 50) - 50) / 400 + (c.workMode === "grind" ? 0.1 : c.workMode === "coast" ? -0.1 : 0);
   const size = LEVEL_MULT[b.level - 1] ?? 1;
   const staff = 1 + b.employees * 0.3;
   const scale = jm(c) * cityWage(c);
@@ -131,8 +131,13 @@ export function expand(c: Character): boolean {
   return true;
 }
 
+export const ownShare = (c: Character): number => 1 - (c.empire?.ipo?.pct ?? 0);
+
 export function valueOf(c: Character): number {
-  const b = c.business;
+  return valueOfBiz(c, c.business);
+}
+
+export function valueOfBiz(c: Character, b: Business | null | undefined): number {
   const def = bizDef(b?.type);
   if (!b || !def) return 0;
   const size = LEVEL_MULT[b.level - 1] ?? 1;
@@ -189,9 +194,10 @@ export function tickBusiness(c: Character, world: WorldState): void {
     const base = c.job ? salaryNow(c, world) : 0;
     const tax = Math.max(0, incomeTax(base + profit, c.originRegion, taxCredit(c)) - (c.job ? incomeTax(base, c.originRegion, taxCredit(c)) : 0));
     const net = profit - tax;
-    const draw = Math.round(net * 0.75);
+    const full = Math.round(net * 0.75);
+    const draw = Math.round(full * ownShare(c));
     c.money += draw;
-    b.reserve += net - draw;
+    b.reserve += net - full;
     b.badYears = 0;
     noteIncome(c, draw, tax);
     c.yearLog.push(`${b.name} made ${money(profit)} this year (revenue ${money(revenue)}). You took home ${money(draw)}.`);

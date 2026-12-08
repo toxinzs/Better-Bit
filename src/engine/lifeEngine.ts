@@ -35,7 +35,9 @@ import { tickDebt } from "./debt";
 import { tickMarket, portfolioValue } from "./stocks";
 import { incomeTax, taxCredit } from "./taxes";
 import { tickCareer } from "./career";
-import { tickBusiness, valueOf as businessValue } from "./business";
+import { tickBusiness } from "./business";
+import { groupValue, tickEmpire } from "./empire";
+import { luxuryValue, tickLuxury } from "./luxury";
 import { ensureBody, tickBody } from "./body";
 import { tickAddictions } from "./addiction";
 import { tickMind } from "./mind";
@@ -107,7 +109,7 @@ export type { ActionKey, ActionDef } from "./interactions";
 export { surrender } from "./surrender";
 
 export function totalNetWorth(c: Character, world: WorldState): number {
-  return netWorth(c) + portfolioValue(c, world) + retirementBalance(c) + businessValue(c);
+  return netWorth(c) + portfolioValue(c, world) + retirementBalance(c) + groupValue(c) + luxuryValue(c);
 }
 
 // one point a year for the net worth graph
@@ -395,6 +397,8 @@ export function ageUp(c: Character, world: WorldState, opts: { skipRandomEvents?
 
   tickCareer(c, world);
   tickBusiness(c, world);
+  tickEmpire(c, world);
+  tickLuxury(c, world);
   tickCreator(c, world);
   tickAbroad(c, world);
   tickWork(c, world);

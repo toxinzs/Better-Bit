@@ -94,6 +94,9 @@ export function AssetsHub() {
       <MenuRow icon="home" color={colors.gold} title="Home & Moving" summary={`${cityOf(character).name} · ${character.home ? character.home.name : character.residence?.housing === "rent" ? "Renting" : character.residence?.housing === "own" ? "Homeowner" : "With family"}`} delay={60} onPress={() => push("place")} />
       <MenuRow icon="car-sport" color={colors.smarts} title="Vehicle" summary={character.car ? `${character.car.name} · $${character.car.value.toLocaleString()}` : "No car"} delay={80} onPress={() => push("car")} />
       <MenuRow icon="business" color={colors.gold} title="Property investments" summary={(character.rentals ?? []).length > 0 ? `${character.rentals!.length} rental${character.rentals!.length === 1 ? "" : "s"}` : "Buy to let"} delay={100} onPress={() => push("rentals")} />
+      {(character.age >= 18 && (character.money >= 100000 || (character.luxuries ?? []).length > 0)) && (
+        <MenuRow icon="diamond" color={colors.looks} title="Luxury & status" summary={(character.luxuries ?? []).length > 0 ? `${character.luxuries!.length} item${character.luxuries!.length === 1 ? "" : "s"}` : "Spend it on something"} delay={110} onPress={() => push("luxury")} />
+      )}
       <SectionLabel>Growing it</SectionLabel>
       <MenuRow icon="trending-up" color={colors.primary} title="Investments" summary={investTotal > 0 ? `$${investTotal.toLocaleString()}` : "Nothing invested"} delay={120} onPress={() => push("invest")} />
       <MenuRow icon="umbrella" color={colors.looks} title="Retirement" summary={`$${retirement.balance.toLocaleString()} saved`} delay={140} onPress={() => push("retire")} />

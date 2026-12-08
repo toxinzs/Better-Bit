@@ -11,6 +11,7 @@ import { TAX, WELFARE } from "../../data/economy";
 import { BUSINESSES, bizDef } from "../../data/businesses";
 import { getRegion } from "../../data/regions";
 import { canRetire, courseCost, ensureRole, networkCost, perfFactors, promoCheck, retireAge, pensionIncome, salaryNow, verdictFor, yearsInRole } from "../../engine/career";
+import { empireUnlocked, holdings as empireHoldings } from "../../engine/empire";
 import { canStart, capacity, expandCost, hireCost, marketingCost, outlook, startupCost, startupWarning, valueOf } from "../../engine/business";
 import { bankruptcyCheck, debtTotal, rentalListings } from "../../engine/wealth";
 import { marginalRate, taxBreakdown, taxCredit } from "../../engine/taxes";
@@ -215,6 +216,7 @@ export function BusinessMenu() {
   if (!b) {
     return (
       <MenuScreen title="Business" icon="storefront" color={colors.gold}>
+        {empireHoldings(c).length > 0 && <MenuRow icon="business" color={colors.gold} title="Your empire" summary={`${empireHoldings(c).length} other compan${empireHoldings(c).length === 1 ? "y" : "ies"} still running`} onPress={() => push("empire")} />}
         <Text style={ms.note}>Be your own boss. Start something small alongside a job, or go all in. Startup costs and revenue scale with where you live.</Text>
         {BUSINESSES.map((d, i) => {
           const chk = canStart(c, d);
@@ -231,6 +233,9 @@ export function BusinessMenu() {
   const mk = marketingCost(c, world);
   return (
     <MenuScreen title={b.name} icon="storefront" color={colors.gold}>
+      {empireUnlocked(c) && (
+        <MenuRow icon="business" color={colors.gold} title="Your empire" summary={empireHoldings(c).length > 0 ? `${empireHoldings(c).length} other compan${empireHoldings(c).length === 1 ? "y" : "ies"} · managers, IPO, luxury` : "Add a second company"} onPress={() => push("empire")} />
+      )}
       <Card>
         <Text style={styles.title}>{b.name}</Text>
         <Text style={styles.sub}>{def.label} · level {b.level}/5 · {b.employees}/{cap} staff · open since {b.since}</Text>
