@@ -69,6 +69,7 @@ export function MenuRow({
   title,
   summary,
   badge,
+  right,
   disabled,
   delay = 0,
   onPress,
@@ -78,6 +79,7 @@ export function MenuRow({
   title: string;
   summary?: string;
   badge?: string;
+  right?: React.ReactNode;
   disabled?: boolean;
   delay?: number;
   onPress: () => void;
@@ -103,6 +105,7 @@ export function MenuRow({
             </Text>
           ) : null}
         </View>
+        {right}
         {badge ? (
           <View style={[styles.badge, { backgroundColor: color + "26" }]}>
             <Text style={[styles.badgeText, { color }]}>{badge}</Text>

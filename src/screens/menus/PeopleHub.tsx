@@ -1,39 +1,77 @@
 import React from "react";
-import { ScrollView, StyleSheet, Text } from "react-native";
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useGameStore } from "../../state/gameStore";
 import { useNav } from "../../nav/navStore";
-import { MenuRow } from "../../nav/MenuScreen";
+import { MenuRow, SectionLabel } from "../../nav/MenuScreen";
 import Card from "../../components/Card";
+import Ring from "../../components/Ring";
+import { PersonAvatar } from "../../components/Avatar";
+import { FadeInUp } from "../../motion";
 import { GROUPS } from "../tabs/PeopleTab";
-import { colors, fonts, fontSize, spacing } from "../../theme";
+import { ageOf } from "../../engine/people";
+import { colors, fonts, fontSize, radii, spacing } from "../../theme";
 import { tabStyles } from "../tabs/sharedStyles";
+import type { Character, Relationship } from "../../types";
 
 const summarize = (names: string[]) => {
   const first = names.slice(0, 3).map((n) => n.split(" ")[0]);
   return first.join(", ") + (names.length > 3 ? ` +${names.length - 3}` : "");
 };
 
+const bondColor = (n: number) => (n >= 65 ? colors.primary : n >= 35 ? colors.happiness : colors.danger);
+
+function roleWord(r: Relationship): string {
+  if (r.type === "partner") return r.married ? "Spouse" : r.engaged ? "Fiancé(e)" : "Partner";
+  if (r.type === "mother") return "Mum";
+  if (r.type === "father") return "Dad";
+  if (r.type === "sibling") return r.gender === "female" ? "Sister" : r.gender === "male" ? "Brother" : "Sibling";
+  if (r.type === "child") return "Child";
+  if (r.type === "grandchild") return "Grandchild";
+  if (r.type === "friend") return "Friend";
+  return r.type[0].toUpperCase() + r.type.slice(1);
+}
+
+const groupOf = (r: Relationship) => GROUPS.find((g) => g.types.includes(r.type))?.key ?? "family";
+
+// who deserves a call: people drifting away, and people who aren't well
+function needsYou(c: Character, alive: Relationship[]): { r: Relationship; why: string; icon: keyof typeof Ionicons.glyphMap; color: string }[] {
+  const out: { r: Relationship; why: string; icon: keyof typeof Ionicons.glyphMap; color: string; sev: number }[] = [];
+  for (const r of alive) {
+    if (!["partner", "mother", "father", "sibling", "child", "friend"].includes(r.type) || r.status === "placed") continue;
+    if ((r.health ?? 100) < 40) out.push({ r, why: `${r.name.split(" ")[0]} isn't well. A visit would mean a lot.`, icon: "medkit", color: colors.health, sev: 100 - (r.health ?? 100) });
+    else if (r.level < 30 && r.status !== "estranged") out.push({ r, why: `${r.name.split(" ")[0]} feels distant. Spend some time together before it's too late.`, icon: "heart-dislike", color: colors.danger, sev: 60 - r.level });
+  }
+  return out.sort((a, b) => b.sev - a.sev).slice(0, 3);
+}
+
 export default function PeopleHub() {
   const character = useGameStore((s) => s.character);
   const push = useNav((s) => s.push);
   if (!character) return null;
-  const alive = character.relationships.filter((r) => r.alive && r.type !== "teacher" && !r.hidden);
-  const memorial = character.relationships.filter((r) => !r.alive && r.diedAge !== undefined && r.type !== "classmate" && r.type !== "teacher");
-  const teenDatingOpen = character.age >= 13 && character.age < 18 && !alive.some((r) => r.type === "partner");
+  const c = character;
+  const alive = c.relationships.filter((r) => r.alive && r.type !== "teacher" && !r.hidden);
+  const memorial = c.relationships.filter((r) => !r.alive && r.diedAge !== undefined && r.type !== "classmate" && r.type !== "teacher");
+  const teenDatingOpen = c.age >= 13 && c.age < 18 && !alive.some((r) => r.type === "partner");
+  const circle = alive
+    .filter((r) => ["partner", "mother", "father", "sibling", "child", "grandchild", "friend"].includes(r.type) && r.status !== "placed")
+    .sort((a, b) => Number(b.type === "partner") - Number(a.type === "partner") || b.level - a.level)
+    .slice(0, 9);
+  const nudges = needsYou(c, alive);
+  const avg = circle.length ? Math.round(circle.reduce((t, r) => t + r.level, 0) / circle.length) : 0;
 
   return (
     <ScrollView contentContainerStyle={tabStyles.scroll} showsVerticalScrollIndicator={false}>
-      {character.pregnancy && (
+      {c.pregnancy && (
         <Card style={styles.hint}>
           <Ionicons name="egg" size={20} color={colors.love} />
           <Text style={styles.hintText}>
-            {character.pregnancy.carrier === "player"
+            {c.pregnancy.carrier === "player"
               ? "You're expecting. The baby arrives next year."
-              : character.pregnancy.carrier === "surrogate"
+              : c.pregnancy.carrier === "surrogate"
                 ? "Your surrogate is expecting. The baby arrives next year."
-                : `${character.relationships.find((x) => x.id === character.pregnancy!.carrierId)?.name.split(" ")[0] ?? "Your partner"} is expecting. The baby arrives next year.`}
-            {character.pregnancy.plan === "adopt" ? " You've planned an adoption." : ""}
+                : `${c.relationships.find((x) => x.id === c.pregnancy!.carrierId)?.name.split(" ")[0] ?? "Your partner"} is expecting. The baby arrives next year.`}
+            {c.pregnancy.plan === "adopt" ? " You've planned an adoption." : ""}
           </Text>
         </Card>
       )}
@@ -43,6 +81,49 @@ export default function PeopleHub() {
           <Text style={styles.hintText}>Dating is open. Tap a classmate or friend your age and choose Ask Out - or wait, someone might ask you.</Text>
         </Card>
       )}
+
+      {circle.length > 0 ? (
+        <FadeInUp>
+          <View style={styles.circleCard}>
+            <View style={styles.circleHead}>
+              <Text style={styles.circleTitle}>Your circle</Text>
+              <Text style={styles.circleSub}>{circle.length} people · average bond {avg}</Text>
+            </View>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.circleRow}>
+              {circle.map((r) => (
+                <TouchableOpacity key={r.id} accessibilityRole="button" activeOpacity={0.8} style={styles.person} onPress={() => push("peopleGroup", { group: groupOf(r) })}>
+                  <Ring size={64} stroke={4} value={r.level} color={bondColor(r.level)}>
+                    <View style={styles.avatarClip}>
+                      <PersonAvatar name={r.name} id={r.id} type={r.type} gender={r.gender} region={c.originRegion} age={ageOf(c, r)} size={50} />
+                    </View>
+                  </Ring>
+                  <Text style={styles.personName} numberOfLines={1}>{r.name.split(" ")[0]}</Text>
+                  <Text style={[styles.personRole, { color: bondColor(r.level) }]} numberOfLines={1}>{roleWord(r)}</Text>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+          </View>
+        </FadeInUp>
+      ) : null}
+
+      {nudges.length > 0 ? (
+        <>
+          <SectionLabel>Needs you</SectionLabel>
+          {nudges.map((n, i) => (
+            <FadeInUp key={n.r.id} delay={80 + i * 60}>
+              <TouchableOpacity accessibilityRole="button" activeOpacity={0.8} style={[styles.nudge, { borderColor: n.color + "66" }]} onPress={() => push("peopleGroup", { group: groupOf(n.r) })}>
+                <View style={[styles.nudgeIcon, { backgroundColor: n.color + "22" }]}>
+                  <Ionicons name={n.icon} size={18} color={n.color} />
+                </View>
+                <Text style={styles.nudgeText}>{n.why}</Text>
+                <Ionicons name="chevron-forward" size={16} color={colors.textMuted} />
+              </TouchableOpacity>
+            </FadeInUp>
+          ))}
+        </>
+      ) : null}
+
+      <SectionLabel>Everyone</SectionLabel>
       {GROUPS.map((g, i) => {
         const members = alive.filter((r) => g.types.includes(r.type)).sort((a, b) => b.level - a.level);
         if (members.length === 0 && g.key !== "family") return null;
@@ -54,6 +135,17 @@ export default function PeopleHub() {
             title={g.title}
             summary={members.length > 0 ? summarize(members.map((m) => m.name)) : "No one yet"}
             badge={String(members.length)}
+            right={
+              members.length > 0 ? (
+                <View style={styles.stack}>
+                  {members.slice(0, 3).map((m, k) => (
+                    <View key={m.id} style={[styles.stackItem, { marginLeft: k === 0 ? 0 : -10, zIndex: 3 - k }]}>
+                      <PersonAvatar name={m.name} id={m.id} type={m.type} gender={m.gender} region={c.originRegion} age={ageOf(c, m)} size={24} />
+                    </View>
+                  ))}
+                </View>
+              ) : undefined
+            }
             delay={i * 40}
             onPress={() => push("peopleGroup", { group: g.key })}
           />
@@ -70,4 +162,18 @@ export default function PeopleHub() {
 const styles = StyleSheet.create({
   hint: { flexDirection: "row", alignItems: "center", gap: spacing.md },
   hintText: { flex: 1, color: colors.textSecondary, fontFamily: fonts.semiBold, fontSize: fontSize.md, lineHeight: 19 },
+  circleCard: { backgroundColor: colors.surface, borderRadius: radii.lg, borderWidth: 1, borderColor: colors.border, paddingVertical: spacing.md, marginBottom: spacing.sm },
+  circleHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", paddingHorizontal: spacing.lg, marginBottom: spacing.md },
+  circleTitle: { color: colors.textPrimary, fontFamily: fonts.extraBold, fontSize: fontSize.lg },
+  circleSub: { color: colors.textMuted, fontFamily: fonts.semiBold, fontSize: fontSize.sm },
+  circleRow: { paddingHorizontal: spacing.lg, gap: spacing.md },
+  person: { width: 72, alignItems: "center" },
+  avatarClip: { width: 52, height: 52, borderRadius: 26, overflow: "hidden", backgroundColor: colors.surfaceRaised, alignItems: "center", justifyContent: "center" },
+  personName: { color: colors.textPrimary, fontFamily: fonts.bold, fontSize: fontSize.md, marginTop: 6, maxWidth: 72 },
+  personRole: { fontFamily: fonts.semiBold, fontSize: fontSize.xs, marginTop: 1 },
+  nudge: { flexDirection: "row", alignItems: "center", gap: spacing.md, backgroundColor: colors.surface, borderRadius: radii.lg, borderWidth: 1, padding: spacing.md, marginBottom: spacing.sm },
+  nudgeIcon: { width: 36, height: 36, borderRadius: 11, alignItems: "center", justifyContent: "center" },
+  nudgeText: { flex: 1, color: colors.textSecondary, fontFamily: fonts.semiBold, fontSize: fontSize.md, lineHeight: 19 },
+  stack: { flexDirection: "row", alignItems: "center", marginRight: spacing.sm },
+  stackItem: { width: 26, height: 26, borderRadius: 13, overflow: "hidden", borderWidth: 2, borderColor: colors.surface, backgroundColor: colors.surfaceRaised, alignItems: "center", justifyContent: "center" },
 });

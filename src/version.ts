@@ -2,7 +2,7 @@
 // Core Update or DLC pack landing, major for something that changes the
 // game in a fundamental way. Add a matching CHANGELOG entry (newest first)
 // whenever the version bumps - that's what WhatsNewModal reads from.
-export const APP_VERSION = "2.11.1";
+export const APP_VERSION = "2.12.0";
 
 export type ChangelogEntry = {
   version: string;
@@ -11,6 +11,16 @@ export type ChangelogEntry = {
 };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "2.12.0",
+    title: "People, Work & Money Polish",
+    highlights: [
+      "People tab: a 'Your circle' strip of the people closest to you, each in a ring that shows how strong the bond is (green, gold or red), tap to jump to them. A 'Needs you' section calls out anyone who feels distant or isn't well. Each group shows a little stack of faces",
+      "Work tab: a career card at the top for whatever you're doing: your title, employer, pay, a ladder from Entry to Executive showing where you are, and performance and boss rings. If you're in school it shows your GPA ring, if you're between jobs a Find work button, and if you run a business its profit",
+      "Money tab: a net worth graph over your whole life with the change since last year, and a cash flow bar for last year (earned, spent, tax, what was left over)",
+      "Bad news now makes the screen jolt, so a layoff or a health scare lands",
+    ],
+  },
   {
     version: "2.11.1",
     title: "Fast-forward fix",

@@ -551,6 +551,7 @@ export type Character = {
   birthRegion?: RegionKey;
   notices?: Notice[]; // queued headline popups (v2.8)
   social?: SocialState; // channels, fame, deals (v2.9)
+  wealthHistory?: { age: number; nw: number }[]; // net worth at the end of each year (v2.12)
   // ---- working life (v2.6) ----
   workMode?: "coast" | "steady" | "grind";
   // ---- body, mind and things to do (v2.7) ----

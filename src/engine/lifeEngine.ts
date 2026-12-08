@@ -108,6 +108,15 @@ export function totalNetWorth(c: Character, world: WorldState): number {
   return netWorth(c) + portfolioValue(c, world) + retirementBalance(c) + businessValue(c);
 }
 
+// one point a year for the net worth graph
+function recordWealth(c: Character, world: WorldState): void {
+  const h = (c.wealthHistory ??= []);
+  const nw = Math.round(totalNetWorth(c, world));
+  if (h.length && h[h.length - 1].age === c.age) h[h.length - 1].nw = nw;
+  else h.push({ age: c.age, nw });
+  if (h.length > 110) h.shift();
+}
+
 export type CreationOptions = {
   appearance?: Appearance;
   personality?: Personality;
@@ -390,6 +399,7 @@ export function ageUp(c: Character, world: WorldState, opts: { skipRandomEvents?
   tickLocation(c);
   tickSavings(c, world);
   tickDebt(c);
+  recordWealth(c, world);
   tickAchievements(c, world);
 
   // death roll: very low health raises the odds sharply but never guarantees death on its own

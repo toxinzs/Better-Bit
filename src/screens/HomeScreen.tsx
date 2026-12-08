@@ -73,6 +73,21 @@ export default function HomeScreen() {
   const push = useNav((s) => s.push);
   const resetNav = useNav((s) => s.reset);
   const [ffOpen, setFfOpen] = useState(false);
+  // bad news makes the whole screen jolt for a moment
+  const shakeX = useRef(new Animated.Value(0)).current;
+  const topNotice = character?.notices?.[0];
+  const lastShaken = useRef<string | null>(null);
+  useEffect(() => {
+    if (!topNotice || topNotice.tone !== "bad" || lastShaken.current === topNotice.id || settings.reduceMotion) return;
+    lastShaken.current = topNotice.id;
+    Animated.sequence([
+      Animated.timing(shakeX, { toValue: -9, duration: 55, useNativeDriver: true }),
+      Animated.timing(shakeX, { toValue: 8, duration: 70, useNativeDriver: true }),
+      Animated.timing(shakeX, { toValue: -5, duration: 70, useNativeDriver: true }),
+      Animated.timing(shakeX, { toValue: 3, duration: 60, useNativeDriver: true }),
+      Animated.timing(shakeX, { toValue: 0, duration: 60, useNativeDriver: true }),
+    ]).start();
+  }, [topNotice?.id, topNotice?.tone, shakeX]);
   const [confetti, setConfetti] = useState(0);
   const [milestone, setMilestone] = useState<string | null>(null);
 
@@ -204,6 +219,7 @@ export default function HomeScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
+      <Animated.View style={{ flex: 1, transform: [{ translateX: shakeX }] }}>
       <GradientBg id="homeHeader" from={mixColors(colors.gradHeader, stageTint(character.age), colors.mode === "light" ? 0.22 : 0.3)} to={colors.surface} radius={0} vertical style={styles.header}>
         <View style={styles.identityRow}>
           <TouchableOpacity accessibilityRole="button" accessibilityLabel="Open profile" activeOpacity={0.8} style={styles.avatarRing} onPress={() => push("profile")}>
@@ -320,6 +336,7 @@ export default function HomeScreen() {
       {viewingThread && (
         <TextThreadModal relationship={viewingThread} onClose={() => setViewingThreadId(null)} />
       )}
+      </Animated.View>
     </SafeAreaView>
   );
 }

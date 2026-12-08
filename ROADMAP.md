@@ -171,6 +171,7 @@ the planning notes; each release below is shippable on its own.
 - **v2.9 "Fame & Social Media" (done, an Extensions update).** Six real platforms (YouTube, TikTok, Instagram, X, Twitch, Podcasts), 41 niches with their own ceilings, and a lifelong creator loop. `data/social.ts` (platforms, niches, brands, post types, comment bank), `engine/creatorCore.ts` (state guard, quality, ceilings, fame/image/privacy), `engine/creatorPlay.ts` (shared moves), `engine/creator.ts` (channels, plans, one-off moves, team, buying followers, the yearly tick), `engine/inbox.ts` (offers, collabs, fans, haters, press, scams, family), `engine/socialWorld.ts` (platform popularity, hot niches, the biggest names). Growth is niche ceiling x quality x consistency x a hidden per-channel "appeal" x luck, with a heavy-tailed viral roll scaled by the niche, so fast blow-ups, slow burns and never-quite-big all happen (`scripts/sim-creator-growth.mjs`). Money: ads, memberships, merch, brand deals, team cuts, country tax. `data/events/creator.ts` (62 events including the crisis response), 25 achievements. Screens: Social hub, channel, new channel, create a post, feed with comments, inbox, deals, analytics, trending, team. Design in `FAME.md`. Not built yet (v2.10+): acting, music, modelling, presenting and talent shows; the celebrity NPC world beyond the "biggest names" list; paparazzi and full PR chains; pro sports.
 - **v2.10 "Quality of Life & Looks" (done).** `settings.ts` (per-device prefs read synchronously on web: sound, reduce motion, text size which scales `fontSize` in `theme.ts`, shortcuts), `screens/menus/SettingsMenus.tsx`, `engine/saveio.ts` (save as copyable `BB1:` text) with `exportSave`/`importSave` store actions, `ageUpMany` (stops at any pending event, notice or baby), keyboard shortcuts in `HomeScreen`, life-story filters, an Activities tab badge, outfits in `Avatar.tsx` by job field / school / jail / fame, `SceneBanner` + `data/eventScenes.ts` (a category header on every event popup, picked from the event id), `data/stageTint.ts`, low-stat blink, a start screen carousel and a load-save modal.
 - **v2.11 "Living Scenes & Random Lives" (done).** `engine/randomLife.ts` (`rollLifeSpec`, `lifeFromSpec`) behind the start screen's Random life + birth-card reveal and game over's "Live another random life"; `components/LifeScene.tsx` (layered SVG scene per `settingFor(character)`, sky by age bucket, parallax from the Life tab's scroll value, clouds, breathing and blinking figure, an `ending` mode for game over); Avatar gradients + `blink` prop; direction-aware menu slide in `HomeScreen`; `AgeRoll` odometer and `MilestoneCard`.
+- **v2.12 "People, Work & Money Polish" (done).** `PeopleHub` (circle strip with `Ring` bond rings, "needs you" nudges, face stacks via `MenuRow`'s new `right`), `WorkHub` (career/school/unemployed/jail hero card), `AssetsHub` (`NetWorthChart` from the new `character.wealthHistory`, recorded once a year by `recordWealth`; cash flow bar from `c.budget`), screen shake on bad notices.
   yet: pets as relationships, social media / fame, and a real sports-league system.
 
 Still owed from 2.0: talents `technical`/`verbal`/`social`/`artistic` are only read
@@ -1373,3 +1374,25 @@ new generation inherits the same ongoing world instead of a fresh one.
 Also depends on 'Til Death's will/inheritance system above — what your
 character leaves behind is what the next generation actually starts
 with.
+
+
+## Planned next (from the 2026-12 planning chat)
+
+Ideas that came out of an outside list of "what makes a life sim feel like a real game", sorted
+against what already exists.
+
+Already built: dynamic layered avatars (age lines, health tint, outfits, shading), floating stat
+deltas, confetti, spring pop-ups and screen shake, sounds, and checking the UI with Playwright.
+
+Planned, in this order:
+1. **Memories & Consequences.** Hidden memory tags on the character (`dropped_out`, `betrayed_a_friend`,
+   `viral_scandal`, `bankruptcy`...), set by event choices and read by events 10-30 years later so early
+   choices come back. A Memories tab with a scrollable life timeline (turning points, net worth graph,
+   links from a choice to what it caused), also shown on the game-over screen.
+2. **People Who Remember.** People remember specific things you did (a loan you never repaid, a birthday you
+   missed, a favour), have goals of their own, and start things: ask for money, start a rivalry, invite you
+   into a scheme, introduce you to someone.
+3. **Paths That Play Differently.** Crime (heat meter, crew loyalty, territory), politics and corporate
+   (a network of favours with named people), and a deeper business/fame loop (launches, scandals).
+4. **Stardom.** Actor, musician, model, presenter, talent shows, agents, awards (v2.10 in FAME.md).
+5. **A tactile theme.** An optional journal/scrapbook theme with paper texture and handwritten accents.

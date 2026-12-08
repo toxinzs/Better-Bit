@@ -7,6 +7,7 @@ import MenuScreen, { MenuRow, SectionLabel } from "../../nav/MenuScreen";
 import Card from "../../components/Card";
 import Button from "../../components/Button";
 import GradientBg from "../../components/GradientBg";
+import NetWorthChart from "../../components/NetWorthChart";
 import { availableCars } from "../../data/assets";
 import { homeListingsFor } from "../../engine/location";
 import { cityOf } from "../../engine/where";
@@ -40,18 +41,49 @@ export function AssetsHub() {
   const investTotal = portfolioValue(character, worldState);
   const netWorth = totalNetWorth(character, worldState);
   const score = character.creditScore ?? 650;
+  const hist = character.wealthHistory ?? [];
+  const change = hist.length >= 2 ? netWorth - hist[hist.length - 2].nw : null;
+  const b = character.budget;
+  const spent = b ? b.rent + b.living + b.upkeep + (b.other ?? 0) : 0;
+  const left = b ? b.income - spent : 0;
 
   return (
     <ScrollView contentContainerStyle={tabStyles.scroll} showsVerticalScrollIndicator={false}>
       <GradientBg id="moneyHero" from={colors.gradMoney} to={colors.surface} radius={radii.lg} style={styles.hero}>
         <Text style={styles.netWorthLabel}>NET WORTH</Text>
-        <Text style={styles.netWorthValue}>${netWorth.toLocaleString()}</Text>
+        <Text style={styles.netWorthValue}>{netWorth < 0 ? "-" : ""}${Math.abs(netWorth).toLocaleString()}</Text>
+        {change !== null ? (
+          <Text style={[styles.netWorthChange, { color: change >= 0 ? colors.primary : colors.danger }]}>
+            {change >= 0 ? "▲" : "▼"} ${Math.abs(change).toLocaleString()} since last year
+          </Text>
+        ) : null}
+        <View style={{ marginTop: spacing.md }}>
+          <NetWorthChart points={[...(character.wealthHistory ?? []).slice(-40)]} color={netWorth >= 0 ? colors.primary : colors.danger} />
+        </View>
         <View style={styles.heroTiles}>
           <Tile label="Cash" value={`$${character.money.toLocaleString()}`} />
           <Tile label="Invested" value={`$${(investTotal + retirement.balance).toLocaleString()}`} />
           <Tile label="Debt" value={debtTotal > 0 ? `-$${debtTotal.toLocaleString()}` : "$0"} danger={debtTotal > 0} />
         </View>
       </GradientBg>
+
+      {b && (b.income > 0 || spent > 0) ? (
+        <View style={styles.flowCard}>
+          <View style={styles.flowHead}>
+            <Text style={styles.flowTitle}>Last year's cash flow</Text>
+            <Text style={[styles.flowLeft, { color: left >= 0 ? colors.primary : colors.danger }]}>{left >= 0 ? "+" : "-"}${Math.abs(left).toLocaleString()}</Text>
+          </View>
+          <View style={styles.flowBar}>
+            <View style={[styles.flowSpent, { flex: Math.max(1, Math.min(spent, Math.max(b.income, 1))) }]} />
+            <View style={[styles.flowKept, { flex: Math.max(0, b.income - spent) }]} />
+          </View>
+          <View style={styles.flowRow}>
+            <Text style={styles.flowSub}>Earned <Text style={styles.flowNum}>${Math.round(b.income).toLocaleString()}</Text></Text>
+            <Text style={styles.flowSub}>Spent <Text style={[styles.flowNum, { color: colors.danger }]}>${Math.round(spent).toLocaleString()}</Text></Text>
+            <Text style={styles.flowSub}>Tax <Text style={styles.flowNum}>${Math.round(b.tax).toLocaleString()}</Text></Text>
+          </View>
+        </View>
+      ) : null}
 
       <SectionLabel>Everyday money</SectionLabel>
       <MenuRow icon="wallet" color={colors.primary} title="Budget" summary="Where the money goes" delay={0} onPress={() => push("budget")} />
@@ -378,4 +410,15 @@ const styles = StyleSheet.create({
   heroTileValue: { color: colors.textPrimary, fontFamily: fonts.extraBold, fontSize: fontSize.base, marginTop: 2 },
   netWorthLabel: { color: colors.textSecondary, fontFamily: fonts.bold, fontSize: fontSize.xs, letterSpacing: 1.5, marginBottom: 4 },
   netWorthValue: { color: colors.primary, fontFamily: fonts.extraBold, fontSize: fontSize.display },
+  netWorthChange: { fontFamily: fonts.bold, fontSize: fontSize.md, marginTop: 2 },
+  flowCard: { backgroundColor: colors.surface, borderRadius: radii.lg, borderWidth: 1, borderColor: colors.border, padding: spacing.lg, marginTop: spacing.sm },
+  flowHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", marginBottom: spacing.sm },
+  flowTitle: { color: colors.textSecondary, fontFamily: fonts.bold, fontSize: fontSize.sm, letterSpacing: 0.6, textTransform: "uppercase" },
+  flowLeft: { fontFamily: fonts.extraBold, fontSize: fontSize.lg },
+  flowBar: { flexDirection: "row", height: 10, borderRadius: 5, overflow: "hidden", backgroundColor: colors.surfaceRaised, gap: 2 },
+  flowSpent: { backgroundColor: colors.danger + "cc", borderRadius: 5 },
+  flowKept: { backgroundColor: colors.primary, borderRadius: 5 },
+  flowRow: { flexDirection: "row", justifyContent: "space-between", marginTop: spacing.sm },
+  flowSub: { color: colors.textMuted, fontFamily: fonts.semiBold, fontSize: fontSize.sm },
+  flowNum: { color: colors.textPrimary, fontFamily: fonts.extraBold },
 });
