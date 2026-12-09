@@ -2,7 +2,7 @@
 // Core Update or DLC pack landing, major for something that changes the
 // game in a fundamental way. Add a matching CHANGELOG entry (newest first)
 // whenever the version bumps - that's what WhatsNewModal reads from.
-export const APP_VERSION = "2.17.0";
+export const APP_VERSION = "2.18.0";
 
 export type ChangelogEntry = {
   version: string;
@@ -11,6 +11,20 @@ export type ChangelogEntry = {
 };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "2.18.0",
+    title: "Places & Wheels",
+    highlights: [
+      "A car now earns its keep. In a small town with little transit, going without one costs you about 10% of your pay in missed shifts (4% in a mid-size city); in a big city you can skip the car, but parking is a bill. The Vehicle screen tells you which kind of place you're in",
+      "Cars cost real money: they lose about 12% of their value every year, wear out, need insurance (dearer under 25, with a record, or after a claim) and break down. Service one yearly to slow the wear, then choose each breakdown: repair it properly, patch it, or scrap it",
+      "Crashes are a decision: claim on insurance (premiums rise for three years), pay it yourself, or drive away and risk a hit-and-run record",
+      "You can finance a car: 10% down, five years at a rate set by your credit score. Miss two payments and it's repossessed. Selling a financed car pays the loan off first",
+      "A home gives you a reason to own it. Owners get roots (a steady mood and stress boost) and can't be evicted or hiked, but pay property tax, upkeep and insurance, and face leaks and storms: fix it properly, patch it yourself (and hope), or ignore it and watch the value fall. You can renovate every five years for about +10% value",
+      "Renters get landlords. Rent hikes arrive as a letter: accept, negotiate, downsize to a cheaper place, or move back in with family",
+      "Space matters: a couple needs more room than a single person, kids more again. A studio for a family of four is cramped and wears everyone down; a house with room to spare lifts your mood",
+      "The Home screen now shows what owning actually costs against what you pay in rent",
+    ],
+  },
   {
     version: "2.17.0",
     title: "Debt That Bites",

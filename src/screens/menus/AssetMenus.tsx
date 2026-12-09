@@ -12,7 +12,9 @@ import { availableCars } from "../../data/assets";
 import { homeListingsFor } from "../../engine/location";
 import { cityOf } from "../../engine/where";
 import { availablePersonalLoans, availableCreditCards } from "../../data/loans";
-import { canBuyHome } from "../../engine/assets";
+import { canBuyHome, canFinanceCar, carLoanTerms } from "../../engine/assets";
+import { TRANSIT_TEXT, commuteFactor, condLabel, insuranceCost, parkingCost, serviceCost, transitOf } from "../../engine/car";
+import { ownRunningCost, renovateCheck, spaceLabel } from "../../engine/housing";
 import { creditTier, loanStatus, quotedApr } from "../../engine/finance";
 import { consolidationCheck, counsellingCheck, inCounselling } from "../../engine/debt";
 import { STOCK_DEFS } from "../../data/stocks";
@@ -118,38 +120,69 @@ function Tile({ label, value, danger }: { label: string; value: string; danger?:
 
 // ---------- car ----------
 
+const usd = (n: number) => `$${Math.round(n).toLocaleString()}`;
+
 export function CarMenu() {
   const character = useGameStore((s) => s.character);
   const buyCar = useGameStore((s) => s.buyCar);
   const sellCar = useGameStore((s) => s.sellCar);
+  const serviceCarAct = useGameStore((s) => s.serviceCar);
   if (!character) return null;
-  const cars = availableCars(character.age);
+  const c = character;
+  const cars = availableCars(c.age);
+  const car = c.car;
+  const loan = (c.loans ?? []).find((l) => l.collateral === "car");
+  const transit = transitOf(c);
+  const cond = car?.cond ?? 70;
+  const condColor = cond >= 60 ? colors.primary : cond >= 40 ? colors.gold : colors.danger;
+  const canService = !!car && car.serviced !== c.age && c.money >= serviceCost(c);
   return (
     <MenuScreen title="Vehicle" icon="car-sport" color={colors.smarts}>
       <Card>
-        {character.car ? (
+        <Text style={ms.subheading}>{c.job || c.age >= 18 ? "Getting around" : "Wheels"}</Text>
+        <Text style={tabStyles.logLine}>{`${cityOf(c).name}: ${TRANSIT_TEXT[transit]}`}</Text>
+        {!car && c.job && commuteFactor(c) < 1 ? (
+          <Text style={[tabStyles.logLine, { color: colors.danger }]}>{`Without a car you lose about ${Math.round((1 - commuteFactor(c)) * 100)}% of your pay to missed shifts.`}</Text>
+        ) : null}
+      </Card>
+      <Card>
+        {car ? (
           <View>
             <View style={ms.ownedRow}>
-              <Text style={ms.ownedName}>{character.car.name}</Text>
-              <Text style={ms.ownedValue}>${character.car.value.toLocaleString()}</Text>
+              <Text style={ms.ownedName}>{car.name}</Text>
+              <Text style={ms.ownedValue}>{usd(car.value)}</Text>
             </View>
-            <Button label="Sell car" icon="cash" variant="danger" onPress={sellCar} />
+            <Text style={[tabStyles.logLine, { color: condColor }]}>{`Condition: ${condLabel(cond)} (${Math.round(cond)}%)`}</Text>
+            <Text style={tabStyles.logLine}>{`Running costs: ${usd(insuranceCost(c) + parkingCost(c))} a year (insurance${parkingCost(c) ? " and parking" : ""}). Loses about 12% of its value every year.`}</Text>
+            {(car.surchargeUntil ?? 0) > c.age ? <Text style={[tabStyles.logLine, { color: colors.gold }]}>{`Premiums are up after a claim until age ${car.surchargeUntil}.`}</Text> : null}
+            {cond < 40 ? <Text style={[tabStyles.logLine, { color: colors.danger }]}>It's wearing out. A breakdown is likely. Service it, or expect a bill.</Text> : null}
+            {loan ? <Text style={[tabStyles.logLine, { color: colors.gold }]}>{`Loan: ${usd(loan.balance)} left, ${usd(loan.minPayment)} a year at ${(loan.apr * 100).toFixed(1)}%. Miss two payments and it's repossessed.`}</Text> : null}
+            <View style={{ gap: spacing.sm, marginTop: spacing.sm }}>
+              <Button label={car.serviced === c.age ? "Serviced this year" : `Service it (${usd(serviceCost(c))})`} icon="construct" variant="secondary" disabled={!canService} onPress={serviceCarAct} />
+              <Button label={`Sell car (${usd(car.value * 0.85)}${loan ? ", after the loan" : ""})`} icon="cash" variant="danger" onPress={sellCar} />
+            </View>
           </View>
         ) : cars.length === 0 ? (
           <Text style={tabStyles.logLine}>Too young to buy a car yet.</Text>
         ) : (
-          cars.map((listing) => (
-            <TouchableOpacity
-              key={listing.name}
-              accessibilityRole="button"
-              activeOpacity={0.7}
-              style={[ms.listingRow, character.money < listing.price && ms.listingDisabled]}
-              onPress={() => buyCar(listing)}
-            >
-              <Text style={ms.listingName}>{listing.name}</Text>
-              <Text style={ms.listingPrice}>${listing.price.toLocaleString()}</Text>
-            </TouchableOpacity>
-          ))
+          cars.map((listing) => {
+            const fin = canFinanceCar(c, listing);
+            const t = carLoanTerms(c, listing);
+            const cash = c.money >= listing.price;
+            return (
+              <View key={listing.name} style={{ marginBottom: spacing.md }}>
+                <View style={ms.ownedRow}>
+                  <Text style={ms.listingName}>{listing.name}</Text>
+                  <Text style={ms.listingPrice}>{usd(listing.price)}</Text>
+                </View>
+                <View style={{ flexDirection: "row", gap: spacing.sm, marginTop: spacing.xs }}>
+                  <View style={{ flex: 1 }}><Button label="Buy outright" icon="cash" variant="secondary" disabled={!cash} onPress={() => buyCar(listing, false)} /></View>
+                  <View style={{ flex: 1 }}><Button label={`Finance (${usd(t.down)} down)`} icon="card" variant="secondary" disabled={!fin.ok} onPress={() => buyCar(listing, true)} /></View>
+                </View>
+                <Text style={ms.listingSub}>{fin.ok ? `${usd(t.payment)}/yr for 5 years at ${(t.apr * 100).toFixed(1)}%` : cash ? "Financing: " + (fin.reason ?? "") : fin.reason ?? ""}</Text>
+              </View>
+            );
+          })
         )}
       </Card>
     </MenuScreen>
@@ -162,48 +195,67 @@ export function HomeMenu() {
   const character = useGameStore((s) => s.character);
   const buyHome = useGameStore((s) => s.buyHome);
   const sellHome = useGameStore((s) => s.sellHome);
+  const renovateAct = useGameStore((s) => s.renovate);
   if (!character) return null;
-  const homes = character.age >= 18 ? homeListingsFor(character) : [];
+  const c = character;
+  const homes = c.age >= 18 ? homeListingsFor(c) : [];
+  const reno = renovateCheck(c);
+  const space = spaceLabel(c);
+  const rentNow = c.residence?.housing === "rent" ? c.residence.rent ?? 0 : 0;
   return (
     <MenuScreen title="Home" icon="home" color={colors.gold}>
+      {space ? (
+        <Card>
+          <Text style={[tabStyles.logLine, { color: space.tone === "tight" ? colors.danger : space.tone === "roomy" ? colors.primary : colors.textPrimary }]}>{`Space: ${space.text}.`}</Text>
+        </Card>
+      ) : null}
       <Card>
-        {character.home ? (
+        {c.home ? (
           <View>
             <View style={ms.ownedRow}>
-              <Text style={ms.ownedName}>{character.home.name}</Text>
-              <Text style={ms.ownedValue}>${character.home.value.toLocaleString()}</Text>
+              <Text style={ms.ownedName}>{c.home.name}</Text>
+              <Text style={ms.ownedValue}>{usd(c.home.value)}</Text>
             </View>
-            {character.home.mortgageBalance > 0 ? (
+            {c.home.mortgageBalance > 0 ? (
               <Text style={tabStyles.logLine}>
-                Mortgage remaining: ${character.home.mortgageBalance.toLocaleString()} (${character.home.yearlyPayment.toLocaleString()}/yr{character.home.apr ? ` at ${(character.home.apr * 100).toFixed(1)}%` : ""})
+                Mortgage remaining: {usd(c.home.mortgageBalance)} ({usd(c.home.yearlyPayment)}/yr{c.home.apr ? ` at ${(c.home.apr * 100).toFixed(1)}%` : ""})
               </Text>
             ) : (
               <Text style={tabStyles.logLine}>Paid off - you own this outright.</Text>
             )}
-            <Button label="Sell home" icon="cash" variant="danger" onPress={sellHome} style={{ marginTop: spacing.sm }} />
+            <Text style={tabStyles.logLine}>{`Running costs: about ${usd(ownRunningCost(c.home.value))} a year (property tax, upkeep, insurance). Leaks and storms come out of your pocket, but nobody can raise your rent or evict you.`}</Text>
+            {c.home.damage ? <Text style={[tabStyles.logLine, { color: colors.danger }]}>A bodged repair is still hanging over you.</Text> : null}
+            <View style={{ gap: spacing.sm, marginTop: spacing.sm }}>
+              <Button label={reno.ok ? `Renovate (${usd(reno.cost)}, +10% value)` : reno.reason ?? "Renovate"} icon="hammer" variant="secondary" disabled={!reno.ok} onPress={renovateAct} />
+              <Button label="Sell home" icon="cash" variant="danger" onPress={sellHome} />
+            </View>
           </View>
         ) : homes.length === 0 ? (
           <Text style={tabStyles.logLine}>Too young to buy a home yet.</Text>
         ) : (
-          homes.map((listing) => {
-            const chk = canBuyHome(character, listing);
-            const down = chk.down;
-            return (
-              <TouchableOpacity
-                key={listing.name}
-                accessibilityRole="button"
-                activeOpacity={0.7}
-                style={[ms.listingRow, !chk.ok && ms.listingDisabled]}
-                onPress={() => chk.ok && buyHome(listing)}
-              >
-                <View style={{ flex: 1, paddingRight: spacing.sm }}>
-                  <Text style={ms.listingName}>{listing.name}</Text>
-                  <Text style={ms.listingSub}>{chk.ok ? `$${down.toLocaleString()} down · ${(chk.apr * 100).toFixed(1)}% mortgage · $${chk.payment.toLocaleString()}/yr` : chk.reason}</Text>
-                </View>
-                <Text style={ms.listingPrice}>${listing.price.toLocaleString()}</Text>
-              </TouchableOpacity>
-            );
-          })
+          <View>
+            <Text style={[tabStyles.logLine, { marginBottom: spacing.sm }]}>
+              {rentNow > 0 ? `You pay ${usd(rentNow)} a year in rent and own nothing. Owning costs a deposit and running costs, but your home gains value, your rent can't be hiked, and the mortgage interest is partly relieved.` : "Owning costs a deposit and running costs, but your home gains value, nobody can raise your rent or evict you, and the mortgage interest is partly relieved."}
+            </Text>
+            {homes.map((listing) => {
+              const chk = canBuyHome(c, listing);
+              return (
+                <TouchableOpacity
+                  key={listing.name}
+                  accessibilityRole="button"
+                  activeOpacity={0.7}
+                  style={[ms.listingRow, !chk.ok && ms.listingDisabled]}
+                  onPress={() => chk.ok && buyHome(listing)}
+                >
+                  <View style={{ flex: 1, paddingRight: spacing.sm }}>
+                    <Text style={ms.listingName}>{listing.name}</Text>
+                    <Text style={ms.listingSub}>{chk.ok ? `${usd(chk.down)} down · ${(chk.apr * 100).toFixed(1)}% mortgage · ${usd(chk.payment)}/yr · ~${usd(ownRunningCost(listing.price))}/yr to run` : chk.reason}</Text>
+                  </View>
+                  <Text style={ms.listingPrice}>{usd(listing.price)}</Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
         )}
       </Card>
     </MenuScreen>

@@ -98,7 +98,7 @@ export function payDownLoan(c: Character, loanId: string, amount: number): boole
 
 // ------------------------------------------------------------------ ways out
 
-export const debtsToConsolidate = (c: Character): Loan[] => (c.loans ?? []).filter((l) => l.kind !== "student" && l.balance > 0 && !l.defaulted);
+export const debtsToConsolidate = (c: Character): Loan[] => (c.loans ?? []).filter((l) => (l.kind === "personal" || l.kind === "creditCard") && l.balance > 0 && !l.defaulted);
 
 export function consolidationCheck(c: Character): { ok: boolean; reason?: string; total?: number; fee?: number; apr?: number } {
   const debts = debtsToConsolidate(c);
@@ -128,7 +128,7 @@ export function consolidate(c: Character): boolean {
 
 export function counsellingCheck(c: Character): { ok: boolean; reason?: string } {
   if (inCounselling(c)) return { ok: false, reason: "You're already on a plan." };
-  const debts = (c.loans ?? []).filter((l) => l.kind !== "student" && l.balance > 0);
+  const debts = (c.loans ?? []).filter((l) => (l.kind === "personal" || l.kind === "creditCard") && l.balance > 0);
   if (debts.length === 0) return { ok: false, reason: "You have no cards or loans to work on." };
   if (debts.some((l) => l.defaulted)) return { ok: false, reason: "It's too late for counselling: a debt has already gone to collections." };
   if ((c.creditScore ?? 650) >= 700 && !debts.some((l) => (l.missed ?? 0) > 0)) return { ok: false, reason: "You're in good shape. Counselling is for people who are struggling." };
@@ -140,7 +140,7 @@ export function startCounselling(c: Character): boolean {
   const fee = 300;
   c.money -= fee;
   for (const l of c.loans ?? []) {
-    if (l.kind === "student" || l.balance <= 0) continue;
+    if ((l.kind !== "personal" && l.kind !== "creditCard") || l.balance <= 0) continue;
     l.missed = 0;
     if (l.kind === "creditCard") l.apr = Math.min(l.apr, 0.08);
     else l.balance = Math.round(l.balance * 0.92); // fees and penalties waived
@@ -251,6 +251,22 @@ export function tickDebt(c: Character): void {
     // collections
     for (const loan of newlyLate) {
       const miss = loan.missed ?? 0;
+      if (loan.collateral === "car" && miss >= 2 && c.car) {
+        // the lender takes the car; what it fetches comes off the debt
+        const car = c.car;
+        const fetched = Math.round(car.value * 0.5);
+        loan.balance = Math.max(0, loan.balance - fetched);
+        loan.collateral = undefined;
+        loan.missed = 0;
+        c.car = null;
+        scoreDelta -= 40;
+        why.push(`Your ${car.name} was repossessed (-40)`);
+        changeStat(c, "happiness", -6, "Losing your car");
+        c.yearLog.push(`The lender repossessed your ${car.name} and sold it for ${money(fetched)}.${loan.balance > 0 ? ` You still owe ${money(loan.balance)}.` : ""}`);
+        c.fullLog.push({ age: c.age, text: `Your ${car.name} was repossessed.` });
+        remember(c, "repossessed", `They came for the ${car.name} while you were out. You can still see the empty space.`, "Money");
+        continue;
+      }
       if (miss >= (loan.kind === "student" ? 4 : 3)) {
         loan.defaulted = true;
         loan.balance = Math.round(loan.balance * 1.15);

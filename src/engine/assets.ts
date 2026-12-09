@@ -1,25 +1,59 @@
 import { Character } from "../types";
 import { CarListing, HomeListing } from "../data/assets";
-import { MORTGAGE_BASE, MORTGAGE_MIN_SCORE, annuity, quotedApr } from "./finance";
+import { MORTGAGE_BASE, MORTGAGE_MIN_SCORE, annuity, ensureFinance, quotedApr } from "./finance";
+import { settleCarLoan } from "./car";
 
 const CAR_RESALE_RATE = 0.65; // depreciation on resale
 const HOME_DOWN_PAYMENT_RATE = 0.2;
 const MORTGAGE_YEARS = 15;
 const CAR_UPKEEP = 600; // per year
 
-export function buyCar(c: Character, listing: CarListing): boolean {
-  if (c.money < listing.price) return false;
-  c.money -= listing.price;
-  c.car = { name: listing.name, value: listing.price };
-  c.yearLog.push(`You bought a ${listing.name}. -$${listing.price.toLocaleString()}`);
+export const CAR_LOAN_YEARS = 5;
+export const CAR_LOAN_MIN_SCORE = 560;
+
+export function carLoanTerms(c: Character, listing: CarListing) {
+  const down = Math.round(listing.price * 0.1);
+  const apr = quotedApr(0.07, c.creditScore ?? 650);
+  const principal = listing.price - down;
+  const total = Math.round(principal * (1 + apr * CAR_LOAN_YEARS));
+  return { down, apr, principal, total, payment: Math.round(total / CAR_LOAN_YEARS) };
+}
+
+export function canFinanceCar(c: Character, listing: CarListing): { ok: boolean; reason?: string } {
+  const t = carLoanTerms(c, listing);
+  if (c.age < 18) return { ok: false, reason: "You need to be 18 to sign a loan." };
+  if (c.counselling && c.counselling.until > c.age) return { ok: false, reason: "No new credit while you're on a counselling plan." };
+  if ((c.creditScore ?? 650) < CAR_LOAN_MIN_SCORE) return { ok: false, reason: `Lenders won't finance a car below a ${CAR_LOAN_MIN_SCORE} credit score.` };
+  if ((c.loans ?? []).some((l) => l.collateral === "car")) return { ok: false, reason: "You're still paying off a car." };
+  if (c.money < t.down) return { ok: false, reason: `You need $${t.down.toLocaleString()} down.` };
+  return { ok: true };
+}
+
+export function buyCar(c: Character, listing: CarListing, financed = false): boolean {
+  if (c.car) return false;
+  if (financed) {
+    if (!canFinanceCar(c, listing).ok) return false;
+    const t = carLoanTerms(c, listing);
+    c.money -= t.down;
+    ensureFinance(c).push({
+      id: `auto-${Date.now()}-${Math.floor(Math.random() * 1e6)}`, kind: "auto", name: `${listing.name} loan`, balance: t.total, apr: t.apr, minPayment: t.payment, collateral: "car",
+    });
+    c.yearLog.push(`You financed a ${listing.name}: $${t.down.toLocaleString()} down, then $${t.payment.toLocaleString()} a year at ${(t.apr * 100).toFixed(1)}% for ${CAR_LOAN_YEARS} years.`);
+  } else {
+    if (c.money < listing.price) return false;
+    c.money -= listing.price;
+    c.yearLog.push(`You bought a ${listing.name}. -$${listing.price.toLocaleString()}`);
+  }
+  c.car = { name: listing.name, value: listing.price, bought: c.age, paid: listing.price, cond: listing.name === "Used Sedan" ? 55 : 95 };
   return true;
 }
 
 export function sellCar(c: Character): void {
   if (!c.car) return;
   const proceeds = Math.round(c.car.value * CAR_RESALE_RATE);
-  c.money += proceeds;
-  c.yearLog.push(`You sold your ${c.car.name}. +$${proceeds.toLocaleString()}`);
+  const left = settleCarLoan(c, proceeds);
+  c.money += left;
+  c.yearLog.push(`You sold your ${c.car.name}. +$${proceeds.toLocaleString()}${left < proceeds ? ` ($${left.toLocaleString()} after the loan)` : ""}`);
   c.car = null;
 }
 
@@ -75,7 +109,12 @@ export function netWorth(c: Character): number {
 export function tickAssets(c: Character): void {
   if (c.home && c.home.mortgageBalance > 0) {
     // mortgages carry interest (older saves have none)
-    if (c.home.apr) c.home.mortgageBalance += Math.round(c.home.mortgageBalance * c.home.apr);
+    if (c.home.apr) {
+      const interest = Math.round(c.home.mortgageBalance * c.home.apr);
+      c.home.mortgageBalance += interest;
+      const relief = Math.round(interest * 0.2); // mortgage interest relief: owning gets a tax break renting doesn't
+      if (relief > 0) { c.money += relief; c.yearLog.push(`Mortgage interest relief gave you back $${relief.toLocaleString()}.`); }
+    }
     const payment = Math.min(c.home.yearlyPayment, c.home.mortgageBalance);
     c.money -= payment;
     c.home.mortgageBalance -= payment;

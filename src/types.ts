@@ -228,6 +228,11 @@ export type Rental = { name: string; value: number; rent: number; since: number;
 export type OwnedCar = {
   name: string;
   value: number;
+  bought?: number; // age you bought it
+  paid?: number; // what you paid
+  cond?: number; // 0-100 condition: wears every year, service restores it
+  serviced?: number; // last age it was serviced
+  surchargeUntil?: number; // insurance is dearer until this age after a claim
 };
 
 export type OwnedHome = {
@@ -237,9 +242,11 @@ export type OwnedHome = {
   yearlyPayment: number;
   apr?: number; // v2.17: mortgages carry interest set by your credit when you buy
   missed?: number; // years in a row you couldn't cover it
+  damage?: number; // a bodged repair that will flare up again
+  reno?: number; // age you last renovated
 };
 
-export type LoanKind = "personal" | "creditCard" | "student";
+export type LoanKind = "personal" | "creditCard" | "student" | "auto";
 
 export type Loan = {
   id: string;
@@ -252,6 +259,7 @@ export type Loan = {
   limit?: number; // credit cards only
   missed?: number; // payments missed in a row (v2.17)
   defaulted?: boolean; // gone to collections: wages get garnished until it's cleared
+  collateral?: "car"; // an auto loan: stop paying and the car is repossessed
 };
 
 export type PortfolioHolding = {

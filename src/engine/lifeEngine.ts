@@ -32,6 +32,8 @@ import { ensureLocation, tickLocation } from "./location";
 import { ensureAbroad, tickAbroad } from "./immigration";
 import { cityWage, noteIncome } from "./where";
 import { tickDebt, takeGarnish } from "./debt";
+import { commuteFactor, tickCar } from "./car";
+import { tickHousing } from "./housing";
 import { tickMarket, portfolioValue } from "./stocks";
 import { incomeTax, taxCredit } from "./taxes";
 import { tickCareer } from "./career";
@@ -378,7 +380,7 @@ export function ageUp(c: Character, world: WorldState, opts: { skipRandomEvents?
   // income
   if (c.job) {
     // a head for business shows up in the pay packet
-    const gross = Math.round(effectiveSalary(c.job, world, c.originRegion, cityWage(c)) * (1 + ((c.talents?.business ?? 50) - 50) / 1000) * attendanceFactor(c));
+    const gross = Math.round(effectiveSalary(c.job, world, c.originRegion, cityWage(c)) * (1 + ((c.talents?.business ?? 50) - 50) / 1000) * attendanceFactor(c) * commuteFactor(c));
     const { contribution, employerMatch, taxableIncome } = applyContribution(c, gross);
     const tax = incomeTax(taxableIncome, c.originRegion, taxCredit(c));
     const net = taxableIncome - tax;
@@ -403,8 +405,10 @@ export function ageUp(c: Character, world: WorldState, opts: { skipRandomEvents?
   tickAbroad(c, world);
   tickWork(c, world);
   tickAssets(c);
+  tickCar(c);
   tickRentals(c, world);
   tickLocation(c);
+  tickHousing(c);
   tickSavings(c, world);
   tickDebt(c);
   recordWealth(c, world);

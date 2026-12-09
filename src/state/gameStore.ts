@@ -91,6 +91,8 @@ import { askForPromotion, askForRaise, doNetwork as engineNetwork, retire, setWo
 import { expand, fireStaff, hire, marketing, sellBusiness, closeBusiness, startBusiness } from "../engine/business";
 import { addHolding, dismissManager, goPublic as engineGoPublic, hireManager, holdingAction, sellHolding, takePrivate as engineTakePrivate, MgrTier } from "../engine/empire";
 import { buyLuxury, sellLuxury } from "../engine/luxury";
+import { serviceCar as engineServiceCar } from "../engine/car";
+import { renovate as engineRenovate } from "../engine/housing";
 import { buyRental, declareBankruptcy, sellRental } from "../engine/wealth";
 import type { RentalListing } from "../engine/wealth";
 import { dismissNotice as dismissNoticeEngine, harvestNotices } from "../engine/notify";
@@ -143,7 +145,9 @@ type GameState = {
   callRelationship: (relationshipId: string) => void;
   bootyCall: (relationshipId: string) => void;
   sendGift: (relationshipId: string, amount: number) => void;
-  buyCar: (listing: CarListing) => void;
+  buyCar: (listing: CarListing, financed?: boolean) => void;
+  serviceCar: () => void;
+  renovate: () => void;
   sellCar: () => void;
   buyHome: (listing: HomeListing) => void;
   sellHome: () => void;
@@ -455,7 +459,9 @@ export const useGameStore = create<GameState>((set, get) => {
     callRelationship: (relationshipId) => applyToCharacter((c) => engineCallRelationship(c, relationshipId)),
     bootyCall: (relationshipId) => applyToCharacter((c) => engineBootyCall(c, relationshipId)),
     sendGift: (relationshipId, amount) => applyToCharacter((c) => engineSendGift(c, relationshipId, amount)),
-    buyCar: (listing) => applyToCharacter((c) => engineBuyCar(c, listing)),
+    buyCar: (listing, financed) => applyToCharacter((c) => engineBuyCar(c, listing, !!financed)),
+    serviceCar: () => applyToCharacter((c) => { engineServiceCar(c); }),
+    renovate: () => applyToCharacter((c) => { engineRenovate(c); }),
     sellCar: () => applyToCharacter((c) => engineSellCar(c)),
     buyHome: (listing) => applyToCharacter((c) => { if (engineBuyHome(c, listing)) afterBuyHome(c); }),
     sellHome: () => applyToCharacter((c) => { engineSellHome(c); afterSellHome(c); }),
