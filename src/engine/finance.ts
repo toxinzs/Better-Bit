@@ -54,12 +54,25 @@ export function creditTier(score: number): { label: string; blurb: string } {
 
 // the rainy-day fund (v2.19) steps in before a payment is missed: moves up to `need` of it into cash
 export function tapFund(c: Character, need: number): number {
+  let got = 0;
   const f = c.fund;
-  if (!f || f.balance <= 0 || need <= 0) return 0;
-  const take = Math.min(f.balance, Math.ceil(need));
-  f.balance -= take;
-  c.money += take;
-  c.yearLog.push(`Your rainy-day fund covered a $${take.toLocaleString()} shortfall. This is exactly what it was for.`);
-  c.worry = Math.max(0, (c.worry ?? 0) - 6);
-  return take;
+  if (f && f.balance > 0 && need > 0) {
+    const take = Math.min(f.balance, Math.ceil(need));
+    f.balance -= take;
+    c.money += take;
+    got += take;
+    c.yearLog.push(`Your rainy-day fund covered a $${take.toLocaleString()} shortfall. This is exactly what it was for.`);
+    c.worry = Math.max(0, (c.worry ?? 0) - 6);
+  }
+  // a retiree lives off their pension pot: no penalty after 60
+  const left = need - got;
+  const r = c.retirement;
+  if (left > 0 && r && r.balance > 0 && c.retired && c.age >= 60) {
+    const take = Math.min(r.balance, Math.ceil(left));
+    r.balance -= take;
+    c.money += take;
+    got += take;
+    c.yearLog.push(`You drew $${take.toLocaleString()} from your retirement savings to cover the bills.`);
+  }
+  return got;
 }

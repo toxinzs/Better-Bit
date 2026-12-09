@@ -94,6 +94,7 @@ import { buyLuxury, sellLuxury } from "../engine/luxury";
 import { serviceCar as engineServiceCar } from "../engine/car";
 import { renovate as engineRenovate } from "../engine/housing";
 import { streetAct as engineStreetAct, setSleep as engineSetSleep, type StreetAction } from "../engine/street";
+import { setWill as engineSetWill, type WillTo } from "../engine/estate";
 import { depositFund, withdrawFund, setAutoSave } from "../engine/hardship";
 import type { SleepSpot } from "../types";
 import { buyRental, declareBankruptcy, sellRental } from "../engine/wealth";
@@ -156,6 +157,7 @@ type GameState = {
   fundDeposit: (amount: number) => void;
   fundWithdraw: (amount: number) => void;
   fundAuto: (pct: number) => void;
+  setWill: (to: WillTo) => void;
   sellCar: () => void;
   buyHome: (listing: HomeListing) => void;
   sellHome: () => void;
@@ -474,6 +476,7 @@ export const useGameStore = create<GameState>((set, get) => {
     setSleep: (spot) => applyToCharacter((c) => { const r = engineSetSleep(c, spot); c.yearLog.push(r.msg); }),
     fundDeposit: (amount) => applyToCharacter((c) => { depositFund(c, amount); }),
     fundWithdraw: (amount) => applyToCharacter((c) => { withdrawFund(c, amount); }),
+    setWill: (to) => applyToCharacter((c) => { engineSetWill(c, to); }),
     fundAuto: (pct) => applyToCharacter((c) => { setAutoSave(c, pct); }),
     sellCar: () => applyToCharacter((c) => engineSellCar(c)),
     buyHome: (listing) => applyToCharacter((c) => { if (engineBuyHome(c, listing)) afterBuyHome(c); }),

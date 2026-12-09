@@ -49,6 +49,8 @@ import { harvestNotices } from "./notify";
 import { tickRentals, tickSavings } from "./wealth";
 import { tickHardship, fundBalance } from "./hardship";
 import { tickStreet } from "./street";
+import { tickTaxSeason, tickRetirementLife } from "./planning";
+import { tickFamilyMoney, settleEstate } from "./estate";
 import { applyContribution, tickRetirementGrowth, retirementBalance } from "./retirement";
 import { tickSentence, tickRecordClock, tickAnkleMonitor, tickJuvenileRecordClear } from "./crime";
 import {
@@ -414,6 +416,9 @@ export function ageUp(c: Character, world: WorldState, opts: { skipRandomEvents?
   tickSavings(c, world);
   tickDebt(c);
   tickHardship(c, world);
+  tickTaxSeason(c);
+  tickRetirementLife(c, world);
+  tickFamilyMoney(c, world);
   tickStreet(c);
   recordWealth(c, world);
   tickAchievements(c, world);
@@ -428,6 +433,7 @@ export function ageUp(c: Character, world: WorldState, opts: { skipRandomEvents?
       `At age ${c.age}, your life came to an end${dieFromHealth ? " after your health gave out" : ""}.`,
     );
     c.fullLog.push({ age: c.age, text: c.yearLog[c.yearLog.length - 1] });
+    settleEstate(c, totalNetWorth(c, world));
     return { died: true, causeOfDeath: c.causeOfDeath };
   }
 

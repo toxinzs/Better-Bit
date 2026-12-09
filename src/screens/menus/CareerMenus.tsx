@@ -359,6 +359,11 @@ export function TaxMenu() {
         <Line label="State pension" value={`${pct(W.pension)} from age ${W.retireAge}`} />
         <Text style={[ms.note, { marginTop: spacing.xs }]}>{W.pensionName}</Text>
       </Card>
+      {c.audit ? (
+        <Card>
+          <Text style={[ms.note, { color: colors.danger }]}>You padded last year's return. If the tax office checks it, you'll pay the refund back with a penalty.</Text>
+        </Card>
+      ) : null}
       <MenuRow icon="umbrella" color={colors.looks} title="Retirement savings" summary="Pre-tax contributions lower your tax" onPress={() => push("retire")} />
     </MenuScreen>
   );

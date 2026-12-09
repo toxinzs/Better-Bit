@@ -14,6 +14,8 @@ import { cityOf } from "../../engine/where";
 import { availablePersonalLoans, availableCreditCards } from "../../data/loans";
 import { canBuyHome, canFinanceCar, carLoanTerms } from "../../engine/assets";
 import { TRANSIT_TEXT, commuteFactor, condLabel, insuranceCost, parkingCost, serviceCost, transitOf } from "../../engine/car";
+import { retirementOutlook } from "../../engine/planning";
+import { WILL_LABEL, type WillTo } from "../../engine/estate";
 import { cushionMonths, fundBalance, fundTarget, worryWord, yearlyCosts } from "../../engine/hardship";
 import { ownRunningCost, renovateCheck, spaceLabel } from "../../engine/housing";
 import { creditTier, loanStatus, quotedApr } from "../../engine/finance";
@@ -562,11 +564,25 @@ export function RetireMenu() {
   const character = useGameStore((s) => s.character);
   const setRate = useGameStore((s) => s.setContributionRate);
   const withdraw = useGameStore((s) => s.withdrawRetirement);
+  const worldState = useGameStore((s) => s.worldState);
+  const setWill = useGameStore((s) => s.setWill);
   if (!character) return null;
   const retirement = character.retirement ?? { balance: 0, contributionRate: 0 };
   const pct = Math.round(retirement.contributionRate * 100);
+  const out = retirementOutlook(character, worldState);
+  const outCol = out.status === "Comfortable" || out.status === "On track" ? colors.primary : out.status === "Behind" ? colors.gold : colors.danger;
   return (
     <MenuScreen title="Retirement" icon="umbrella" color={colors.looks}>
+      {character.age >= 18 ? (
+        <Card>
+          <View style={ms.statRow}>
+            <Text style={ms.statLabel}>Your outlook</Text>
+            <Text style={[ms.statValue, { color: outCol }]}>{out.status}</Text>
+          </View>
+          <Text style={tabStyles.logLine}>{character.retired ? `You're retired. You live on your pension and savings; your savings are drawn down automatically when cash runs short.` : `At your current pace you'd have about $${out.projected.toLocaleString()} saved by ${out.atAge}, plus a pension of about $${out.pension.toLocaleString()} a year. Your lifestyle would need about $${out.need.toLocaleString()} a year, so that covers roughly ${out.yearsCovered} years of the gap.`}</Text>
+          <Text style={tabStyles.logLine}>{out.status === "Far behind" || out.status === "Behind" ? "Put more away now: the employer match is free money and every year compounds." : "You're in decent shape. Keep it up."}</Text>
+        </Card>
+      ) : null}
       <Card>
         <View style={ms.statRow}>
           <Text style={ms.statLabel}>Balance</Text>
@@ -592,6 +608,17 @@ export function RetireMenu() {
         </View>
         {character.age < 60 && <Text style={ms.subheading}>10% early-withdrawal penalty before age 60</Text>}
       </Card>
+      {character.age >= 25 ? (
+        <Card>
+          <Text style={ms.subheading}>Your will</Text>
+          <Text style={tabStyles.logLine}>{`When you die, what you leave is split between the people you name${character.will ? `. Right now: ${WILL_LABEL[character.will.to].toLowerCase()}` : " (nothing set: it goes to family)"}. Estates above about $1 million are taxed at 30%. Money left to charity counts toward your giving.`}</Text>
+          <View style={{ gap: spacing.sm, marginTop: spacing.sm }}>
+            {(Object.keys(WILL_LABEL) as WillTo[]).map((k) => (
+              <Button key={k} label={WILL_LABEL[k]} variant={(character.will?.to ?? "family") === k ? "primary" : "secondary"} onPress={() => setWill(k)} />
+            ))}
+          </View>
+        </Card>
+      ) : null}
     </MenuScreen>
   );
 }

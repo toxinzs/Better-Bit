@@ -2,7 +2,7 @@
 // Core Update or DLC pack landing, major for something that changes the
 // game in a fundamental way. Add a matching CHANGELOG entry (newest first)
 // whenever the version bumps - that's what WhatsNewModal reads from.
-export const APP_VERSION = "2.19.0";
+export const APP_VERSION = "2.20.0";
 
 export type ChangelogEntry = {
   version: string;
@@ -11,6 +11,18 @@ export type ChangelogEntry = {
 };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "2.20.0",
+    title: "The Long Game",
+    highlights: [
+      "Taxes are now something you decide. When your tax bill is big enough to matter, you choose how to file: do it yourself, hire an accountant who finds deductions (for a fee), itemise it all yourself (smart people pull it off), stretch the numbers for a bigger refund, or skip it and pay the penalty. You settle into a way of doing it and it's only a decision again every few years",
+      "Stretch the numbers and the tax office may come knocking. Pay it back with a 50% penalty, or fight it with a lawyer and risk a fraud finding on your record. The Taxes screen warns you while it's hanging over you",
+      "Retirement has a real outlook: how much your pot will be by retirement age, what the pension adds, what your lifestyle needs, and a plain verdict (Comfortable, On track, Behind, Far behind). Nudges arrive as retirement age nears (or as your health fails), asking if it's time",
+      "Retirees now actually live off their savings: when cash runs short, money is drawn from the pot automatically with no penalty after 60. If it all runs out in old age, you face a real crisis: move in with a grown child, sell the house and downsize, apply for state assistance, or take odd jobs",
+      "Family needs money too. An elderly parent may need care you can pay for, split with a sibling, or turn down, and a grown child may ask to move back in, costing you a couple of years of household money",
+      "You can write a will (family, partner first, charity, or half and half). At the end of your life your estate is totalled, taxed above about $1 million, split between your heirs, and shown on the game-over screen. Money left to charity counts toward your giving",
+    ],
+  },
   {
     version: "2.19.0",
     title: "Hard Times & Safety Nets",

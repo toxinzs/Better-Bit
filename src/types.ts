@@ -673,6 +673,14 @@ export type Character = {
   fund?: { balance: number; auto: number }; // rainy-day fund; auto = % of take-home saved each year (v2.19)
   street?: Street; // set while you have no address (v2.19)
   shockAge?: number; // last age a surprise bill landed
+  taxStyle?: { k: "standard" | "accountant" | "itemise" | "fudge"; age: number; paid: number }; // how you file, asked again every few years
+  audit?: { age: number; refund: number }; // a padded tax return that might get checked (v2.20)
+  retireNudge?: number; // last age you were asked about retiring
+  brokeAge?: number; // last age the savings ran dry
+  careAsked?: number; // last age a parent needed your help
+  boomerang?: { name: string; until: number }; // a grown child living with you
+  will?: { to: "family" | "partner" | "charity" | "split"; madeAge: number };
+  estate?: { gross: number; tax: number; lines: { name: string; amount: number }[]; charity: number }; // set when you die
   rentals?: Rental[];
   bankruptAge?: number;
   citizenships?: RegionKey[]; // passports you hold

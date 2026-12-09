@@ -71,6 +71,17 @@ export default function GameOverScreen() {
           </Card>
         )}
 
+        {character.estate && character.estate.gross > 0 && (
+          <Card>
+            <Text style={styles.sectionTitle}>Your estate</Text>
+            <Text style={styles.line}>{`$${character.estate.gross.toLocaleString()} left behind${character.estate.tax > 0 ? `, $${character.estate.tax.toLocaleString()} of it taken in estate tax` : ""}.`}</Text>
+            {character.estate.lines.map((l, i) => (
+              <Text key={i} style={styles.line}>{`${l.name} received $${l.amount.toLocaleString()}.`}</Text>
+            ))}
+            {character.estate.charity > 0 ? <Text style={styles.line}>{`$${character.estate.charity.toLocaleString()} went to charity.`}</Text> : null}
+          </Card>
+        )}
+
         {(character.memories ?? []).length > 0 && (
           <Card>
             <Text style={styles.sectionTitle}>Turning points</Text>
