@@ -50,6 +50,8 @@ export function ancestorOf(c: Character): Ancestor {
     kids: c.relationships.filter((r) => r.type === "child").length,
     ambitions: (c.ambitionsDone ?? []).map((k) => ambitionDef(k)?.name ?? k),
     fame: Math.round(c.social?.fame ?? 0),
+    time: c.under?.timeServed ?? 0,
+    kingpin: (c.ambitionsDone ?? []).includes("kingpin"),
   };
 }
 
@@ -139,6 +141,8 @@ export function legacyNote(c: Character): string | null {
   if (a.net >= 1_000_000 * li(c)) bits.push("a name that opens doors");
   else if (a.net >= 100_000 * li(c)) bits.push("a family with something put by");
   else if (a.net <= 0) bits.push("a family that left nothing but stories");
+  if (a.kingpin) bits.push("a name people lower their voices for");
+  else if ((a.time ?? 0) >= 3) bits.push("a story about a family member who did time, told in two different versions");
   if (a.fame >= 40) bits.push("people who've heard of you before you've done anything");
   if (a.ambitions.length) bits.push(`${a.name.split(" ")[0]}'s ${a.ambitions[0].toLowerCase()} ambition to live up to`);
   return bits.length ? `You grew up with ${bits.join(", ")}.` : null;

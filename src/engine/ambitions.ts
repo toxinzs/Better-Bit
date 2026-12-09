@@ -101,6 +101,28 @@ export const AMBITIONS: AmbitionDef[] = [
       { label: "A year of cushion", hint: "You can take a hit now", test: (c) => cushionMonths(c) >= 12 },
     ],
   },
+  {
+    key: "kingpin", name: "Kingpin", icon: "skull", blurb: "Build something the law can't touch.",
+    fits: (c) => ((c.under?.rep ?? 0) >= 20 ? 6 : 0) + ((c.under?.scores ?? 0) > 0 ? 3 : 0) + (c.under?.syndicate ? 2 : 0),
+    stages: [
+      { label: "Make a name", hint: "Reach street rep 25 through crime", test: (c) => (c.under?.rep ?? 0) >= 25 },
+      { label: "Run a crew of four", hint: "Recruit from Crime > Crew & jobs", test: (c) => (c.under?.crew.length ?? 0) >= 4 },
+      { label: "Pull off a big score", hint: "Plan a job with your crew", test: (c) => (c.under?.scores ?? 0) >= 1 },
+      { label: "Wash a quarter million", hint: "Run it through fronts and a business", test: (c) => (c.under?.laundered ?? 0) >= 250_000 * li(c) },
+      { label: "Be feared", hint: "Street rep 80, and nobody has your name on a warrant", test: (c) => (c.under?.rep ?? 0) >= 80 && !c.under?.fugitive },
+    ],
+  },
+  {
+    key: "secondchance", name: "Second Chance", icon: "shield-checkmark", blurb: "You did the time. Now build something honest.",
+    fits: (c) => (c.criminalRecord || (c.under?.priors ?? 0) > 0 ? 8 : 0) + (c.reentry ? 3 : 0),
+    stages: [
+      { label: "Get an honest job", hint: "Any legitimate work, with a record behind you", test: (c) => !c.inJail && !!c.job && (!!c.criminalRecord || (c.under?.priors ?? 0) > 0) },
+      { label: "Stay out of trouble for five years", hint: "Five clean years since your last conviction", test: (c) => (c.recordCleanYears ?? 0) >= 5 },
+      { label: "Come off paper", hint: "Finish parole and reentry", test: (c) => !c.reentry && !c.onAnkleMonitor && !c.inJail && (c.under?.timeServed ?? 0) > 0 },
+      { label: "Clear your name", hint: "Get your record expunged", test: (c) => !c.criminalRecord && (c.under?.priors ?? 0) > 0 },
+      { label: "Build something that's yours", hint: "Reach $100,000 net worth, honestly", test: (c) => lastNw(c) >= 100_000 * li(c) && (c.under?.dirty ?? 0) <= 0 },
+    ],
+  },
 ];
 
 export const ambitionDef = (key: string): AmbitionDef | undefined => AMBITIONS.find((a) => a.key === key);

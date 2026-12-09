@@ -122,6 +122,12 @@ export const ACHIEVEMENTS: Achievement[] = [
   A("lottery", "Jackpot", "Win the lottery", "Wild cards", "ticket", 30, (c) => logged(c, /won the lottery/i)),
   A("overdose", "Second chance", "Survive an overdose", "Wild cards", "medkit", 2, (c) => logged(c, /survived an overdose/i)),
   A("record", "On the wrong side", "Get a criminal record", "Wild cards", "hand-right", 1, (c) => !!c.criminalRecord || (c.jailYearsTotal ?? 0) > 0),
+  A("first-score", "The big one", "Pull off a big score with a crew", "Wild cards", "diamond", 6, (c) => (c.under?.scores ?? 0) >= 1),
+  A("washed", "Clean as a whistle", "Launder $100,000", "Wild cards", "water", 6, (c) => (c.under?.laundered ?? 0) >= 100_000),
+  A("did-time", "Did the time", "Serve a prison sentence", "Wild cards", "lock-closed", 2, (c) => (c.under?.timeServed ?? 0) >= 1),
+  A("lifer", "Long stretch", "Serve ten years inside", "Wild cards", "lock-closed", 6, (c) => (c.under?.timeServed ?? 0) >= 10),
+  A("on-the-run", "On the lam", "Skip bail and run", "Wild cards", "walk", 4, (c) => !!c.under?.fugitive || logged(c, /skipped town/i)),
+  A("straight", "Walked away", "Leave the life behind", "Wild cards", "exit", 5, (c) => !!c.under?.cleanSince && (c.under?.arrests ?? 0) > 0),
   A("whistle", "Whistleblower", "Speak up when it costs you", "Wild cards", "megaphone", 5, (c) => logged(c, /pushed out for it|Doing the right thing/i)),
   A("long-haul", "The long haul", "Work for twenty years", "Wild cards", "hourglass", 10, (c) => (c.workYears ?? 0) >= 20, (c) => [c.workYears ?? 0, 20]),
 ];

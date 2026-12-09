@@ -2,7 +2,7 @@
 // Core Update or DLC pack landing, major for something that changes the
 // game in a fundamental way. Add a matching CHANGELOG entry (newest first)
 // whenever the version bumps - that's what WhatsNewModal reads from.
-export const APP_VERSION = "2.22.0";
+export const APP_VERSION = "2.23.0";
 
 export type ChangelogEntry = {
   version: string;
@@ -11,6 +11,20 @@ export type ChangelogEntry = {
 };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "2.23.0",
+    title: "The Life",
+    highlights: [
+      "Crime is now a life, not a menu of dice rolls. Every crime adds heat (what the police know) and street rep (what the streets know). Heat lowers your odds, cools slowly, and fast if you lie low. Rep opens up bigger crime and a bigger crew",
+      "Dirty money is tracked. Cash you can't explain draws the tax office's attention, and a letter, an audit or a laundering charge follows. You wash it through a front (car wash, laundromat, nail salon, bar, restaurant), through your own business, or by gambling it clean at a 30% loss",
+      "Build a crew: a driver, lookout, muscle, hacker or fixer, each with skill, loyalty and a cut they think they've earned. Plan big scores (warehouse, jewellery store, armoured truck, the vault) with an approach and a mid-job complication. People ask for more money, get picked up, or start talking to the police",
+      "Raids, rivals, a guilty conscience, and family who notice. Six decisions with real consequences, like moving cash to a friend's house, paying tribute, handing yourself in, or lying to a partner who found the receipts",
+      "Arrests are a sequence now: post bail or wait in custody (and risk your job), plead, fight it, give up your crew for a lighter sentence (and carry that forever), or skip town and live as a fugitive. Priors lengthen sentences",
+      "Prison is years of choices: who you stand with (a crew, protective custody, or alone), fights, programmes (schooling, a trade, counselling, the library, work detail), smuggling offers, guards who want you to inform, letters from home. Visits keep your people close; a partner who never hears from you may leave. Parole hearings come yearly once you're half through, and conduct and programmes decide the odds",
+      "Coming out is its own chapter: a first-day-out decision (home, family, a halfway house with a warehouse job, or the old crew's call), a parole officer, employers who hold back, and a real risk of violating parole. Join a syndicate if rep is high enough, and you'll pay dues and take orders you can't easily refuse",
+      "Two new ambitions: Kingpin and Second Chance. Six new achievements. The Family line screen remembers ancestors who did time or ran things",
+    ],
+  },
   {
     version: "2.22.0",
     title: "The Family Line",

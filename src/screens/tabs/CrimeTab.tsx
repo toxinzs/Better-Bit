@@ -6,7 +6,8 @@ import Card from "../../components/Card";
 import { FadeInUp } from "../../motion";
 import { availableCrimes, CrimeDef } from "../../data/crimes";
 import {
-  successChance,
+  crimeOdds,
+  crimeBlock,
   canPetitionExpungement,
   hasActiveCondition,
   EXPUNGEMENT_FEE,
@@ -14,6 +15,7 @@ import {
 } from "../../engine/lifeEngine";
 import { colors, fonts, fontSize, radii, spacing } from "../../theme";
 import { tabStyles } from "./sharedStyles";
+import { PrisonCard, StandingCard } from "../menus/UnderworldMenus";
 
 const TIER_META: Record<CrimeDef["tier"], { label: string; color: string }> = {
   petty: { label: "Petty", color: colors.gold },
@@ -30,19 +32,10 @@ export default function CrimeTab() {
   if (!character) return null;
 
   if (character.inJail) {
-    const total = character.jailYearsTotal ?? 0;
-    const left = character.jailYearsLeft ?? 0;
-    const served = total - left;
     return (
       <ScrollView contentContainerStyle={tabStyles.scroll}>
-        <Card style={styles.jailCard}>
-          <Ionicons name="lock-closed" size={28} color={colors.danger} />
-          <Text style={styles.jailTitle}>Behind Bars</Text>
-          <Text style={styles.jailSub}>
-            {left} year{left === 1 ? "" : "s"} left on your sentence ({served}/{total} served)
-          </Text>
-          <Text style={tabStyles.logLine}>Parole becomes possible once you've served half your time.</Text>
-        </Card>
+        <PrisonCard c={character} />
+        <StandingCard c={character} />
       </ScrollView>
     );
   }
@@ -71,6 +64,8 @@ export default function CrimeTab() {
           </View>
         )}
       </Card>
+
+      <StandingCard c={character} />
 
       {character.criminalRecord && (
         <Card>
@@ -104,7 +99,10 @@ export default function CrimeTab() {
 
       {crimes.map((crime, idx) => {
         const tier = TIER_META[crime.tier];
-        const chance = Math.round(successChance(crime, character.stats.smarts, worldState) * 100);
+        const odds = crimeOdds(character, crime, worldState);
+        const chance = Math.round(odds.chance * 100);
+        const block = crimeBlock(character, crime);
+        const notes = odds.parts.slice(1).filter((p) => Math.abs(p.value) >= 0.01).map((p) => `${p.label} ${p.value > 0 ? "+" : ""}${Math.round(p.value * 100)}%`).join(" · ");
         const oddsColor = chance >= 65 ? colors.primary : chance >= 45 ? colors.gold : colors.danger;
         return (
           <FadeInUp key={crime.id} delay={Math.min(idx, 8) * 50}>
@@ -125,7 +123,7 @@ export default function CrimeTab() {
             <View style={styles.facts}>
               <View style={styles.fact}>
                 <Ionicons name="cash" size={13} color={colors.primary} />
-                <Text style={styles.factText}>{crime.rewardMax > 0 ? `Up to $${crime.rewardMax.toLocaleString()}` : "No payout"}</Text>
+                <Text style={styles.factText}>{crime.gain === "salary" ? "A slice of your salary" : crime.rewardMax > 0 ? `Up to $${crime.rewardMax.toLocaleString()}` : "No payout"}</Text>
               </View>
               <View style={styles.fact}>
                 <Ionicons name="lock-closed" size={13} color={colors.danger} />
@@ -134,15 +132,20 @@ export default function CrimeTab() {
                 </Text>
               </View>
             </View>
-            <TouchableOpacity
-              accessibilityRole="button"
-              activeOpacity={0.7}
-              style={styles.commitBtn}
-              onPress={() => commitCrime(crime.id)}
-            >
-              <Ionicons name="flash" size={15} color={colors.textPrimary} />
-              <Text style={styles.commitBtnText}>Do it</Text>
-            </TouchableOpacity>
+            {notes ? <Text style={[tabStyles.logLine, { marginTop: 4, fontSize: fontSize.xs }]}>{notes}</Text> : null}
+            {block ? (
+              <Text style={[tabStyles.logLine, { color: colors.textMuted, marginTop: 6 }]}>{block}</Text>
+            ) : (
+              <TouchableOpacity
+                accessibilityRole="button"
+                activeOpacity={0.7}
+                style={styles.commitBtn}
+                onPress={() => commitCrime(crime.id)}
+              >
+                <Ionicons name="flash" size={15} color={colors.textPrimary} />
+                <Text style={styles.commitBtnText}>Do it</Text>
+              </TouchableOpacity>
+            )}
           </Card>
           </FadeInUp>
         );

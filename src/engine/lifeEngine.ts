@@ -55,7 +55,10 @@ import { tickAmbition } from "./ambitions";
 import { tickLegacy } from "./legacy";
 import { tickBothEnds } from "./depth";
 import { applyContribution, tickRetirementGrowth, retirementBalance } from "./retirement";
-import { tickSentence, tickRecordClock, tickAnkleMonitor, tickJuvenileRecordClear } from "./crime";
+import { tickRecordClock, tickAnkleMonitor, tickJuvenileRecordClear } from "./crime";
+import { tickPrison, tickReentry } from "./prison";
+import { tickUnderworld } from "./underworld";
+import { tickCrew } from "./crew";
 import {
   applyVenue,
   visitDoctor,
@@ -85,6 +88,8 @@ export { setContributionRate, withdrawRetirement, retirementBalance } from "./re
 export {
   commitCrime,
   successChance,
+  crimeOdds,
+  crimeBlock,
   petitionExpungement,
   canPetitionExpungement,
   EXPUNGEMENT_FEE,
@@ -427,6 +432,8 @@ export function ageUp(c: Character, world: WorldState, opts: { skipRandomEvents?
   tickAmbition(c, world);
   tickLegacy(c, world);
   tickBothEnds(c);
+  tickUnderworld(c, world);
+  tickCrew(c, world);
   tickAchievements(c, world);
 
   // death roll: very low health raises the odds sharply but never guarantees death on its own
@@ -447,8 +454,10 @@ export function ageUp(c: Character, world: WorldState, opts: { skipRandomEvents?
   // sentence tick (countdown/parole/release) replaces the event pool instead
   let pendingEvent: LifeEvent | undefined;
   if (c.inJail) {
-    tickSentence(c);
+    tickPrison(c, world);
+    pendingEvent = nextDecisionEvent(c, world) ?? undefined;
   } else {
+    tickReentry(c);
     tickRecordClock(c);
     tickAnkleMonitor(c);
     tickJuvenileRecordClear(c);

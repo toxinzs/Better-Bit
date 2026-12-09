@@ -1,7 +1,9 @@
 import { continueFamilyLine } from "../engine/legacy";
+import { layLow as engineLayLow, goStraight as engineGoStraight, buyFront as engineBuyFront, launder as engineLaunder } from "../engine/underworld";
+import { recruit as engineRecruit, dismiss as engineDismiss, setCut as engineSetCut, startScore as engineStartScore } from "../engine/crew";
 import { create } from "zustand";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { AddictionKey, Character, Diet, Routine, Gender, JobKind, LifeEvent, Lifestyle, RentKey, VisaRoute, SchoolKind, StudyMode, RegionKey, SkillKey, WorldState } from "../types";
+import { AddictionKey, Character, FrontType, Diet, Routine, Gender, JobKind, LifeEvent, Lifestyle, RentKey, VisaRoute, SchoolKind, StudyMode, RegionKey, SkillKey, WorldState } from "../types";
 import type { CreationOptions } from "../engine/lifeEngine";
 import { CarListing, HomeListing } from "../data/assets";
 import { LoanListing, CreditCardListing } from "../data/loans";
@@ -239,6 +241,14 @@ type GameState = {
   withdrawRetirement: (amount: number) => void;
   commitCrime: (crimeId: string) => void;
   petitionExpungement: () => void;
+  layLow: () => void;
+  goStraight: () => void;
+  buyFront: (type: FrontType) => void;
+  launderMoney: (key: "front" | "business" | "gamble", amount: number) => void;
+  recruitCrew: (id: string) => void;
+  dismissCrew: (id: string) => void;
+  crewCut: (id: string, delta: number) => void;
+  startScore: (key: string) => void;
   doVenue: (venue: VenueKey) => void;
   visitDoctor: () => void;
   takeLesson: (skill: SkillKey) => void;
@@ -570,6 +580,14 @@ export const useGameStore = create<GameState>((set, get) => {
     setContributionRate: (ratePercent) => applyToCharacter((c) => engineSetContributionRate(c, ratePercent)),
     withdrawRetirement: (amount) => applyToCharacter((c) => engineWithdrawRetirement(c, amount)),
     petitionExpungement: () => applyToCharacter((c) => enginePetitionExpungement(c)),
+    layLow: () => applyToCharacter((c) => { engineLayLow(c); }),
+    goStraight: () => applyToCharacter((c) => { const r = engineGoStraight(c); if (!r.ok) c.yearLog.push(r.msg); }),
+    buyFront: (type) => applyToCharacter((c) => { const r = engineBuyFront(c, type); if (!r.ok) c.yearLog.push(r.msg); }),
+    launderMoney: (key, amount) => applyToCharacter((c) => { const r = engineLaunder(c, key, amount); if (!r.ok) c.yearLog.push(r.msg); }),
+    recruitCrew: (id) => applyToCharacter((c) => { const r = engineRecruit(c, id); if (!r.ok) c.yearLog.push(r.msg); }),
+    dismissCrew: (id) => applyToCharacter((c) => { engineDismiss(c, id); }),
+    crewCut: (id, delta) => applyToCharacter((c) => { engineSetCut(c, id, delta); }),
+    startScore: (key) => applyChained((c, world) => engineStartScore(c, world, key)),
     doVenue: (venue) => applyToCharacter((c) => engineApplyVenue(c, venue)),
     visitDoctor: () => applyToCharacter((c) => engineVisitDoctor(c)),
     seeTherapist: () => applyToCharacter((c) => engineSeeTherapist(c)),

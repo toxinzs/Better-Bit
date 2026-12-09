@@ -370,8 +370,57 @@ export type WorldState = {
 
 // Big-Five style personality, each 0-100 (50 = typical). Never shown as a
 // number: surfaced as trait words (engine/character.ts traitWords).
+// ---- the underworld (v2.23) ----
+export type CrewRole = "driver" | "lookout" | "muscle" | "hacker" | "fixer";
+export type CrewMember = { id: string; name: string; role: CrewRole; skill: number; loyalty: number; cut: number; since: number; relId?: string; jailed?: number; note?: string };
+export type FrontType = "carwash" | "laundromat" | "bar" | "restaurant" | "nails";
+export type Front = { type: FrontType; name: string; since: number; capacity: number };
+export type Underworld = {
+  heat: number; // 0-100: how much the police care about you
+  rep: number; // 0-100: what the street thinks of you
+  dirty: number; // part of your cash that can't be explained
+  priors: number; // convictions
+  arrests: number;
+  timeServed: number; // years
+  scores: number; // big jobs pulled off
+  haul: number; // lifetime take
+  laundered: number; // lifetime washed
+  washedThisYear: number;
+  washedBy?: Record<string, number>; // this year, by method
+  guilt: number; // 0-100
+  crew: CrewMember[];
+  fronts: Front[];
+  pool?: { age: number; people: CrewMember[] }; // this year's people looking for work
+  lowUntil?: number; // laying low until this age
+  fugitive?: { since: number; crimeId?: string };
+  lastCrime?: string;
+  lastCrimeAge?: number;
+  informant?: boolean; // you gave someone up
+  snitchedAge?: number;
+  syndicate?: { name: string; since: number; standing: number };
+  eventAge?: number; // last age an underworld decision fired
+  jobAge?: number; // last age you pulled a big score
+  startedAge?: number;
+  cleanSince?: number; // age you last stopped
+};
+
+export type PrisonKind = "juvie" | "county" | "state" | "max";
+export type Prison = {
+  kind: PrisonKind;
+  conduct: number; // 0-100
+  rep: number; // 0-100 standing inside
+  gang: "none" | "protected" | "member";
+  programs: string[];
+  visits: number; // years someone came
+  year: number; // years served
+  violent: boolean;
+  deniedAge?: number;
+  homeLost?: boolean;
+};
+export type Reentry = { until: number; officer: boolean; barrier: number };
+
 // One earlier life in the family line, kept as a short record for the next generation to read.
-export type Ancestor = { name: string; gender: Gender; age: number; cause?: string; net: number; job?: string; kids: number; ambitions: string[]; fame: number };
+export type Ancestor = { name: string; gender: Gender; age: number; cause?: string; net: number; job?: string; kids: number; ambitions: string[]; fame: number; time?: number; kingpin?: boolean };
 export type Legacy = {
   generation: number; // 1 = the first life, 2 = their grandchild, ...
   ancestors: Ancestor[]; // most recent first
@@ -690,6 +739,9 @@ export type Character = {
   retireNudge?: number; // last age you were asked about retiring
   brokeAge?: number; // last age the savings ran dry
   depthAge?: number; // last age a rich/poor-life moment fired
+  under?: Underworld; // heat, crew, dirty money (v2.23)
+  prison?: Prison; // life inside, while c.inJail (v2.23)
+  reentry?: Reentry; // the years after release (v2.23)
   ambition?: { key: string; stage: number; since: number }; // v2.21
   ambitionsDone?: string[];
   ambitionOffer?: number;

@@ -95,6 +95,7 @@ export function requirements(c: Character, job: Job): Requirement[] {
   if (job.needsMajor) reqs.push({ label: `A degree in ${job.needsMajor.join(" or ")}`, met: meetsMajorNeed(c, job), note: "Your qualifications don't cover it" });
   else if (job.requiresCollege) reqs.push({ label: "College degree", met: c.hasCollegeDegree });
   if (job.requiresCleanRecord) reqs.push({ label: "Clean criminal record", met: !c.criminalRecord });
+  if (c.reentry && c.age < c.reentry.until && (job.requiresCollege || (job.minSmarts ?? 0) >= 60)) reqs.push({ label: "Employers willing to take a chance on someone just out", met: false, note: `They'll look at you again around age ${c.reentry.until}` });
   if (job.minSkill) {
     const have = c.skills?.[job.minSkill.skill] ?? 0;
     reqs.push({ label: `${SKILL_LABEL[job.minSkill.skill]} skill ${job.minSkill.level}+`, met: have >= job.minSkill.level, note: `Yours: ${Math.round(have)}` });

@@ -11,6 +11,10 @@ export type CrimeDef = {
   sentenceMinYears: number;
   sentenceMaxYears: number;
   bailAmount: number;
+  heat?: number; // how much police attention it draws (defaults by tier)
+  harm?: number; // 0 nobody hurt ... 3 someone was badly hurt
+  needs?: { smarts?: number; job?: boolean; rep?: number }; // what you need to even try it
+  gain?: "salary"; // reward scales with what you earn
 };
 
 export const CRIMES: CrimeDef[] = [
@@ -37,6 +41,7 @@ export const CRIMES: CrimeDef[] = [
     sentenceMinYears: 0,
     sentenceMaxYears: 1,
     bailAmount: 250,
+    harm: 1,
   },
   {
     id: "pickpocket",
@@ -61,6 +66,7 @@ export const CRIMES: CrimeDef[] = [
     sentenceMinYears: 1,
     sentenceMaxYears: 3,
     bailAmount: 2000,
+    harm: 1,
   },
   {
     id: "carTheft",
@@ -85,6 +91,7 @@ export const CRIMES: CrimeDef[] = [
     sentenceMinYears: 1,
     sentenceMaxYears: 3,
     bailAmount: 2500,
+    harm: 1, needs: { smarts: 40 },
   },
   {
     id: "robbery",
@@ -97,6 +104,7 @@ export const CRIMES: CrimeDef[] = [
     sentenceMinYears: 3,
     sentenceMaxYears: 8,
     bailAmount: 10000,
+    harm: 3, heat: 18,
   },
   {
     id: "trafficking",
@@ -109,6 +117,62 @@ export const CRIMES: CrimeDef[] = [
     sentenceMinYears: 4,
     sentenceMaxYears: 10,
     bailAmount: 15000,
+    harm: 2, heat: 14,
+  },
+  {
+    id: "hack",
+    label: "Hack into accounts",
+    tier: "moderate",
+    minAge: 14,
+    successBase: 0.5,
+    rewardMin: 800,
+    rewardMax: 6000,
+    sentenceMinYears: 1,
+    sentenceMaxYears: 4,
+    bailAmount: 3000,
+    needs: { smarts: 55 },
+  },
+  {
+    id: "embezzle",
+    label: "Skim from your employer",
+    tier: "moderate",
+    minAge: 18,
+    successBase: 0.6,
+    rewardMin: 0,
+    rewardMax: 0,
+    sentenceMinYears: 1,
+    sentenceMaxYears: 5,
+    bailAmount: 4000,
+    needs: { job: true },
+    gain: "salary",
+  },
+  {
+    id: "extort",
+    label: "Lean on a shop owner for protection money",
+    tier: "moderate",
+    minAge: 18,
+    successBase: 0.5,
+    rewardMin: 800,
+    rewardMax: 4500,
+    sentenceMinYears: 2,
+    sentenceMaxYears: 6,
+    bailAmount: 5000,
+    harm: 2,
+    needs: { rep: 15 },
+  },
+  {
+    id: "carjack",
+    label: "Carjack someone at a light",
+    tier: "serious",
+    minAge: 18,
+    successBase: 0.38,
+    rewardMin: 3000,
+    rewardMax: 18000,
+    sentenceMinYears: 4,
+    sentenceMaxYears: 10,
+    bailAmount: 12000,
+    harm: 3,
+    heat: 16,
   },
 ];
 
