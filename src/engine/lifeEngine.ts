@@ -47,6 +47,8 @@ import { tickHobbies } from "./hobbies";
 import { tickAchievements } from "./achievements";
 import { harvestNotices } from "./notify";
 import { tickRentals, tickSavings } from "./wealth";
+import { tickHardship, fundBalance } from "./hardship";
+import { tickStreet } from "./street";
 import { applyContribution, tickRetirementGrowth, retirementBalance } from "./retirement";
 import { tickSentence, tickRecordClock, tickAnkleMonitor, tickJuvenileRecordClear } from "./crime";
 import {
@@ -111,7 +113,7 @@ export type { ActionKey, ActionDef } from "./interactions";
 export { surrender } from "./surrender";
 
 export function totalNetWorth(c: Character, world: WorldState): number {
-  return netWorth(c) + portfolioValue(c, world) + retirementBalance(c) + groupValue(c) + luxuryValue(c);
+  return netWorth(c) + portfolioValue(c, world) + retirementBalance(c) + groupValue(c) + luxuryValue(c) + fundBalance(c);
 }
 
 // one point a year for the net worth graph
@@ -411,6 +413,8 @@ export function ageUp(c: Character, world: WorldState, opts: { skipRandomEvents?
   tickHousing(c);
   tickSavings(c, world);
   tickDebt(c);
+  tickHardship(c, world);
+  tickStreet(c);
   recordWealth(c, world);
   tickAchievements(c, world);
 

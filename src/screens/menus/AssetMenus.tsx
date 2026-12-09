@@ -14,6 +14,7 @@ import { cityOf } from "../../engine/where";
 import { availablePersonalLoans, availableCreditCards } from "../../data/loans";
 import { canBuyHome, canFinanceCar, carLoanTerms } from "../../engine/assets";
 import { TRANSIT_TEXT, commuteFactor, condLabel, insuranceCost, parkingCost, serviceCost, transitOf } from "../../engine/car";
+import { cushionMonths, fundBalance, fundTarget, worryWord, yearlyCosts } from "../../engine/hardship";
 import { ownRunningCost, renovateCheck, spaceLabel } from "../../engine/housing";
 import { creditTier, loanStatus, quotedApr } from "../../engine/finance";
 import { consolidationCheck, counsellingCheck, inCounselling } from "../../engine/debt";
@@ -90,7 +91,10 @@ export function AssetsHub() {
         </View>
       ) : null}
 
+      {character.age >= 18 ? <WorryCard /> : null}
+
       <SectionLabel>Everyday money</SectionLabel>
+      <MenuRow icon="shield-checkmark" color={colors.teal} title="Rainy-day fund" summary={fundBalance(character) > 0 ? `$${fundBalance(character).toLocaleString()} set aside` : "Your cushion against bad luck"} delay={0} onPress={() => push("fund")} />
       <MenuRow icon="wallet" color={colors.primary} title="Budget" summary="Where the money goes" delay={0} onPress={() => push("budget")} />
       <MenuRow icon="receipt" color={colors.danger} title="Taxes" summary="What you pay and what you get back" delay={20} onPress={() => push("taxes")} />
       <MenuRow icon="card" color={colors.danger} title="Credit & Loans" summary={debtTotal > 0 ? `Debt $${debtTotal.toLocaleString()}` : `Credit score ${score}`} delay={40} onPress={() => push("loans")} />
@@ -109,12 +113,95 @@ export function AssetsHub() {
   );
 }
 
+function WorryCard() {
+  const character = useGameStore((s) => s.character);
+  if (!character) return null;
+  const w = Math.round(character.worry ?? 0);
+  const col = w >= 65 ? colors.danger : w >= 40 ? colors.gold : colors.primary;
+  const months = cushionMonths(character);
+  return (
+    <View style={styles.flowCard}>
+      <View style={styles.flowHead}>
+        <Text style={styles.flowTitle}>Money worries</Text>
+        <Text style={[styles.flowLeft, { color: col }]}>{worryWord(w)}</Text>
+      </View>
+      <View style={styles.flowBar}>
+        <View style={{ flex: Math.max(1, w), backgroundColor: col }} />
+        <View style={{ flex: Math.max(0, 100 - w), backgroundColor: colors.surfaceRaised }} />
+      </View>
+      <Text style={styles.flowSub}>{`Cushion: about ${months < 0.1 ? "no time" : months < 1 ? "under a month" : `${months.toFixed(months < 10 ? 1 : 0)} months`} of bills`}</Text>
+      {(character.worryWhy ?? []).slice(0, 3).map((t, i) => (
+        <Text key={i} style={[styles.flowSub, { marginTop: 2 }]}>{`\u2022 ${t}`}</Text>
+      ))}
+    </View>
+  );
+}
+
 function Tile({ label, value, danger }: { label: string; value: string; danger?: boolean }) {
   return (
     <View style={styles.heroTile}>
       <Text style={styles.heroTileLabel}>{label}</Text>
       <Text style={[styles.heroTileValue, danger && { color: colors.danger }]}>{value}</Text>
     </View>
+  );
+}
+
+// ---------- rainy-day fund ----------
+
+export function FundMenu() {
+  const character = useGameStore((s) => s.character);
+  const deposit = useGameStore((s) => s.fundDeposit);
+  const withdraw = useGameStore((s) => s.fundWithdraw);
+  const auto = useGameStore((s) => s.fundAuto);
+  if (!character) return null;
+  const c = character;
+  const bal = fundBalance(c);
+  const target = fundTarget(c);
+  const pct = Math.min(100, Math.round((bal / Math.max(1, target)) * 100));
+  const amounts = [100, 500, 1000, 5000].filter((a) => a <= Math.max(c.money, 0) || a === 100);
+  return (
+    <MenuScreen title="Rainy-day fund" icon="shield-checkmark" color={colors.teal}>
+      <Card>
+        <View style={ms.statRow}>
+          <Text style={ms.statLabel}>Set aside</Text>
+          <Text style={[ms.statValue, { color: colors.teal }]}>{`$${bal.toLocaleString()}`}</Text>
+        </View>
+        <View style={styles.flowBar}>
+          <View style={{ flex: Math.max(1, pct), backgroundColor: colors.teal }} />
+          <View style={{ flex: Math.max(0, 100 - pct), backgroundColor: colors.surfaceRaised }} />
+        </View>
+        <Text style={tabStyles.logLine}>{`A good fund holds six months of bills: about $${target.toLocaleString()} for you (your costs run to about $${yearlyCosts(c).toLocaleString()} a year).`}</Text>
+        <Text style={tabStyles.logLine}>It earns a little more than your cash, counts toward your net worth, and steps in automatically if you're about to miss a payment or rent. Surprise bills hurt much less when it's there.</Text>
+      </Card>
+      <Card>
+        <Text style={ms.subheading}>Put money in</Text>
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.sm }}>
+          {amounts.map((a) => (
+            <Button key={a} label={`$${a.toLocaleString()}`} variant="secondary" disabled={c.money < a} onPress={() => deposit(a)} />
+          ))}
+          <Button label="All spare cash" variant="secondary" disabled={c.money < 200} onPress={() => deposit(Math.floor(c.money * 0.8))} />
+        </View>
+        {bal > 0 ? (
+          <View style={{ marginTop: spacing.md }}>
+            <Text style={ms.subheading}>Take money out</Text>
+            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.sm }}>
+              <Button label="$500" variant="secondary" disabled={bal < 500} onPress={() => withdraw(500)} />
+              <Button label="Half" variant="secondary" onPress={() => withdraw(Math.floor(bal / 2))} />
+              <Button label="Everything" variant="danger" onPress={() => withdraw(bal)} />
+            </View>
+          </View>
+        ) : null}
+      </Card>
+      <Card>
+        <Text style={ms.subheading}>Save automatically</Text>
+        <Text style={tabStyles.logLine}>{`Each year a share of your take-home goes in on its own, until the fund is double its target. Right now: ${c.fund?.auto ?? 0}%.`}</Text>
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, marginTop: spacing.sm }}>
+          {[0, 5, 10, 15, 20].map((p) => (
+            <Button key={p} label={p === 0 ? "Off" : `${p}%`} variant={(c.fund?.auto ?? 0) === p ? "primary" : "secondary"} onPress={() => auto(p)} />
+          ))}
+        </View>
+      </Card>
+    </MenuScreen>
   );
 }
 

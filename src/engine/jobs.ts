@@ -112,6 +112,7 @@ const SKILL_LABEL = SKILL_LABELS;
 
 export function canApply(c: Character, listing: Listing): { ok: boolean; reason?: string } {
   if (c.inJail) return { ok: false, reason: "You can't apply from behind bars." };
+  if (c.residence?.housing === "homeless" && c.street && !c.street.id) return { ok: false, reason: "You need photo ID to apply. Get it replaced under Home & Moving." };
   if ((c.appsThisYear ?? 0) >= MAX_APPS_PER_YEAR) return { ok: false, reason: "You've sent as many applications as you can this year." };
   const bad = requirements(c, listing.job).find((r) => !r.met);
   if (bad) return { ok: false, reason: `You don't meet a requirement: ${bad.label}.` };

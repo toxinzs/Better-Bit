@@ -1,6 +1,6 @@
 import { Character, EventChoice, LifeEvent, Loan } from "../types";
 import { clamp } from "./util";
-import { annuity, ensureFinance, quotedApr } from "./finance";
+import { annuity, ensureFinance, quotedApr, tapFund } from "./finance";
 import { LoanListing, CreditCardListing } from "../data/loans";
 import { registerDecision, queueDecision, finishDecision } from "./decisionQueue";
 import { changeStat } from "./stats";
@@ -203,8 +203,9 @@ export function tickDebt(c: Character): void {
   let anyTrouble = false;
   const newlyLate: Loan[] = [];
 
+  if (c.money < 0) tapFund(c, -c.money);
   if (loans.length > 0) {
-    let available = Math.max(0, c.money);
+    let available = Math.max(0, c.money) + (c.fund?.balance ?? 0);
     for (const loan of loans) {
       if (loan.defaulted) {
         // collection fees pile on until it's cleared (garnishment pays it down)
@@ -226,6 +227,7 @@ export function tickDebt(c: Character): void {
       if (due <= 0) continue;
       if (available >= due) {
         available -= due;
+        if (c.money < due) tapFund(c, due - c.money);
         c.money -= due;
         loan.balance -= due;
         loan.missed = 0;

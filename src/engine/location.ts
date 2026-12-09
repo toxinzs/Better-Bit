@@ -1,4 +1,5 @@
 import { Character, Lifestyle, RentKey, Residence } from "../types";
+import { tapFund } from "./finance";
 import { CITIES, City, citiesFor, cityByKey, defaultCityFor, CITY_BIRTH_WEIGHT } from "../data/cities";
 import { LIFESTYLES, RENT_BASE, RENT_OPTIONS, lifestyleDef, rentOption } from "../data/housing";
 import { HomeListing, HOME_LISTINGS } from "../data/assets";
@@ -140,7 +141,7 @@ export function tickLocation(c: Character): void {
     const opt = rentOption(res.rentKey) ?? RENT_OPTIONS[1];
     const market = rentFor(c, city, opt.key);
     res.rent = Math.round(Math.max(res.rent ?? market, 1) * (1 + Math.random() * 0.05));
-    if (res.rent < market * 0.8) res.rent = Math.round(market * 0.8);
+    if (!res.subsidy && res.rent < market * 0.8) res.rent = Math.round(market * 0.8);
     c.money -= res.rent;
     budget.rent = res.rent;
     if (opt.happy) changeStat(c, "happiness", opt.happy, `Living in a ${opt.label.toLowerCase()}`);
@@ -157,6 +158,7 @@ export function tickLocation(c: Character): void {
   }
   c.budget = budget;
 
+  if (c.money < 0) tapFund(c, -c.money);
   // can you actually afford where you live?
   if (c.age >= 18 && (res.housing === "rent" || res.housing === "homeless") && c.money < 0) {
     res.arrears = (res.arrears ?? 0) + 1;
@@ -175,24 +177,7 @@ export function tickLocation(c: Character): void {
   } else if (res.arrears) {
     res.arrears = 0;
   }
-  if (res.housing === "homeless") {
-    // charity, a couch, a friend's spare room: nobody stays on the street forever
-    const friend = c.relationships.find((r) => r.alive && (r.type === "friend" || r.type === "sibling" || r.type === "mother" || r.type === "father") && r.level >= 40);
-    if (friend && Math.random() < 0.45) {
-      res.housing = "family";
-      res.since = c.age;
-      res.arrears = 0;
-      c.yearLog.push(`${friend.name.split(" ")[0]} took you in. It's not much, but it's a roof.`);
-      return;
-    }
-    if (c.money >= depositFor(rentFor(c, city, "share")) + moveCost(c, city) * 0.4 && (c.job || c.partTime) && rentPlace(c, "share")) {
-      c.yearLog.push("You saved enough for a room in a shared house. You're off the street.");
-      return;
-    }
-    changeStat(c, "health", -3, "Sleeping rough");
-    changeStat(c, "happiness", -5, "Sleeping rough");
-    c.yearLog.push("You have nowhere of your own to live. Every night is a scramble.");
-  }
+  // life without an address is handled by engine/street.ts (tickStreet)
   void region;
 }
 

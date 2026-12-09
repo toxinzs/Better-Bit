@@ -51,3 +51,15 @@ export function creditTier(score: number): { label: string; blurb: string } {
   if (score >= 580) return { label: "Fair", blurb: "Everything costs a few points more, and big loans are harder." };
   return { label: "Poor", blurb: "Dear rates, mortgages refused, and landlords want a bigger deposit." };
 }
+
+// the rainy-day fund (v2.19) steps in before a payment is missed: moves up to `need` of it into cash
+export function tapFund(c: Character, need: number): number {
+  const f = c.fund;
+  if (!f || f.balance <= 0 || need <= 0) return 0;
+  const take = Math.min(f.balance, Math.ceil(need));
+  f.balance -= take;
+  c.money += take;
+  c.yearLog.push(`Your rainy-day fund covered a $${take.toLocaleString()} shortfall. This is exactly what it was for.`);
+  c.worry = Math.max(0, (c.worry ?? 0) - 6);
+  return take;
+}

@@ -437,6 +437,21 @@ export type Residence = {
   rent?: number; // yearly rent as it stands now (rises over time)
   since: number; // age you moved in
   arrears?: number; // consecutive years you could not cover the bills
+  subsidy?: boolean; // a housing-programme room: rent stays low (v2.19)
+};
+
+// life without an address (v2.19)
+export type SleepSpot = "rough" | "shelter" | "couch" | "car";
+export type Street = {
+  since: number; // age you lost your home
+  years: number; // years without one so far
+  id: boolean; // do you still have photo ID?
+  sleeps: SleepSpot;
+  contact?: boolean; // an outreach worker / caseworker knows you
+  waitlist?: number; // age you joined the housing waitlist
+  labour?: number; // last age you did day labour
+  fed?: number; // last age you used a food bank
+  bed?: number; // last age you tried for a shelter bed
 };
 // ---- across borders (v2.5) ----
 export type VisaRoute = "student" | "work" | "investor" | "holiday" | "family" | "residence";
@@ -653,6 +668,11 @@ export type Character = {
   empire?: Empire | null;
   luxuries?: LuxuryItem[];
   givingTotal?: number; // lifetime donations (v2.17 ambitions read this)
+  worry?: number; // 0-100 money worries (v2.19)
+  worryWhy?: string[]; // what is driving it this year
+  fund?: { balance: number; auto: number }; // rainy-day fund; auto = % of take-home saved each year (v2.19)
+  street?: Street; // set while you have no address (v2.19)
+  shockAge?: number; // last age a surprise bill landed
   rentals?: Rental[];
   bankruptAge?: number;
   citizenships?: RegionKey[]; // passports you hold

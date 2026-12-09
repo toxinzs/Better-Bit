@@ -13,6 +13,8 @@ import { getRegion } from "../../data/regions";
 import { cityOf } from "../../engine/where";
 import { canMoveHome, canRent, depositFor, ensureLocation, livingCost, livingShare, previewMove, rentFor } from "../../engine/location";
 import { totalNetWorth } from "../../engine/lifeEngine";
+import { SLEEP_BLURB, SLEEP_LABEL, canSleep, isHomeless, streetActionCheck } from "../../engine/street";
+import type { SleepSpot } from "../../types";
 import { colors, fonts, fontSize, radii, spacing } from "../../theme";
 import { ms } from "./menuStyles";
 import type { Character } from "../../types";
@@ -79,6 +81,7 @@ export function PlaceHub() {
   const b = character.budget;
   return (
     <MenuScreen title="Home & Moving" icon="home" color={colors.gold}>
+      {isHomeless(character) ? <StreetCard /> : null}
       <Card>
         <CityCard city={city} region={region.label} />
         <Text style={[ms.note, { marginTop: spacing.sm }]}>{housingSummary(character)}</Text>
@@ -88,6 +91,46 @@ export function PlaceHub() {
       <MenuRow icon="home" color={colors.gold} title="Buy or sell a home" summary={character.home ? `${character.home.name} · ${money(character.home.value)}` : "Prices here scale with the city"} delay={80} onPress={() => push("home")} />
       <MenuRow icon="wallet" color={colors.primary} title="Budget & lifestyle" summary={b ? `Last year: ${money(b.income - b.tax - b.rent - b.living - b.upkeep)} left over` : `Living costs ~${money(livingCost(character) * livingShare(character))}/yr`} delay={120} onPress={() => push("budget")} />
     </MenuScreen>
+  );
+}
+
+// ---------- no fixed address ----------
+
+function StreetCard() {
+  const character = useGameStore((s) => s.character);
+  const act = useGameStore((s) => s.streetAct);
+  const sleep = useGameStore((s) => s.setSleep);
+  if (!character || !character.street) return null;
+  const c = character;
+  const st = c.street!;
+  const spots: SleepSpot[] = ["rough", "shelter", "couch", "car"];
+  const actions: { kind: "labour" | "food" | "id" | "outreach" | "waitlist"; label: string; icon: keyof typeof Ionicons.glyphMap }[] = [
+    { kind: "labour", label: "Day labour", icon: "hammer" },
+    { kind: "food", label: "Food bank", icon: "restaurant" },
+    { kind: "id", label: "Replace ID", icon: "card" },
+    { kind: "outreach", label: "Find outreach", icon: "people" },
+    { kind: "waitlist", label: "Housing list", icon: "list" },
+  ];
+  return (
+    <Card>
+      <Text style={ms.subheading}>No fixed address</Text>
+      <Text style={ms.note}>{`${st.years === 0 ? "You've just lost your home." : `${st.years} year${st.years === 1 ? "" : "s"} without a home.`} ${st.id ? "You have photo ID." : "You've lost your ID: employers won't take your application without it."} ${st.contact ? "A caseworker knows you." : ""} ${st.waitlist !== undefined ? `You've been on the housing list since ${st.waitlist}.` : ""}`}</Text>
+      <Text style={[ms.subheading, { marginTop: spacing.sm }]}>Where you sleep</Text>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.sm }}>
+        {spots.map((sp) => {
+          const ok = canSleep(c, sp).ok;
+          return <Button key={sp} label={SLEEP_LABEL[sp]} variant={st.sleeps === sp ? "primary" : "secondary"} disabled={!ok} onPress={() => sleep(sp)} />;
+        })}
+      </View>
+      <Text style={[ms.note, { marginTop: spacing.xs }]}>{SLEEP_BLURB[st.sleeps]}</Text>
+      <Text style={[ms.subheading, { marginTop: spacing.sm }]}>Getting back on your feet</Text>
+      <View style={{ gap: spacing.sm }}>
+        {actions.map((a) => {
+          const chk = streetActionCheck(c, a.kind);
+          return <Button key={a.kind} label={chk.ok ? a.label : `${a.label}: ${chk.reason}`} icon={a.icon} variant="secondary" disabled={!chk.ok} onPress={() => act(a.kind)} />;
+        })}
+      </View>
+    </Card>
   );
 }
 

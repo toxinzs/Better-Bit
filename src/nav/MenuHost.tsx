@@ -1,7 +1,7 @@
 import React from "react";
 import { Route } from "./navStore";
 import { CrimeMenu, DatingMenu, EndRoadMenu, FertilityMenu, HealthMenu, LessonsMenu, VacationsMenu, VenuesMenu } from "../screens/menus/ActivityMenus";
-import { CarMenu, HomeMenu, InvestMenu, LoansMenu, RetireMenu } from "../screens/menus/AssetMenus";
+import { CarMenu, FundMenu, HomeMenu, InvestMenu, LoansMenu, RetireMenu } from "../screens/menus/AssetMenus";
 import { CampusMenu, CollegeHub, CollegeMoneyMenu, DegreeMenu, ApplyMenu, ExamMenu, GradMenu, TradesMenu, TranscriptMenu } from "../screens/menus/CollegeMenus";
 import { ClubsMenu, MySchoolMenu, ReportCardMenu, SchoolMenu, SchoolSocialMenu, StudyMenu, TeachersMenu } from "../screens/menus/SchoolMenus";
 import { FindWorkMenu, OccupationMenu } from "../screens/menus/JobMenus";
@@ -31,6 +31,7 @@ export default function MenuHost({ route }: { route: Route }) {
     case "endroad": return <EndRoadMenu />;
     case "crime": return <CrimeMenu />;
     case "car": return <CarMenu />;
+    case "fund": return <FundMenu />;
     case "home": return <HomeMenu />;
     case "loans": return <LoansMenu />;
     case "invest": return <InvestMenu />;

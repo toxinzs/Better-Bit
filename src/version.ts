@@ -2,7 +2,7 @@
 // Core Update or DLC pack landing, major for something that changes the
 // game in a fundamental way. Add a matching CHANGELOG entry (newest first)
 // whenever the version bumps - that's what WhatsNewModal reads from.
-export const APP_VERSION = "2.18.0";
+export const APP_VERSION = "2.19.0";
 
 export type ChangelogEntry = {
   version: string;
@@ -11,6 +11,18 @@ export type ChangelogEntry = {
 };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "2.19.0",
+    title: "Hard Times & Safety Nets",
+    highlights: [
+      "New: Money worries. A meter on the Money tab that tracks how thin your cushion is, not how rich you are: months of bills in the bank, debt against your pay, no steady income, a missed rent. High worry costs you mood, health and work performance, and strains your relationship with your partner. A real cushion gives you peace of mind instead",
+      "New: the Rainy-day fund. Set money aside by hand or on autopilot (5-20% of your take-home each year). It earns a bit more than cash, counts toward net worth, and steps in on its own when you're about to miss a loan payment or the rent, so one bad year doesn't wreck your credit",
+      "Surprise bills now happen: emergency room visits, a tooth that gives up, a dead fridge, a break-in, a penalty letter. Pay from the fund, from cash, on a card, on a payment plan, or do without (and live with what that costs)",
+      "Homelessness is now a life, not a stat hit. Choose where you sleep (rough, a shelter bed, a friend's couch, your car), each with real risks. Do day labour, use the food bank, replace a lost ID (you can't apply for jobs without it), find an outreach worker, and join the housing list",
+      "Street life has people and moments: an outreach worker's offer, a friend's couch, a robbery, a cold snap, an off-the-books job that may or may not pay, someone offering you something to get through the night. After a wait on the list, a programme room with subsidised rent can get you off the street for good",
+      "You can still save your own way out with a job and a deposit, or get taken in. Long stretches on the street age you, and everything you've been through is remembered in your memories",
+    ],
+  },
   {
     version: "2.18.0",
     title: "Places & Wheels",
