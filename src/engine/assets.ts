@@ -1,5 +1,6 @@
 import { Character } from "../types";
 import { CarListing, HomeListing } from "../data/assets";
+import { MORTGAGE_BASE, MORTGAGE_MIN_SCORE, annuity, quotedApr } from "./finance";
 
 const CAR_RESALE_RATE = 0.65; // depreciation on resale
 const HOME_DOWN_PAYMENT_RATE = 0.2;
@@ -22,18 +23,32 @@ export function sellCar(c: Character): void {
   c.car = null;
 }
 
+export function mortgageRate(c: Character): number {
+  return quotedApr(MORTGAGE_BASE, c.creditScore ?? 650);
+}
+
+export function canBuyHome(c: Character, listing: HomeListing): { ok: boolean; reason?: string; down: number; apr: number; payment: number } {
+  const down = Math.round(listing.price * HOME_DOWN_PAYMENT_RATE);
+  const apr = mortgageRate(c);
+  const payment = annuity(listing.price - down, apr, MORTGAGE_YEARS);
+  if ((c.creditScore ?? 650) < MORTGAGE_MIN_SCORE) return { ok: false, reason: `No lender will give you a mortgage below a ${MORTGAGE_MIN_SCORE} credit score (yours is ${c.creditScore ?? 650}).`, down, apr, payment };
+  if (c.money < down) return { ok: false, reason: `You need $${down.toLocaleString()} for the down payment.`, down, apr, payment };
+  return { ok: true, down, apr, payment };
+}
+
 export function buyHome(c: Character, listing: HomeListing): boolean {
-  const downPayment = Math.round(listing.price * HOME_DOWN_PAYMENT_RATE);
-  if (c.money < downPayment) return false;
-  c.money -= downPayment;
-  const loan = listing.price - downPayment;
+  const chk = canBuyHome(c, listing);
+  if (!chk.ok) return false;
+  c.money -= chk.down;
+  const loan = listing.price - chk.down;
   c.home = {
     name: listing.name,
     value: listing.price,
     mortgageBalance: loan,
-    yearlyPayment: Math.round(loan / MORTGAGE_YEARS),
+    yearlyPayment: chk.payment,
+    apr: chk.apr,
   };
-  c.yearLog.push(`You bought a ${listing.name}. Down payment: $${downPayment.toLocaleString()}`);
+  c.yearLog.push(`You bought a ${listing.name} with a ${(chk.apr * 100).toFixed(1)}% mortgage. Down payment: $${chk.down.toLocaleString()}, then $${chk.payment.toLocaleString()} a year.`);
   return true;
 }
 
@@ -59,6 +74,8 @@ export function netWorth(c: Character): number {
 // silently clamped at zero.
 export function tickAssets(c: Character): void {
   if (c.home && c.home.mortgageBalance > 0) {
+    // mortgages carry interest (older saves have none)
+    if (c.home.apr) c.home.mortgageBalance += Math.round(c.home.mortgageBalance * c.home.apr);
     const payment = Math.min(c.home.yearlyPayment, c.home.mortgageBalance);
     c.money -= payment;
     c.home.mortgageBalance -= payment;

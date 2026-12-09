@@ -2,7 +2,7 @@
 // Core Update or DLC pack landing, major for something that changes the
 // game in a fundamental way. Add a matching CHANGELOG entry (newest first)
 // whenever the version bumps - that's what WhatsNewModal reads from.
-export const APP_VERSION = "2.16.0";
+export const APP_VERSION = "2.17.0";
 
 export type ChangelogEntry = {
   version: string;
@@ -11,6 +11,19 @@ export type ChangelogEntry = {
 };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "2.17.0",
+    title: "Debt That Bites",
+    highlights: [
+      "Your credit score now decides what things cost. Every loan, credit card and mortgage is priced by your score: a great score gets a cheaper rate than the sticker, a poor one a much dearer one. Mortgages are refused below 580, and landlords ask for a bigger deposit (or refuse you for anything but a shared room) if your credit is bad",
+      "Mortgages now carry interest, set when you buy. Homes show your actual rate and yearly payment before you commit",
+      "A payment you can't afford is MISSED instead of quietly overdrawing you. It costs a late fee and credit points. Two misses and a collections agent calls with a real decision: settle for 60%, set up a payment plan, ask someone close to you for help (it goes on the People tab as money you owe them), or ignore them",
+      "Ignore it and the debt goes to collections: 25% of every pay packet is garnished until it's cleared. A mortgage you can't cover brings a bank notice (sell, ask for a modification, or hope), and a second missed year means foreclosure",
+      "Being in the red now costs overdraft fees, and heavy debt, missed payments and collectors weigh on your stress and mood",
+      "Ways out: roll your debts into one consolidation loan, enrol in credit counselling (rates cut, penalties waived, but no new credit for three years), or pay a debt off in one tap. The Payday Advance is there for people the banks won't take, at 90%",
+      "The Credit & Loans screen now shows what's moving your score each year, whether each debt is current, late or in collections, and what your score gets you",
+    ],
+  },
   {
     version: "2.16.0",
     title: "Empire & Luxury",

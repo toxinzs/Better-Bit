@@ -31,7 +31,7 @@ import { tickAssets, netWorth } from "./assets";
 import { ensureLocation, tickLocation } from "./location";
 import { ensureAbroad, tickAbroad } from "./immigration";
 import { cityWage, noteIncome } from "./where";
-import { tickDebt } from "./debt";
+import { tickDebt, takeGarnish } from "./debt";
 import { tickMarket, portfolioValue } from "./stocks";
 import { incomeTax, taxCredit } from "./taxes";
 import { tickCareer } from "./career";
@@ -68,7 +68,7 @@ export { createInitialWorldState, effectiveSalary, hasActiveCondition, regionJob
 export { textRelationship, callRelationship, bootyCall, sendGift } from "./relationships";
 export { seeTherapist, THERAPY_COST } from "./exes";
 export { buyCar, sellCar, buyHome, sellHome, netWorth } from "./assets";
-export { takeOutLoan, openCreditCard, payDownLoan, chargeCard } from "./debt";
+export { takeOutLoan, openCreditCard, payDownLoan, chargeCard, consolidate, startCounselling } from "./debt";
 export { creditScoreLabel } from "./finance";
 export { buyStock, sellStock, portfolioValue } from "./stocks";
 export { incomeTax, takeHomePay, effectiveTaxRate } from "./taxes";
@@ -382,7 +382,7 @@ export function ageUp(c: Character, world: WorldState, opts: { skipRandomEvents?
     const { contribution, employerMatch, taxableIncome } = applyContribution(c, gross);
     const tax = incomeTax(taxableIncome, c.originRegion, taxCredit(c));
     const net = taxableIncome - tax;
-    c.money += net;
+    c.money += net - takeGarnish(c, net);
     noteIncome(c, net, tax);
     const contribText =
       contribution > 0

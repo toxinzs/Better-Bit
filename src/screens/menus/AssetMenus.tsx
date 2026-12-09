@@ -12,6 +12,9 @@ import { availableCars } from "../../data/assets";
 import { homeListingsFor } from "../../engine/location";
 import { cityOf } from "../../engine/where";
 import { availablePersonalLoans, availableCreditCards } from "../../data/loans";
+import { canBuyHome } from "../../engine/assets";
+import { creditTier, loanStatus, quotedApr } from "../../engine/finance";
+import { consolidationCheck, counsellingCheck, inCounselling } from "../../engine/debt";
 import { STOCK_DEFS } from "../../data/stocks";
 import { totalNetWorth, creditScoreLabel, portfolioValue } from "../../engine/lifeEngine";
 import { colors, fonts, fontSize, radii, spacing } from "../../theme";
@@ -172,7 +175,7 @@ export function HomeMenu() {
             </View>
             {character.home.mortgageBalance > 0 ? (
               <Text style={tabStyles.logLine}>
-                Mortgage remaining: ${character.home.mortgageBalance.toLocaleString()} (${character.home.yearlyPayment.toLocaleString()}/yr)
+                Mortgage remaining: ${character.home.mortgageBalance.toLocaleString()} (${character.home.yearlyPayment.toLocaleString()}/yr{character.home.apr ? ` at ${(character.home.apr * 100).toFixed(1)}%` : ""})
               </Text>
             ) : (
               <Text style={tabStyles.logLine}>Paid off - you own this outright.</Text>
@@ -183,18 +186,19 @@ export function HomeMenu() {
           <Text style={tabStyles.logLine}>Too young to buy a home yet.</Text>
         ) : (
           homes.map((listing) => {
-            const down = Math.round(listing.price * 0.2);
+            const chk = canBuyHome(character, listing);
+            const down = chk.down;
             return (
               <TouchableOpacity
                 key={listing.name}
                 accessibilityRole="button"
                 activeOpacity={0.7}
-                style={[ms.listingRow, character.money < down && ms.listingDisabled]}
-                onPress={() => buyHome(listing)}
+                style={[ms.listingRow, !chk.ok && ms.listingDisabled]}
+                onPress={() => chk.ok && buyHome(listing)}
               >
-                <View>
+                <View style={{ flex: 1, paddingRight: spacing.sm }}>
                   <Text style={ms.listingName}>{listing.name}</Text>
-                  <Text style={ms.listingSub}>${down.toLocaleString()} down</Text>
+                  <Text style={ms.listingSub}>{chk.ok ? `$${down.toLocaleString()} down · ${(chk.apr * 100).toFixed(1)}% mortgage · $${chk.payment.toLocaleString()}/yr` : chk.reason}</Text>
                 </View>
                 <Text style={ms.listingPrice}>${listing.price.toLocaleString()}</Text>
               </TouchableOpacity>
@@ -214,12 +218,21 @@ export function LoansMenu() {
   const openCreditCard = useGameStore((s) => s.openCreditCard);
   const payDownLoan = useGameStore((s) => s.payDownLoan);
   const chargeCard = useGameStore((s) => s.chargeCard);
+  const consolidateDebts = useGameStore((s) => s.consolidateDebts);
+  const startCounselling = useGameStore((s) => s.startCounselling);
   if (!character) return null;
-  const score = character.creditScore ?? 650;
-  const loans = character.loans ?? [];
+  const c = character;
+  const score = c.creditScore ?? 650;
+  const loans = c.loans ?? [];
   const hasCard = loans.some((l) => l.kind === "creditCard");
-  const loanListings = availablePersonalLoans(character.age, score);
-  const cardListings = availableCreditCards(character.age, score);
+  const loanListings = availablePersonalLoans(c.age, score);
+  const cardListings = availableCreditCards(c.age, score);
+  const tier = creditTier(score);
+  const note = c.creditNote && c.age - c.creditNote.age <= 1 ? c.creditNote : null;
+  const locked = inCounselling(c);
+  const cons = consolidationCheck(c);
+  const couns = counsellingCheck(c);
+  const toneColor = (t: "ok" | "late" | "bad") => (t === "bad" ? colors.danger : t === "late" ? colors.gold : colors.primary);
   return (
     <MenuScreen title="Credit & Loans" icon="card" color={colors.danger}>
       <Card>
@@ -230,10 +243,26 @@ export function LoansMenu() {
             <Text style={{ color: creditScoreColor(score), fontFamily: fonts.semiBold, fontSize: fontSize.sm }}>{creditScoreLabel(score)}</Text>
           </View>
         </View>
+        <Text style={tabStyles.logLine}>{tier.blurb}</Text>
+        {note && note.why.length > 0 && (
+          <View style={{ marginTop: spacing.sm }}>
+            <Text style={ms.subheading}>{`Last year ${note.delta >= 0 ? "+" : ""}${note.delta}`}</Text>
+            {note.why.map((w, i) => (
+              <Text key={i} style={tabStyles.logLine}>{`\u2022 ${w}`}</Text>
+            ))}
+          </View>
+        )}
+        {c.garnish && <Text style={[tabStyles.logLine, { color: colors.danger, marginTop: spacing.sm }]}>{`${Math.round(c.garnish.pct * 100)}% of your pay is being garnished for a defaulted debt. Pay it off to stop it.`}</Text>}
+        {locked && <Text style={[tabStyles.logLine, { color: colors.gold, marginTop: spacing.sm }]}>{`You're on a counselling plan until age ${c.counselling!.until}. No new credit until then.`}</Text>}
+        {c.home && (c.home.missed ?? 0) > 0 && <Text style={[tabStyles.logLine, { color: colors.danger, marginTop: spacing.sm }]}>The bank is watching your mortgage. Miss another year and they foreclose.</Text>}
+      </Card>
 
-        {loans.length > 0 && (
-          <View style={{ marginBottom: spacing.sm }}>
-            {loans.map((loan) => (
+      {loans.length > 0 && (
+        <Card>
+          <Text style={ms.subheading}>What you owe</Text>
+          {loans.map((loan) => {
+            const st = loanStatus(loan);
+            return (
               <View key={loan.id} style={ms.rowBlock}>
                 <View style={ms.rowHead}>
                   <Text style={ms.ownedName}>{loan.name}</Text>
@@ -241,29 +270,48 @@ export function LoansMenu() {
                 </View>
                 <Text style={tabStyles.logLine}>
                   {loan.kind === "creditCard"
-                    ? `${(loan.apr * 100).toFixed(0)}% APR · $${(loan.limit ?? 0).toLocaleString()} limit`
-                    : `${(loan.apr * 100).toFixed(0)}% APR · $${loan.minPayment.toLocaleString()}/yr`}
+                    ? `${(loan.apr * 100).toFixed(0)}% APR \u00b7 $${(loan.limit ?? 0).toLocaleString()} limit`
+                    : `${(loan.apr * 100).toFixed(0)}% APR \u00b7 $${loan.minPayment.toLocaleString()}/yr`}
+                  {"  "}
+                  <Text style={{ color: toneColor(st.tone), fontFamily: fonts.semiBold }}>{st.label}</Text>
                 </Text>
                 <View style={ms.btnRow}>
-                  {loan.kind === "creditCard" && (
+                  {loan.kind === "creditCard" && !loan.defaulted && (
                     <Button label={`Charge $${EXTRA_PAYMENT}`} icon="card" size="sm" variant="secondary" disabled={(loan.limit ?? 0) - loan.balance < EXTRA_PAYMENT} onPress={() => chargeCard(loan.id, EXTRA_PAYMENT)} />
                   )}
-                  <Button label={`Pay extra $${EXTRA_PAYMENT}`} icon="cash" size="sm" variant="secondary" disabled={character.money < EXTRA_PAYMENT || loan.balance <= 0} onPress={() => payDownLoan(loan.id, EXTRA_PAYMENT)} />
+                  <Button label={`Pay extra $${EXTRA_PAYMENT}`} icon="cash" size="sm" variant="secondary" disabled={c.money < EXTRA_PAYMENT || loan.balance <= 0} onPress={() => payDownLoan(loan.id, EXTRA_PAYMENT)} />
+                  <Button label={`Pay it off ($${loan.balance.toLocaleString()})`} icon="checkmark-circle" size="sm" disabled={c.money < loan.balance || loan.balance <= 0} onPress={() => payDownLoan(loan.id, loan.balance)} />
                 </View>
               </View>
-            ))}
-          </View>
-        )}
+            );
+          })}
+        </Card>
+      )}
 
+      {(cons.ok || couns.ok || loans.length > 1) && (
+        <Card>
+          <Text style={ms.subheading}>Getting out of it</Text>
+          <Text style={tabStyles.logLine}>{cons.ok ? `Roll your ${loans.filter((l) => l.kind !== "student").length} debts into one 5-year loan at ${((cons.apr ?? 0) * 100).toFixed(0)}% (a ${(cons.fee ?? 0).toLocaleString()} dollar fee).` : cons.reason}</Text>
+          <View style={ms.btnRow}>
+            <Button label="Consolidate" icon="git-merge" size="sm" disabled={!cons.ok} onPress={consolidateDebts} />
+          </View>
+          <Text style={[tabStyles.logLine, { marginTop: spacing.sm }]}>{couns.ok ? "A counsellor can cut your rates and waive penalties, but you can't borrow for three years." : couns.reason}</Text>
+          <View style={ms.btnRow}>
+            <Button label="Credit counselling ($300)" icon="heart" size="sm" variant="secondary" disabled={!couns.ok || c.money < 300} onPress={startCounselling} />
+          </View>
+        </Card>
+      )}
+
+      <Card>
         {!hasCard &&
           (cardListings.length === 0 ? (
             <Text style={tabStyles.logLine}>No credit cards available yet.</Text>
           ) : (
             cardListings.map((listing) => (
-              <TouchableOpacity key={listing.name} accessibilityRole="button" activeOpacity={0.7} style={ms.listingRow} onPress={() => openCreditCard(listing)}>
+              <TouchableOpacity key={listing.name} accessibilityRole="button" activeOpacity={0.7} disabled={locked} style={[ms.listingRow, locked && ms.listingDisabled]} onPress={() => openCreditCard(listing)}>
                 <View>
                   <Text style={ms.listingName}>{listing.name}</Text>
-                  <Text style={ms.listingSub}>{(listing.apr * 100).toFixed(0)}% APR</Text>
+                  <Text style={ms.listingSub}>{(quotedApr(listing.apr, score) * 100).toFixed(0)}% APR for you</Text>
                 </View>
                 <Text style={ms.listingPrice}>${listing.limit.toLocaleString()} limit</Text>
               </TouchableOpacity>
@@ -273,15 +321,19 @@ export function LoansMenu() {
         {loanListings.length > 0 && (
           <View style={{ marginTop: 2 }}>
             <Text style={ms.subheading}>Personal loans</Text>
-            {loanListings.map((listing) => (
-              <TouchableOpacity key={listing.name} accessibilityRole="button" activeOpacity={0.7} style={ms.listingRow} onPress={() => takeOutLoan(listing)}>
-                <View>
-                  <Text style={ms.listingName}>{listing.name}</Text>
-                  <Text style={ms.listingSub}>{(listing.apr * 100).toFixed(0)}% APR · {listing.termYears}yr</Text>
-                </View>
-                <Text style={ms.listingPrice}>${listing.amount.toLocaleString()}</Text>
-              </TouchableOpacity>
-            ))}
+            {loanListings.map((listing) => {
+              const payday = listing.name === "Payday Advance";
+              const apr = payday ? listing.apr : quotedApr(listing.apr, score);
+              return (
+                <TouchableOpacity key={listing.name} accessibilityRole="button" activeOpacity={0.7} disabled={locked} style={[ms.listingRow, locked && ms.listingDisabled]} onPress={() => takeOutLoan(listing)}>
+                  <View style={{ flex: 1, paddingRight: spacing.sm }}>
+                    <Text style={ms.listingName}>{listing.name}</Text>
+                    <Text style={[ms.listingSub, payday && { color: colors.danger }]}>{(apr * 100).toFixed(0)}% APR · {listing.termYears}yr{payday ? " · a debt trap if you slip" : ""}</Text>
+                  </View>
+                  <Text style={ms.listingPrice}>${listing.amount.toLocaleString()}</Text>
+                </TouchableOpacity>
+              );
+            })}
           </View>
         )}
       </Card>

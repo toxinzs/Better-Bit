@@ -16,3 +16,38 @@ export function creditScoreLabel(score: number): string {
   if (score >= 580) return "Fair";
   return "Poor";
 }
+
+// ---- v2.17: what your credit score actually does ----
+
+// Lenders price risk: a great score gets you a cheaper rate than the sticker, a poor one a much dearer one.
+export function rateAdj(score: number): number {
+  if (score >= 800) return -0.04;
+  if (score >= 740) return -0.02;
+  if (score >= 670) return 0;
+  if (score >= 580) return 0.04;
+  return 0.09;
+}
+export const quotedApr = (base: number, score: number): number => Math.max(0.03, base + rateAdj(score));
+
+// level yearly payment for a loan at apr over n years
+export function annuity(principal: number, apr: number, years: number): number {
+  if (apr <= 0.0001) return Math.round(principal / years);
+  return Math.round((principal * apr) / (1 - Math.pow(1 + apr, -years)));
+}
+
+export const MORTGAGE_BASE = 0.045;
+export const MORTGAGE_MIN_SCORE = 580;
+
+export function loanStatus(l: Loan): { label: string; tone: "ok" | "late" | "bad" } {
+  if (l.defaulted) return { label: "In collections", tone: "bad" };
+  if ((l.missed ?? 0) > 0) return { label: `Late (${l.missed} missed)`, tone: "late" };
+  return { label: "Current", tone: "ok" };
+}
+
+export function creditTier(score: number): { label: string; blurb: string } {
+  if (score >= 800) return { label: "Exceptional", blurb: "The best rates anywhere, and landlords and lenders say yes." };
+  if (score >= 740) return { label: "Very Good", blurb: "Rates a notch below the sticker price." };
+  if (score >= 670) return { label: "Good", blurb: "Standard rates." };
+  if (score >= 580) return { label: "Fair", blurb: "Everything costs a few points more, and big loans are harder." };
+  return { label: "Poor", blurb: "Dear rates, mortgages refused, and landlords want a bigger deposit." };
+}

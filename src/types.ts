@@ -235,6 +235,8 @@ export type OwnedHome = {
   value: number;
   mortgageBalance: number;
   yearlyPayment: number;
+  apr?: number; // v2.17: mortgages carry interest set by your credit when you buy
+  missed?: number; // years in a row you couldn't cover it
 };
 
 export type LoanKind = "personal" | "creditCard" | "student";
@@ -248,6 +250,8 @@ export type Loan = {
   apr: number;
   minPayment: number;
   limit?: number; // credit cards only
+  missed?: number; // payments missed in a row (v2.17)
+  defaulted?: boolean; // gone to collections: wages get garnished until it's cleared
 };
 
 export type PortfolioHolding = {
@@ -553,6 +557,9 @@ export type Character = {
   home?: OwnedHome | null;
   loans?: Loan[];
   creditScore?: number;
+  creditNote?: { age: number; delta: number; why: string[] }; // what moved your score this year
+  garnish?: { pct: number; since: number }; // part of your pay goes to a defaulted debt
+  counselling?: { since: number; until: number }; // a credit-counselling plan
   portfolio?: PortfolioHolding[];
   retirement?: Retirement;
   skills?: Skills;

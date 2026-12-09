@@ -107,6 +107,8 @@ export function declareBankruptcy(c: Character): boolean {
   if (c.portfolio?.length) { lost.push("your investments"); c.portfolio = []; }
   if (c.home && c.home.mortgageBalance > c.home.value * 0.9) { const n = c.home.name; sellHome(c); lost.push(n); }
   c.bankruptAge = c.age;
+  c.garnish = undefined;
+  c.counselling = undefined;
   c.creditScore = 300;
   changeStat(c, "happiness", -14, "Bankruptcy");
   c.stress = clamp((c.stress ?? 25) + 10);

@@ -25,6 +25,8 @@ import {
   openCreditCard as engineOpenCreditCard,
   payDownLoan as enginePayDownLoan,
   chargeCard as engineChargeCard,
+  consolidate as engineConsolidate,
+  startCounselling as engineStartCounselling,
   buyStock as engineBuyStock,
   sellStock as engineSellStock,
   setContributionRate as engineSetContributionRate,
@@ -208,6 +210,8 @@ type GameState = {
   takeOutLoan: (listing: LoanListing) => void;
   openCreditCard: (listing: CreditCardListing) => void;
   payDownLoan: (loanId: string, amount: number) => void;
+  consolidateDebts: () => void;
+  startCounselling: () => void;
   chargeCard: (loanId: string, amount: number) => void;
   buyStock: (ticker: string, shares: number) => void;
   sellStock: (ticker: string, shares: number) => void;
@@ -518,6 +522,8 @@ export const useGameStore = create<GameState>((set, get) => {
     takeOutLoan: (listing) => applyToCharacter((c) => engineTakeOutLoan(c, listing)),
     openCreditCard: (listing) => applyToCharacter((c) => engineOpenCreditCard(c, listing)),
     payDownLoan: (loanId, amount) => applyToCharacter((c) => enginePayDownLoan(c, loanId, amount)),
+    consolidateDebts: () => applyToCharacter((c) => { engineConsolidate(c); }),
+    startCounselling: () => applyToCharacter((c) => { engineStartCounselling(c); }),
     chargeCard: (loanId, amount) => applyToCharacter((c) => engineChargeCard(c, loanId, amount)),
     buyStock: (ticker, shares) => applyToCharacterWithWorld((c, world) => engineBuyStock(c, world, ticker, shares)),
     sellStock: (ticker, shares) => applyToCharacterWithWorld((c, world) => engineSellStock(c, world, ticker, shares)),

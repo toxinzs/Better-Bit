@@ -237,8 +237,11 @@ export function canRent(c: Character, key: RentKey): HousingCheck {
   if (c.inJail) return { ok: false, reason: "You can't do that while locked up." };
   if (c.residence?.housing === "own") return { ok: false, reason: "You own your home - sell it first." };
   const rent = rentFor(c, cityOf(c), key);
-  const cost = depositFor(rent) + Math.round(moveCost(c, cityOf(c)) * 0.4);
-  if (c.money < cost) return { ok: false, reason: `You need ${money(cost)} for the deposit and moving costs.`, cost };
+  // landlords check your credit: a poor score means a bigger deposit, and a terrible one means a shared room or nothing
+  const score = c.creditScore ?? 650;
+  if (score < 500 && key !== "share" && c.age >= 18) return { ok: false, reason: `Landlords won't touch a ${score} credit score. A shared room is your only option.` };
+  const cost = depositFor(rent) * (score < 580 && key !== "share" ? 2 : 1) + Math.round(moveCost(c, cityOf(c)) * 0.4);
+  if (c.money < cost) return { ok: false, reason: `You need ${money(cost)} for the deposit and moving costs${score < 580 && key !== "share" ? " (double, because of your credit)" : ""}.`, cost };
   return { ok: true, cost };
 }
 
