@@ -22,6 +22,7 @@ import { cityOf } from "../../engine/where";
 import { fmt as fmtCount } from "../../data/social";
 import { fameWord, totalFollowers } from "../../engine/creatorCore";
 import { lifeScore } from "../../engine/achievements";
+import { ambitionDef } from "../../engine/ambitions";
 import { COUNTRIES } from "../../data/countries";
 
 const VENUE_ICONS: Record<VenueKey, keyof typeof Ionicons.glyphMap> = {
@@ -72,6 +73,7 @@ export function ActivitiesHub() {
       <SectionLabel>Growth</SectionLabel>
       <MenuRow icon="time" color={colors.gold} title="Memories" summary={(character.memories ?? []).length > 0 ? `${(character.memories ?? []).length} turning points · net worth graph` : "Your life, remembered"} delay={190} onPress={() => push("memories")} />
       <MenuRow icon="ribbon" color={colors.smarts} title="Lessons & Skills" summary={skills > 0 ? `${skills} skill${skills === 1 ? "" : "s"}` : "Learn something new"} delay={200} onPress={() => push("lessons")} />
+      <MenuRow icon="flag" color={colors.primary} title="Life ambition" summary={character.ambition ? `${ambitionDef(character.ambition.key)?.name} · stage ${character.ambition.stage + 1}` : character.age >= 16 ? "Pick a direction" : "Opens at 16"} delay={210} onPress={() => push("ambition")} />
       <MenuRow icon="trophy" color={colors.gold} title="Achievements" summary={`${Object.keys(character.achievements ?? {}).length} earned · life score ${lifeScore(character)}`} delay={220} onPress={() => push("achievements")} />
       <SectionLabel>The dark side</SectionLabel>
       <MenuRow icon="shield" color={colors.danger} title="Crime & Justice" summary={character.criminalRecord ? "You have a record" : character.inJail ? "Incarcerated" : "Stay out of trouble"} delay={240} onPress={() => push("crime")} />

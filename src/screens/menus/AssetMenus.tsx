@@ -579,7 +579,7 @@ export function RetireMenu() {
             <Text style={ms.statLabel}>Your outlook</Text>
             <Text style={[ms.statValue, { color: outCol }]}>{out.status}</Text>
           </View>
-          <Text style={tabStyles.logLine}>{character.retired ? `You're retired. You live on your pension and savings; your savings are drawn down automatically when cash runs short.` : `At your current pace you'd have about $${out.projected.toLocaleString()} saved by ${out.atAge}, plus a pension of about $${out.pension.toLocaleString()} a year. Your lifestyle would need about $${out.need.toLocaleString()} a year, so that covers roughly ${out.yearsCovered} years of the gap.`}</Text>
+          <Text style={tabStyles.logLine}>{character.retired ? `You're retired. You live on your pension and savings; your savings are drawn down automatically when cash runs short.` : `At your current pace you'd have about $${out.projected.toLocaleString()} saved by ${out.atAge}, plus a pension of about $${out.pension.toLocaleString()} a year. Your lifestyle would need about $${out.need.toLocaleString()} a year, so that covers roughly ${out.yearsCovered >= 60 ? "all of" : out.yearsCovered + " years of"} the gap.`}</Text>
           <Text style={tabStyles.logLine}>{out.status === "Far behind" || out.status === "Behind" ? "Put more away now: the employer match is free money and every year compounds." : "You're in decent shape. Keep it up."}</Text>
         </Card>
       ) : null}

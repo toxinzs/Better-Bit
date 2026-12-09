@@ -677,6 +677,10 @@ export type Character = {
   audit?: { age: number; refund: number }; // a padded tax return that might get checked (v2.20)
   retireNudge?: number; // last age you were asked about retiring
   brokeAge?: number; // last age the savings ran dry
+  depthAge?: number; // last age a rich/poor-life moment fired
+  ambition?: { key: string; stage: number; since: number }; // v2.21
+  ambitionsDone?: string[];
+  ambitionOffer?: number;
   careAsked?: number; // last age a parent needed your help
   boomerang?: { name: string; until: number }; // a grown child living with you
   will?: { to: "family" | "partner" | "charity" | "split"; madeAge: number };

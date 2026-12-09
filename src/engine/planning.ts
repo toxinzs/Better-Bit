@@ -149,10 +149,10 @@ export function retirementOutlook(c: Character, world: WorldState): Outlook {
   let bal = retirementBalance(c);
   for (let i = 0; i < years; i++) bal = bal * 1.05 + contrib;
   const pension = pensionIncome({ ...c, age: target, retired: true } as Character, world);
-  const need = Math.round(yearlyCosts(c) * 0.8);
+  const need = Math.round(Math.max(yearlyCosts(c), 14000 * li(c)) * 0.8);
   const gap = Math.max(1, need - pension);
   const savings = bal + Math.max(0, c.money) * 0.5;
-  const yearsCovered = savings / gap;
+  const yearsCovered = Math.min(60, savings / gap);
   const status = yearsCovered >= 25 ? "Comfortable" : yearsCovered >= 15 ? "On track" : yearsCovered >= 7 ? "Behind" : "Far behind";
   return { status, projected: Math.round(bal), atAge: target, yearsCovered: Math.round(yearsCovered), pension, need };
 }

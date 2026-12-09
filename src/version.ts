@@ -2,7 +2,7 @@
 // Core Update or DLC pack landing, major for something that changes the
 // game in a fundamental way. Add a matching CHANGELOG entry (newest first)
 // whenever the version bumps - that's what WhatsNewModal reads from.
-export const APP_VERSION = "2.20.0";
+export const APP_VERSION = "2.21.0";
 
 export type ChangelogEntry = {
   version: string;
@@ -11,6 +11,18 @@ export type ChangelogEntry = {
 };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "2.21.0",
+    title: "Something to Live For",
+    highlights: [
+      "New: Life ambitions (Activities > Growth). Pick a direction and work through five stages that are checked against what you actually do: Tycoon (business, first million, an empire, $25M), Philanthropist (give $2k up to $10M), Roots (home, marriage, a child, mortgage-free, growing old together), Scholar, Household Name (fame), Free (rainy-day fund, debt-free, invest 25 years of expenses, retire before 60) and Back on My Feet, for anyone climbing out of a hole. Every stage lifts your mood and goes on your memories",
+      "You're offered an ambition at 21, 31 and 41, with suggestions that fit your life: a worried person is steered toward Back on My Feet, a business owner toward Tycoon",
+      "You can now give: donate from the Ambition screen. It lifts your mood, adds to your standing, and counts toward Philanthropist",
+      "Rich lives have texture: a 'can't lose' tip at a dinner party, relatives and friends who suddenly want a piece of you, a bank-fraud scam, a stranger photographing your house, a seat on a board",
+      "Tight lives have texture too: a neighbour who leaves food on your step, a free job-training programme, pawning your things to get through the month, a man who offers a loan at 80%, and a stranger who quietly pays for your groceries",
+      "Retirement outlook no longer shows silly numbers for people with low costs",
+    ],
+  },
   {
     version: "2.20.0",
     title: "The Long Game",

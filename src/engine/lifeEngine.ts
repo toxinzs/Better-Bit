@@ -51,6 +51,8 @@ import { tickHardship, fundBalance } from "./hardship";
 import { tickStreet } from "./street";
 import { tickTaxSeason, tickRetirementLife } from "./planning";
 import { tickFamilyMoney, settleEstate } from "./estate";
+import { tickAmbition } from "./ambitions";
+import { tickBothEnds } from "./depth";
 import { applyContribution, tickRetirementGrowth, retirementBalance } from "./retirement";
 import { tickSentence, tickRecordClock, tickAnkleMonitor, tickJuvenileRecordClear } from "./crime";
 import {
@@ -421,6 +423,8 @@ export function ageUp(c: Character, world: WorldState, opts: { skipRandomEvents?
   tickFamilyMoney(c, world);
   tickStreet(c);
   recordWealth(c, world);
+  tickAmbition(c, world);
+  tickBothEnds(c);
   tickAchievements(c, world);
 
   // death roll: very low health raises the odds sharply but never guarantees death on its own
