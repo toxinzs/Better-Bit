@@ -52,6 +52,7 @@ import { tickStreet } from "./street";
 import { tickTaxSeason, tickRetirementLife } from "./planning";
 import { tickFamilyMoney, settleEstate } from "./estate";
 import { tickAmbition } from "./ambitions";
+import { tickLegacy } from "./legacy";
 import { tickBothEnds } from "./depth";
 import { applyContribution, tickRetirementGrowth, retirementBalance } from "./retirement";
 import { tickSentence, tickRecordClock, tickAnkleMonitor, tickJuvenileRecordClear } from "./crime";
@@ -424,6 +425,7 @@ export function ageUp(c: Character, world: WorldState, opts: { skipRandomEvents?
   tickStreet(c);
   recordWealth(c, world);
   tickAmbition(c, world);
+  tickLegacy(c, world);
   tickBothEnds(c);
   tickAchievements(c, world);
 

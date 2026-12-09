@@ -1,3 +1,4 @@
+import { FamilyLineMenu } from "../screens/menus/LegacyMenus";
 import React from "react";
 import { Route } from "./navStore";
 import { CrimeMenu, DatingMenu, EndRoadMenu, FertilityMenu, HealthMenu, LessonsMenu, VacationsMenu, VenuesMenu } from "../screens/menus/ActivityMenus";
@@ -34,6 +35,7 @@ export default function MenuHost({ route }: { route: Route }) {
     case "car": return <CarMenu />;
     case "fund": return <FundMenu />;
     case "ambition": return <AmbitionMenu />;
+    case "legacy": return <FamilyLineMenu />;
     case "home": return <HomeMenu />;
     case "loans": return <LoansMenu />;
     case "invest": return <InvestMenu />;

@@ -1,3 +1,4 @@
+import { continueFamilyLine } from "../engine/legacy";
 import { create } from "zustand";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { AddictionKey, Character, Diet, Routine, Gender, JobKind, LifeEvent, Lifestyle, RentKey, VisaRoute, SchoolKind, StudyMode, RegionKey, SkillKey, WorldState } from "../types";
@@ -136,6 +137,7 @@ type GameState = {
   // begin with a character the creation flow already built (so the family
   // revealed on screen is the one you actually get)
   beginLife: (character: Character) => void;
+  continueLine: (heirId: string) => void;
   ageUp: (fast?: boolean) => void;
   chooseEventOption: (choiceIndex: number) => void;
   clearActionResult: () => void;
@@ -387,6 +389,15 @@ export const useGameStore = create<GameState>((set, get) => {
       const character = createCharacter(firstName, lastName, gender, region, avatarSeed, options);
       set({ character, screen: "home", pendingEvent: null, actionResultLines: null });
       persist(character, "home", get().worldState);
+    },
+
+    continueLine: (heirId) => {
+      const prev = get().character;
+      if (!prev) return;
+      const next = continueFamilyLine(prev, heirId);
+      if (!next) return;
+      set({ character: next, screen: "home", pendingEvent: null, actionResultLines: null });
+      persist(next, "home", get().worldState);
     },
 
     beginLife: (character) => {

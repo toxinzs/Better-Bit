@@ -15,12 +15,14 @@ import { lifeFromSpec, rollLifeSpec } from "../engine/randomLife";
 import NetWorthChart from "../components/NetWorthChart";
 import MemoryTimeline from "../components/MemoryTimeline";
 import { memoriesByAge } from "../engine/memory";
+import { heirsOf, ordinal } from "../engine/legacy";
 
 export default function GameOverScreen() {
   const character = useGameStore((s) => s.character);
   const worldState = useGameStore((s) => s.worldState);
   const restart = useGameStore((s) => s.restart);
   const beginLife = useGameStore((s) => s.beginLife);
+  const continueLine = useGameStore((s) => s.continueLine);
 
   const zeroScroll = useRef(new Animated.Value(0)).current;
 
@@ -110,6 +112,23 @@ export default function GameOverScreen() {
             </Text>
           ))}
         </Card>
+
+        {heirsOf(character).length > 0 && (
+          <Card>
+            <Text style={styles.sectionTitle}>Carry on the family line</Text>
+            <Text style={styles.line}>{`Start the ${ordinal((character.legacy?.generation ?? 1) + 1)} generation as a child born to one of your heirs. Their inheritance, temperament and the family you built come with you.`}</Text>
+            {heirsOf(character).slice(0, 4).map((h) => (
+              <Button
+                key={h.rel.id}
+                label={`Born to ${h.rel.name.split(" ")[0]}${h.inherited > 0 ? ` (inherited $${h.inherited.toLocaleString()})` : " (no inheritance)"}`}
+                icon="git-branch"
+                variant="primary"
+                onPress={() => continueLine(h.rel.id)}
+                style={styles.restartBtn}
+              />
+            ))}
+          </Card>
+        )}
 
         <Button label="Live another random life" icon="dice" variant="primary" size="lg" onPress={() => beginLife(lifeFromSpec(rollLifeSpec()))} style={styles.restartBtn} />
         <Button label="Create a new life" icon="create" variant="secondary" size="lg" onPress={restart} style={styles.restartBtn} />

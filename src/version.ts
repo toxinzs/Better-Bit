@@ -2,7 +2,7 @@
 // Core Update or DLC pack landing, major for something that changes the
 // game in a fundamental way. Add a matching CHANGELOG entry (newest first)
 // whenever the version bumps - that's what WhatsNewModal reads from.
-export const APP_VERSION = "2.21.0";
+export const APP_VERSION = "2.22.0";
 
 export type ChangelogEntry = {
   version: string;
@@ -11,6 +11,17 @@ export type ChangelogEntry = {
 };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "2.22.0",
+    title: "The Family Line",
+    highlights: [
+      "New: carry on after you die. If you leave a child, the game-over screen offers 'Carry on the family line': you start a new life as the next generation, born to the heir you pick",
+      "What you left matters. The estate your heir received sets the household you're born into: a big inheritance lifts a struggling family to comfortable, a lean one leaves you lean. 40% of it goes into a trust that pays out when you turn 18",
+      "Your family's temperament and talents echo down: you start with about a third of your grandparent's personality and gifts mixed into a fresh roll, and the same surname, hometown and your parent's real job and traits",
+      "At 17 to 21 you're asked what to do with the family name: carry it (doors open, expectations come with them), make your own way, or, if the family was rich, give half the trust away before you've touched it",
+      "New Family line screen (Activities > Growth) shows your generation, what your parent inherited, and a record of up to six ancestors: how long they lived, their last job, what they left, their fame and the ambitions they achieved. The world carries on between generations",
+    ],
+  },
   {
     version: "2.21.0",
     title: "Something to Live For",

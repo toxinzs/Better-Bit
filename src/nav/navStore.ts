@@ -12,7 +12,7 @@ export type MenuId =
   | "occupation" | "findwork" | "school" | "reportcard" | "study" | "myschool" | "schoolsocial" | "clubs" | "teachers" | "college" | "exam" | "apply" | "trades" | "grad" | "campus" | "collegemoney" | "degree" | "transcript"
   | "body" | "mind" | "habits" | "hobbies" | "achievements" | "tree"
   | "career" | "business" | "bizstart" | "taxes" | "rentals" | "bankrupt"
-  | "empire" | "holding" | "acquire" | "luxury" | "fund" | "ambition"
+  | "empire" | "holding" | "acquire" | "luxury" | "fund" | "ambition" | "legacy"
   | "abroad" | "abroadlist" | "abroadcountry" | "passport" | "travel" | "citizen" | "gohome"
   | "place" | "move" | "movecity" | "rent" | "budget"
   | "social" | "newchannel" | "channel" | "socialfeed" | "inbox" | "deals" | "analytics" | "trending" | "team" | "createpost" | "settings"

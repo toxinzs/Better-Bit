@@ -370,6 +370,18 @@ export type WorldState = {
 
 // Big-Five style personality, each 0-100 (50 = typical). Never shown as a
 // number: surfaced as trait words (engine/character.ts traitWords).
+// One earlier life in the family line, kept as a short record for the next generation to read.
+export type Ancestor = { name: string; gender: Gender; age: number; cause?: string; net: number; job?: string; kids: number; ambitions: string[]; fame: number };
+export type Legacy = {
+  generation: number; // 1 = the first life, 2 = their grandchild, ...
+  ancestors: Ancestor[]; // most recent first
+  inherited: number; // what the parent received from the last life
+  trust: number; // paid out at 18
+  trustPaid?: boolean;
+  asked?: boolean; // the "family name" choice has been put to you
+  choice?: "name" | "own";
+};
+
 export type Personality = { o: number; c: number; e: number; a: number; n: number };
 
 export type TalentKey = "academic" | "artistic" | "athletic" | "musical" | "social" | "technical" | "business" | "verbal";
@@ -685,6 +697,7 @@ export type Character = {
   boomerang?: { name: string; until: number }; // a grown child living with you
   will?: { to: "family" | "partner" | "charity" | "split"; madeAge: number };
   estate?: { gross: number; tax: number; lines: { name: string; amount: number }[]; charity: number }; // set when you die
+  legacy?: Legacy; // set when this life continues a family line (v2.22)
   rentals?: Rental[];
   bankruptAge?: number;
   citizenships?: RegionKey[]; // passports you hold
