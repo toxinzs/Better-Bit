@@ -4,6 +4,7 @@ import { conditionDef } from "./mortality";
 import { fillTokens } from "./conversations";
 import { clamp } from "./util";
 import { tell } from "./personMemory";
+import { lastWordsFor } from "./arcs";
 
 import { random } from "./rng";
 // The builders behind Character.decisions (see decisionQueue.ts). Each turns a
@@ -82,7 +83,7 @@ registerDecision("funeral", (c, _world, d: PendingDecision) => {
     logText: () => "",
     text: () =>
       adult
-        ? `${r.name} has passed away at ${age}, of ${cause}. How do you want to lay ${fillTokens("{him}", r)} to rest?`
+        ? `${r.name} has passed away at ${age}, of ${cause}.${lastWordsFor(c, r) ? " " + lastWordsFor(c, r) : ""} How do you want to lay ${fillTokens("{him}", r)} to rest?`
         : `${r.name} has passed away at ${age}. The family gathers to say goodbye.`,
     choices: [],
   };

@@ -34,6 +34,8 @@ import { tickAdoption, tickPregnancy } from "./intimacy";
 import { tickExes, tickSanity } from "./exes";
 import { tickKids } from "./kids";
 import { tickMinds } from "./initiative";
+import { tickArcs } from "./arcs";
+import "../data/arcs";
 import { tickAssets } from "./assets";
 import { tickLocation } from "./location";
 import { tickAbroad } from "./immigration";
@@ -246,6 +248,7 @@ export const PIPELINE: Step[] = [
   s("people", "exes", (c) => tickExes(c)),
   s("people", "sanity", (c) => tickSanity(c)),
   s("people", "minds", (c) => tickMinds(c)), // what they remember, what they want, what they bring to you
+  s("people", "arcs", (c) => tickArcs(c)), // the stories between you and them: anchors every life gets, pursuits a deep life collects
   s("people", "grief", (c) => grief(c)),
 
   // school: the year that just ended - grades, report card, behaviour, bullying, teams

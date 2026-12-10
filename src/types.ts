@@ -128,6 +128,8 @@ export type Relationship = {
 export type HistoryEntry = { age: number; text: string; icon?: string };
 
 // What a person remembers about you. w is how it sits with them: positive is warmth, negative is a grudge.
+// One story between you and a person: where it's up to, when it comes due next, what's been decided.
+export type ArcRecord = { key: string; relId: string; stage: string; startedAge: number; nextAge: number; data?: Record<string, string | number | boolean>; done?: boolean; outcome?: string };
 export type PersonMem = { kind: string; age: number; text: string; w: number; used?: boolean; raised?: number };
 export type PersonGoal = {
   kind: string; // business | house | degree | move | career | family
@@ -690,6 +692,9 @@ export type Character = {
   decisions?: PendingDecision[];
   yearNews?: NewsItem[];
   initiativeAge?: number; // the last age a person started something with you (one a year, tops)
+  arcs?: ArcRecord[]; // the stories running between you and people (engine/arcs.ts)
+  arcAge?: number; // the last age an arc put something in front of you (one a year, tops)
+  wordFor?: { from: string; until: number }; // someone put in a word for you: helps the next interview
   // one entry per year lived (age, then the four stats as the year closed) -
   // drives the sparkline on the stat detail screens
   statHistory?: { age: number; health: number; happiness: number; smarts: number; looks: number }[];

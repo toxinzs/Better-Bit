@@ -2,7 +2,7 @@
 // Core Update or DLC pack landing, major for something that changes the
 // game in a fundamental way. Add a matching CHANGELOG entry (newest first)
 // whenever the version bumps - that's what WhatsNewModal reads from.
-export const APP_VERSION = "3.0.0-alpha.6";
+export const APP_VERSION = "3.0.0-alpha.7";
 
 export type ChangelogEntry = {
   version: string;
@@ -11,6 +11,18 @@ export type ChangelogEntry = {
 };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "3.0.0-alpha.7",
+    title: "People With Stories (overhaul beta)",
+    highlights: [
+      "Everyone now has a real character: what they care about, how they behave when it gets hard, what they want, what they're afraid of, where they come from, and a secret they'll tell you once you're close enough. It's on their page under 'Who they are'",
+      "Relationships now have plots. Six required stories happen in every life: your best friend (a broken thing, a drift, a return), the talk with a parent, the day you leave home, the real conversation with a partner, the thing a parent finally says, and the reckoning at the end",
+      "Two optional stories find a life that's deep enough: the falling-out and the favour",
+      "Choices carry across years: a friend you took the blame for brings it up; a Sunday call you promised gets counted; a favour you did pays off as a word put in for you at your next interview; a parent's last words are read out at their funeral",
+      "Every beat is written into the history between you and them as something that happened between the two of you",
+      "Old saves load unchanged",
+    ],
+  },
   {
     version: "3.0.0-alpha.6",
     title: "People, Redesigned (overhaul beta)",

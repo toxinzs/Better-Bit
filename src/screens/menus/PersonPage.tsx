@@ -17,6 +17,8 @@ import { ageOf, healthWord, jobLine } from "../../engine/people";
 import { bracketOf } from "../../engine/kids";
 import { standing } from "../../engine/personMemory";
 import { historyFor, stageOf } from "../../engine/bonds";
+import { personaOf, conflictLine } from "../../engine/persona";
+import { storiesWith } from "../../engine/arcs";
 import { CONDITIONS } from "../../engine/mortality";
 import { playSound } from "../../sound";
 import { colors, fonts, fontSize, radii, spacing } from "../../theme";
@@ -183,6 +185,34 @@ export function PersonPage({ id }: { id: string }) {
           {(r.traits ?? []).length > 0 ? <Row label="Traits" value={(r.traits ?? []).map((t) => t[0].toUpperCase() + t.slice(1)).join(", ")} /> : null}
         </View>
       ) : null}
+
+      {/* who they are (engine/persona.ts): read off the person, never stored */}
+      {r.alive && c.age >= 8 ? (() => {
+        const pe = personaOf(r);
+        const stories = storiesWith(c, r);
+        const knowsSecret = r.level >= 72 || stories.some((x) => x.done && (x.outcome === "heard" || x.outcome === "open"));
+        const cap = (t: string) => t[0].toUpperCase() + t.slice(1);
+        return (
+          <View style={styles.block}>
+            <Text style={styles.label}>WHO THEY ARE</Text>
+            <Row label="Cares about" value={pe.values.map(cap).join(" and ")} />
+            <Row label="Under pressure" value={conflictLine(r).replace(/\.$/, "")} />
+            <Row label="Wants" value={cap(pe.want)} />
+            <Row label="Afraid of" value={cap(pe.fear)} />
+            <Row label="Comes from" value={cap(pe.past)} />
+            <Row label="You'd notice" value={cap(pe.quirk)} />
+            <Row label="Hasn't said" value={knowsSecret ? cap(pe.secret) : "Not yet. Closer, and they might"} />
+            {stories.length > 0 ? (
+              <View style={{ marginTop: spacing.md }}>
+                <Text style={styles.label}>STORIES</Text>
+                {stories.map((x, i) => (
+                  <Row key={i} label={x.name} value={x.done ? (x.outcome ? cap(x.outcome) : "Settled") : "Still going"} />
+                ))}
+              </View>
+            ) : null}
+          </View>
+        );
+      })() : null}
 
       {/* what you can do */}
       <View style={styles.block}>

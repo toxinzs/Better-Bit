@@ -216,3 +216,7 @@ Beta note: the beta artifact has its own storage. To bring a life over from the 
 - `PersonPage` is one scroll, no tabs: full-body `PersonAvatar view="body"` on an amber-lit stage, Young Serif name, stage stamp, big thin bond numeral, narrator blurb, one raised Messages slip, then On their mind (a paper slip), About (dotted leaders), Do together (`PersonActions`), and Between you (diary spine, latest 6 with Show all).
 - `PeopleHub`: count numeral + 3-column circle grid, nudges and this-year as dot rows; group lists (`PeopleTab`) are hairline rows with bond bar and numeral.
 - `PersonAvatar` gained a `view` prop. `npm run verify`: 18/18.
+
+## Depth (alpha.7): the real overhaul begins
+
+The user's call after alpha.6: the look was never the problem; "EVERYTHING needs to be rebuilt from the ground out with everyone being so deep it's like a game in itself and all interconnected, some stuff required every life and some stuff you'd just want to do anyway." The plan is `DEPTH.md`. Slice 1 (people) is in: `engine/persona.ts`, `engine/arcs.ts`, `data/arcs/index.ts`, six anchors + two pursuits, ripples into job odds and funerals, `scripts/sim-arcs.mjs` in `npm run verify`, persona + stories on the person page. Golden lives re-recorded (arcs add decisions and RNG draws to every life, so every seed changed on purpose).

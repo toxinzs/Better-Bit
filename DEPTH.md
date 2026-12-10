@@ -1,0 +1,60 @@
+# DEPTH: rebuilding the game so everything matters
+
+The look is done. The problem the look can't fix is that most of the game is *thin*: a person is a
+name, a job, a health number and two trait words; a year is a pile of unrelated popups; an
+interaction nudges a number and leaves nothing behind. This is the plan to fix that from the ground
+up, system by system, while keeping every old save loading and `npm run verify` green.
+
+## Principles
+
+1. **Two kinds of content.** *Anchors* are required every life: the best friend, the talk with a
+   parent, leaving home, the real conversation with a partner, the parent who tells you something,
+   the reckoning at the end. They have an age window and the Director makes sure they happen.
+   *Pursuits* are things a deep life tends to collect (a falling-out, a favour, a business, a vice,
+   a feud) that start because of who the people are and what has already happened.
+2. **A thread, not a popup.** Anything important is an *arc*: it starts, goes quiet, comes back two
+   years later with a different question, and ends one way or another. Every beat is written into
+   both people's memory as a *Moment*, so the person page reads like a relationship.
+3. **People are people.** Everyone has a *Persona* (what they value, how they fight, what they want,
+   what they're afraid of, where they come from, one secret). Every system that makes someone react
+   asks the persona, not a dice roll.
+4. **Everything touches everything.** A system doesn't get to be an island. Each arc outcome must
+   change at least one other system (a friend's word helps your next interview, a grudge shows up
+   at a funeral, a parent's last words come back, a debt becomes a memory becomes a conversation).
+5. **Nothing is decorative.** If it's on a page, the engine reads it.
+
+## The pieces
+
+| Piece | What it is | Where |
+|---|---|---|
+| Persona | Deterministic per-person character, derived from id + traits + role. No save field. | `engine/persona.ts` |
+| Moments | Typed shared events written to both histories and to your own timeline. | `engine/arcs.ts` `moment()` |
+| Arcs | Multi-stage stories with choices, timers, persona-aware text and outcomes. | `engine/arcs.ts`, content in `data/arcs/` |
+| Anchors | Arcs with an age window the Director guarantees. | `ArcDef.anchor` |
+| Ripples | An outcome that reaches another system (`wordFor` -> job odds, last words -> funeral, ledger, memory). | arc `apply` hooks, `jobs.preparedness`, `decisions.funeral` |
+| Sims | Every stage x every choice x 8 personas, plus whole lives that count which anchors landed. | `scripts/sim-arcs.mjs` |
+
+## Status
+
+**Slice 1 (3.0.0-alpha.7): people.** Persona, arcs engine, six anchors (The Best Friend, The Talk,
+Leaving Home, The Real Conversation, Something Unsaid, The Reckoning), two pursuits (The Falling-Out,
+The Favour), persona + stories on the person page, two real ripples (a favour's payoff raises job
+odds; a parent's last words are read at their funeral).
+
+## Next slices (in this order)
+
+2. **Interactions with memory.** Spend Time / Talk / Give a Gift depend on persona (a "money" person
+   isn't moved by a gift the way a "fun" person is) and write a Moment instead of just a pip.
+3. **Family.** Siblings, grandparents, in-laws, raising a child as arcs (the toddler years, the
+   teenager who stops talking, the child who leaves, a grandchild).
+4. **School.** A year of school as a thread: a teacher who notices, a rival, a subject you're good
+   at, a group you fall into; ties into who your friends become.
+5. **Work.** A career as arcs: the mentor, the bad boss, the promotion fight, the burnout, the
+   thing you could have been; coworkers as full people.
+6. **Money & home.** Debt, a house, a business as stories, each wired into people (a loan from a
+   friend, a parent who co-signs, a partner who disagrees).
+7. **Body & mind.** Health as arcs (diagnosis, recovery, an addiction and who notices).
+8. **The wider world.** Places you live, crime, fame: the same treatment.
+9. **Director.** Weigh arcs against random events so a year feels authored: tension, release,
+   a quiet year earned by a loud one.
+10. **The ending.** The reckoning pulls from everything that happened.
