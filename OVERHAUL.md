@@ -142,13 +142,30 @@ Phases 1 and 2 are the riskiest, so they get the most care. Phase 4 is the bigge
 | Web bundle getting huge | Watch bundle size each phase; the artifact limit is 16 MB, and a school Chromebook is slow |
 | Can't test the real published artifact | Playwright against the local web build before every publish |
 
-## 10. Open decisions (need the user)
+## 10. Decisions
 
-1. **Version and name.** Recommendation: 3.0.
-2. **Branch and beta artifact.** Recommendation: build on an `overhaul` branch and publish to a separate beta artifact; flip the main artifact only when 3.0 is ready. Alternative: keep pushing to main and the current artifact (faster, riskier).
-3. **Art direction.** Options: (a) clean modern flat with bold colour, (b) illustrated storybook, (c) dark neon/glass, (d) retro pixel. Or something you describe.
-4. **Old saves.** Migrate (recommended) or fresh start.
-5. **New paths.** Which of: Politics, Corporate/CEO, Stardom, Military, Academic, Medicine, Law, Pets, Disasters, Scenarios.
-6. **Sound.** Yes (muted by default) or skip.
-7. **Platform.** Web artifact only, or also care about a phone-first layout and touch.
-8. **Sacred things.** Anything in 2.x you love and don't want touched.
+**Locked (user, 2026-12-10):**
+- Version: 3.0 (pending an objection).
+- Work happens on the `overhaul` branch. A separate **beta artifact** is the playtest channel: https://claude.ai/artifact/337LyvTCMkD3iLQBcXE53B. The live 2.x artifact (https://claude.ai/artifact/BLDd3fZpDaNsdCFZsgDumv) stays untouched until 3.0 is ready.
+- Old saves **migrate**; they are never wiped.
+- Art direction: "just better". Current avatar/customization reads as low quality and overlaps. Section 11 is the proposed direction.
+- Planning is open: any feature or change that makes the game better gets added to this plan rather than refused.
+
+**Still open:** which new paths (section 5), sound yes/no, phone-first layout or web only, anything in 2.x that is off limits.
+
+## 11. Redesign specifics (proposed)
+
+What the current build gets wrong, seen in screenshots of 2.23:
+- The avatar is a head-and-shoulders bust in a circle. In the Life scene the bust is planted in the grass like it is standing in a hole, cut off at the chest, with a shadow ellipse over it.
+- **Build and Height** exist as options but cannot change a bust, so they do nothing visible.
+- Customization is a long scrolling list of text chips. Hair styles are names, not pictures. The live preview scrolls off screen while you choose. Glasses sit on top of the eyes.
+- Scene details overlap or clip (fence posts, the sun cut at the screen edge).
+
+Proposed direction:
+1. **Full-body layered avatar** drawn as proper vector parts (head, hair front/back, torso, arms, legs, shoes, accessories) on a fixed skeleton, so everything lines up and ages, changes build and height visibly. Consistent line weight, soft shading, same style as the scenes.
+2. **Customizer rebuild:** the preview is pinned at the top and never scrolls away. Category tabs (Face, Hair, Body, Clothes, Extras). Visual thumbnail grids, not text chips. Instant preview, undo, randomise per category, save looks. Outfits and cosmetics unlock through the game (job, wealth, fame).
+3. **Scenes:** characters stand on a ground line with proper contact shadows. Every scene is composed on a grid with safe zones so props can't collide with the character or the screen edge.
+4. **Overlap prevention is tested, not hoped for:** the `verify` tool takes screenshots of key screens at several phone and desktop sizes and fails on clipped or overlapping elements.
+5. **UI language:** a 4/8 spacing grid, one icon set (no mixed emoji and icon fonts), three elevation levels, a bigger type scale, solid layered surfaces instead of stacking glass cards, dark and light themes, and a palette that shifts with life stage.
+6. **Motion:** shared spring transitions, number counters, meter fills, card flips for events, a proper age-up moment, birthday and death sequences. Reduced-motion respected.
+
