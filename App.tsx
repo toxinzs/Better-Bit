@@ -47,7 +47,7 @@ export default function App() {
   const screen = useGameStore((s) => s.screen);
   const hydrated = useGameStore((s) => s.hydrated);
   const hydrate = useGameStore((s) => s.hydrate);
-  const [fontsLoaded] = useFonts({
+  const [fontsOk, fontError] = useFonts({
     Outfit_200ExtraLight,
     Outfit_300Light,
     Outfit_400Regular,
@@ -56,6 +56,14 @@ export default function App() {
     Outfit_700Bold,
     YoungSerif_400Regular,
   });
+
+  // Never sit on the spinner because a font is slow or blocked: after 4 seconds start anyway.
+  const [fontWait, setFontWait] = React.useState(true);
+  useEffect(() => {
+    const t = setTimeout(() => setFontWait(false), 4000);
+    return () => clearTimeout(t);
+  }, []);
+  const fontsLoaded = fontsOk || !!fontError || !fontWait;
 
   useEffect(() => {
     hydrate();
