@@ -742,6 +742,7 @@ export type Character = {
   under?: Underworld; // heat, crew, dirty money (v2.23)
   prison?: Prison; // life inside, while c.inJail (v2.23)
   reentry?: Reentry; // the years after release (v2.23)
+  directorYear?: { age: number; soft: number }; // optional offers already answered this year (the Director's pacing)
   ambition?: { key: string; stage: number; since: number }; // v2.21
   ambitionsDone?: string[];
   ambitionOffer?: number;
