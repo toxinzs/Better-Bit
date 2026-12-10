@@ -10,6 +10,7 @@ import {
 } from "./exes";
 import { ageOf, uid } from "./people";
 import { buildTalkEvent, categoryOf, dim, fillTokens, hasScene } from "./conversations";
+import { askLife as askLifeScene, confide, reminisce, apologise, canAskLife, canConfide, canReminisce, whatToMendWith, spendTimeLine, spendTimeExtras } from "./deeds";
 import { buildGiftEvent } from "./gifts";
 import { Protection, bothAdults, canConceive, makeLove, partnerParty, playerParty, visitPlacedChild, writeToPlacedChild } from "./intimacy";
 import { clamp, randomInt } from "./util";
@@ -28,6 +29,7 @@ export type ActionKey =
   | "exText" | "exCall" | "argue" | "stalk" | "askBack" | "bootyCall" | "block" | "unblock"
   | "playWith" | "readStory" | "helpHomework" | "discipline" | "payCollege"
   | "pushJob" | "pushCollege" | "pushSettle" | "pushMarriage"
+  | "askLife" | "confide" | "reminisce" | "apologise"
   | "askAdvice" | "doFavor" | "askFavor" | "hobbyTogether" | "counselling" | "checkIn";
 
 export type ActionCategory = "Connect" | "Outings" | "Money" | "Romance" | "Parenting" | "Conflict" | "Remember";
@@ -49,6 +51,7 @@ const CAPS: Record<ActionKey, number> = {
   makeLove: 3, writeLetter: 2, visitChild: 1,
   exText: 3, exCall: 2, argue: 2, stalk: 2, askBack: 1, bootyCall: 2, block: 1, unblock: 1,
   playWith: 3, readStory: 2, helpHomework: 2, discipline: 2, payCollege: 1, pushJob: 1, pushCollege: 1, pushSettle: 1, pushMarriage: 1,
+  askLife: 2, confide: 1, reminisce: 1, apologise: 1,
   askAdvice: 2, doFavor: 2, askFavor: 1, hobbyTogether: 2, counselling: 1, checkIn: 2,
 };
 
@@ -62,6 +65,7 @@ const CONTACT_KEYS: ActionKey[] = [
   "talk", "spendTime", "goOut", "party", "sleepover", "gift", "giveMoney", "askMoney", "makeLove", "holdHands", "firstKiss",
   "askOut", "exText", "exCall", "argue", "stalk", "askBack", "bootyCall",
   "playWith", "readStory", "helpHomework", "discipline", "payCollege", "pushJob", "pushCollege", "pushSettle", "pushMarriage",
+  "askLife", "confide", "reminisce", "apologise",
   "askAdvice", "doFavor", "askFavor", "hobbyTogether", "counselling", "checkIn",
 ];
 
@@ -228,6 +232,23 @@ function lockFor(c: Character, r: Relationship, key: ActionKey): string | null {
       // adults only, both of you - hardcoded, never a regional setting
       if (r.type !== "partner" || !adultPair) return "n/a";
       return blocked;
+    case "askLife":
+      if (blocked) return blocked;
+      if (r.type === "teacher" || r.type === "ex" || theirAge < 8) return "n/a";
+      return canAskLife(c, r) ? null : "You know them well";
+    case "confide":
+      if (blocked) return blocked;
+      if (r.type === "teacher" || r.type === "ex" || !canConfide(c, r)) return "n/a";
+      if (r.level < 30) return "Not close enough yet";
+      return null;
+    case "reminisce":
+      if (blocked) return blocked;
+      if (r.type === "teacher" || r.type === "child" && theirAge < 8) return "n/a";
+      return canReminisce(r) ? null : "Not much to look back on yet";
+    case "apologise":
+      if (blocked) return blocked;
+      if (r.type === "teacher") return "n/a";
+      return whatToMendWith(c, r) ? null : "Nothing to make up";
     case "askAdvice":
       if (blocked) return blocked;
       if (c.age < 12) return "n/a";
@@ -295,6 +316,10 @@ const META: Record<ActionKey, { label: string; icon: string; cat: ActionCategory
   pushCollege: { label: "Encourage College", icon: "school", cat: "Parenting" },
   pushSettle: { label: "Nudge Them to Settle Down", icon: "heart-half", cat: "Parenting" },
   pushMarriage: { label: "Push for Marriage", icon: "ribbon", cat: "Parenting" },
+  askLife: { label: "Ask About Their Life", icon: "search", cat: "Connect" },
+  confide: { label: "Confide in Them", icon: "lock-closed", cat: "Connect" },
+  reminisce: { label: "Look Back Together", icon: "albums", cat: "Connect" },
+  apologise: { label: "Make Amends", icon: "bandage", cat: "Connect" },
   askAdvice: { label: "Ask for Advice", icon: "help-buoy", cat: "Connect" },
   doFavor: { label: "Do a Favour", icon: "hand-right", cat: "Connect" },
   askFavor: { label: "Ask a Favour", icon: "key", cat: "Connect" },
@@ -310,6 +335,7 @@ const ORDER: ActionKey[] = [
   "exText", "exCall", "askOut", "holdHands", "firstKiss", "makeLove", "askBack", "bootyCall",
   "writeLetter", "visitChild", "argue", "stalk", "block", "unblock",
   "playWith", "readStory", "helpHomework", "discipline", "payCollege", "pushJob", "pushCollege", "pushSettle", "pushMarriage",
+  "askLife", "confide", "reminisce", "apologise",
   "askAdvice", "doFavor", "askFavor", "hobbyTogether", "checkIn", "counselling",
   "breakUp",
 ];
@@ -619,6 +645,23 @@ function runPersonActionInner(
       bump(c, r, key);
       c.yearLog.push(visitPlacedChild(c, r));
       return null;
+    case "askLife": {
+      return askLifeScene(c, r, () => bump(c, r, key));
+    }
+    case "confide": {
+      bump(c, r, key);
+      return confide(c, r);
+    }
+    case "reminisce": {
+      const ev = reminisce(c, r);
+      if (ev) bump(c, r, key);
+      return ev;
+    }
+    case "apologise": {
+      const ev = apologise(c, r);
+      if (ev) bump(c, r, key);
+      return ev;
+    }
     case "askAdvice":
       bump(c, r, key);
       c.yearLog.push(askAdvice(c, r, dim(used)));
@@ -667,9 +710,7 @@ function runPersonActionInner(
       const lvl = Math.max(1, Math.round(6 * dim(used)));
       r.level = clamp(r.level + lvl);
       c.stats.happiness = clamp(c.stats.happiness + 2);
-      const cat = categoryOf(r) ?? "other";
-      const pool = TIME_LINES[cat === "parent" ? "parent" : cat] ?? TIME_LINES.other;
-      c.yearLog.push(`${fillTokens(pool[randomInt(0, pool.length - 1)], r)}  ${bond(r, lvl)}`);
+      c.yearLog.push(`${spendTimeLine(c, r)}${spendTimeExtras(c, r)}`);
       return null;
     }
     case "goOut": {

@@ -2,7 +2,7 @@
 // Core Update or DLC pack landing, major for something that changes the
 // game in a fundamental way. Add a matching CHANGELOG entry (newest first)
 // whenever the version bumps - that's what WhatsNewModal reads from.
-export const APP_VERSION = "3.0.0-alpha.8";
+export const APP_VERSION = "3.0.0-alpha.9";
 
 export type ChangelogEntry = {
   version: string;
@@ -11,6 +11,19 @@ export type ChangelogEntry = {
 };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "3.0.0-alpha.9",
+    title: "Talk To People (overhaul beta)",
+    highlights: [
+      "Conversations are tailored: what someone says to you depends on what's going on with them (ill, out of work, owing you money, holding a grudge, a stranger you've just met) and on who they are. 32 new scenes that only come up when they fit",
+      "How you answer matters, and what lands depends on the person: a joke works on a fun-loving friend and falls flat on a proud one; honesty helps with someone blunt and shuts down someone guarded",
+      "You learn people now. What they want, what they're afraid of, where they come from, even their secret stay hidden until you ask, confide or spend time with them. Their page only shows what you've learned",
+      "Four new things to do: Ask About Their Life, Confide in Them, Look Back Together (uses the real history between you), and Make Amends (fixes a real grudge or debt, and works better with some people than others)",
+      "Spend Time reads the person: what you do together depends on what they care about and what they're going through",
+      "Events that said you made a friend but never added one now add a real, named person. Anyone a choice brings into your life is named",
+      "Only story moments and decisions stop and show you the outcome before the next popup",
+    ],
+  },
   {
     version: "3.0.0-alpha.8",
     title: "Know How It Turned Out (overhaul beta)",

@@ -2,11 +2,18 @@ import { Character, Gender, LifeEvent, Relationship } from "../types";
 import { ConvCategory, Scene } from "../data/conversations/types";
 import { FAMILY_SCENES } from "../data/conversations/family";
 import { SOCIAL_SCENES } from "../data/conversations/social";
+import { TAILORED_SCENES } from "../data/conversations/tailored";
 import { ageOf, uid } from "./people";
 import { clamp } from "./util";
+import { situationOf } from "./situation";
+import { personaOf } from "./persona";
+import { reaction } from "./styles";
+import { maybeLearn } from "./knowing";
+import { noteHistory } from "./personMemory";
+import { moment } from "./arcs";
 
 import { random } from "./rng";
-const SCENES: Scene[] = [...FAMILY_SCENES, ...SOCIAL_SCENES];
+const SCENES: Scene[] = [...FAMILY_SCENES, ...SOCIAL_SCENES, ...TAILORED_SCENES];
 
 export function categoryOf(r: Relationship): ConvCategory | null {
   switch (r.type) {
@@ -67,7 +74,19 @@ function fits(s: Scene, c: Character, r: Relationship, cat: ConvCategory): boole
   if (s.age && (c.age < s.age[0] || c.age > s.age[1])) return false;
   const their = ageOf(c, r);
   if (s.theirAge && (their < s.theirAge[0] || their > s.theirAge[1])) return false;
+  if (s.need && s.need.length) {
+    const tags = situationOf(c, r);
+    if (!s.need.every((t) => tags.has(t))) return false;
+  }
+  if (s.value && !s.value.some((v) => personaOf(r).values.includes(v))) return false;
+  if (s.temper && !s.temper.includes(personaOf(r).temper)) return false;
+  if (s.mem && !s.mem.some((k) => (r.mem ?? []).some((m) => m.kind === k && !m.used))) return false;
   return true;
+}
+
+// a scene that speaks to what's actually going on with them beats a generic one
+function weightOf(s: Scene): number {
+  return 1 + (s.need?.length ?? 0) * 3 + (s.value ? 2 : 0) + (s.temper ? 1.5 : 0) + (s.mem ? 5 : 0);
 }
 
 export function pickScene(c: Character, r: Relationship): Scene | undefined {
@@ -78,7 +97,13 @@ export function pickScene(c: Character, r: Relationship): Scene | undefined {
   const seen = r.seen ?? [];
   const fresh = all.filter((s) => !seen.includes(s.id));
   const pool = fresh.length > 0 ? fresh : all;
-  return pool[Math.floor(random() * pool.length)];
+  const total = pool.reduce((t, s) => t + weightOf(s), 0);
+  let roll = random() * total;
+  for (const s of pool) {
+    roll -= weightOf(s);
+    if (roll <= 0) return s;
+  }
+  return pool[pool.length - 1];
 }
 
 export function hasScene(c: Character, r: Relationship): boolean {
@@ -112,8 +137,11 @@ export function buildTalkEvent(c: Character, r: Relationship, usedBefore: number
         effect: (cc: Character) => {
           r = cc.relationships.find((x) => x.id === r.id) ?? r;
           c = cc;
+          const rx = ch.style ? reaction(r, ch.style, random()) : { line: "", mult: 1, m: 0 };
           const raw = ch.lvl ?? 0;
-          const delta = raw > 0 ? Math.max(1, Math.round(raw * mult)) : raw;
+          // how it lands depends on who they are: a good answer to the wrong person is worth less
+          let delta = raw > 0 ? Math.max(1, Math.round(raw * mult * rx.mult)) : Math.round(raw * (rx.m < 0 ? 1.3 : 1));
+          if (raw > 0 && rx.m <= -2) delta = Math.min(delta, 0);
           r.level = clamp(r.level + delta);
           if (ch.hap) c.stats.happiness = clamp(c.stats.happiness + ch.hap);
           if (ch.smarts) c.stats.smarts = clamp(c.stats.smarts + ch.smarts);
@@ -121,7 +149,10 @@ export function buildTalkEvent(c: Character, r: Relationship, usedBefore: number
           if (ch.health) c.stats.health = clamp(c.stats.health + ch.health);
           if (ch.money) c.money = Math.max(0, c.money + ch.money);
           if (ch.favor) r.favor = clamp((r.favor ?? 50) + ch.favor);
-          result = `${fillTokens(ch.result, r)}  (${sign(delta)} bond)`;
+          const learned = rx.m >= 0 ? maybeLearn(c, r, 0.22) : null;
+          result = `${fillTokens(ch.result, r)}${rx.line ? " " + fillTokens(rx.line, r) : ""}${learned ? " " + learned : ""}`;
+          if (learned) noteHistory(r, c.age, learned, "book");
+          if (ch.moment) moment(c, r, `talk_${scene.id}`, ch.moment, delta >= 0 ? Math.max(1, Math.min(3, rx.m + 1)) : -2);
         },
         resultText: () => result,
       };

@@ -41,10 +41,15 @@ Leaving Home, The Real Conversation, Something Unsaid, The Reckoning), two pursu
 The Favour), persona + stories on the person page, two real ripples (a favour's payoff raises job
 odds; a parent's last words are read at their funeral).
 
+**Slice 2 (3.0.0-alpha.9): interactions.** Situation tags (`engine/situation.ts`), response styles that
+land differently on different people (`engine/styles.ts`), what you know about a person
+(`engine/knowing.ts`), 32 tailored scenes (`data/conversations/tailored.ts`), four new actions and a
+context-aware Spend Time (`engine/deeds.ts`), the person page showing only what you've learned,
+`scripts/sim-talk.mjs` in verify. Events that claimed a friend but made none now create one.
+
 ## Next slices (in this order)
 
-2. **Interactions with memory.** Spend Time / Talk / Give a Gift depend on persona (a "money" person
-   isn't moved by a gift the way a "fun" person is) and write a Moment instead of just a pip.
+2. ~~Interactions~~ done in slice 2. Still to tailor: Give a Gift, Ask for Advice, Go Out venues, Do/Ask a Favour.
 3. **Family.** Siblings, grandparents, in-laws, raising a child as arcs (the toddler years, the
    teenager who stops talking, the child who leaves, a grandchild).
 4. **School.** A year of school as a thread: a teacher who notices, a rival, a subject you're good

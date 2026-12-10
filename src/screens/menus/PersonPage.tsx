@@ -19,6 +19,7 @@ import { standing } from "../../engine/personMemory";
 import { historyFor, stageOf } from "../../engine/bonds";
 import { personaOf, conflictLine } from "../../engine/persona";
 import { storiesWith } from "../../engine/arcs";
+import { knows } from "../../engine/knowing";
 import { CONDITIONS } from "../../engine/mortality";
 import { playSound } from "../../sound";
 import { colors, fonts, fontSize, radii, spacing } from "../../theme";
@@ -190,18 +191,20 @@ export function PersonPage({ id }: { id: string }) {
       {r.alive && c.age >= 8 ? (() => {
         const pe = personaOf(r);
         const stories = storiesWith(c, r);
-        const knowsSecret = r.level >= 72 || stories.some((x) => x.done && (x.outcome === "heard" || x.outcome === "open"));
         const cap = (t: string) => t[0].toUpperCase() + t.slice(1);
+        const unknown = "Don't know yet";
+        const learned = (["values", "quirk", "want", "fear", "past", "secret"] as const).filter((f) => knows(c, r, f)).length;
         return (
           <View style={styles.block}>
             <Text style={styles.label}>WHO THEY ARE</Text>
-            <Row label="Cares about" value={pe.values.map(cap).join(" and ")} />
-            <Row label="Under pressure" value={conflictLine(r).replace(/\.$/, "")} />
-            <Row label="Wants" value={cap(pe.want)} />
-            <Row label="Afraid of" value={cap(pe.fear)} />
-            <Row label="Comes from" value={cap(pe.past)} />
-            <Row label="You'd notice" value={cap(pe.quirk)} />
-            <Row label="Hasn't said" value={knowsSecret ? cap(pe.secret) : "Not yet. Closer, and they might"} />
+            <Row label="Cares about" value={knows(c, r, "values") ? pe.values.map(cap).join(" and ") : unknown} />
+            <Row label="Under pressure" value={knows(c, r, "values") ? conflictLine(r).replace(/\.$/, "") : unknown} />
+            <Row label="You'd notice" value={knows(c, r, "quirk") ? cap(pe.quirk) : unknown} />
+            <Row label="Wants" value={knows(c, r, "want") ? cap(pe.want) : unknown} />
+            <Row label="Afraid of" value={knows(c, r, "fear") ? cap(pe.fear) : unknown} />
+            <Row label="Comes from" value={knows(c, r, "past") ? cap(pe.past) : unknown} />
+            <Row label="Hasn't said" value={knows(c, r, "secret") ? cap(pe.secret) : "Closer, and they might"} />
+            {learned < 5 ? <Text style={styles.note}>Ask about their life, confide in them, or just spend time. You'll learn who they are.</Text> : null}
             {stories.length > 0 ? (
               <View style={{ marginTop: spacing.md }}>
                 <Text style={styles.label}>STORIES</Text>

@@ -4,6 +4,7 @@ import { ageOf } from "../../engine/people";
 import { changeStat } from "../../engine/stats";
 import { makeRival } from "../../engine/initiative";
 import { hasMem } from "../../engine/personMemory";
+import { learn } from "../../engine/knowing";
 import { random } from "../../engine/rng";
 import type { Persona, Value } from "../../engine/persona";
 
@@ -213,8 +214,8 @@ registerArc({
     told: {
       text: ({ n, p }) => `${n} is slower than they were. You're doing something ordinary (the dishes, the car, nothing at all) when they say, "Can I tell you something?" You can tell it's been waiting. They ${p.temper === "guarded" ? "don't usually say things like this" : "look at you for a long moment first"}.`,
       choices: ({ n, p }) => [
-        ch("Stop and listen", () => out({ text: `You turned the tap off. ${n} told you that they ${p.past}. Then, after a while: "I've never said I'm proud of you. I am. It's not complicated."`, level: 14, moment: { text: `They told you something they'd never told anyone: that they ${p.past}.`, w: 4, kind: "unsaid_told" }, outcome: "heard", data: { told: `${n} once told you that they ${p.past}, and that they were proud of you.` }, apply: (c) => stat(c, "happiness", 4, `What ${n} said`) }), { tone: "good" }),
-        ch("Ask them straight", () => out({ text: `"What is it?" you said. ${n} told you, haltingly: that they ${p.secret}. They didn't ask you to do anything about it. They just needed it out of the room.`, level: 10, moment: { text: `They finally told you: they ${p.secret}.`, w: 3, kind: "unsaid_secret" }, outcome: "heard", data: { told: `${n} told you the thing they'd never said: that they ${p.secret}.` } }), { tone: "good" }),
+        ch("Stop and listen", () => out({ text: `You turned the tap off. ${n} told you that they ${p.past}. Then, after a while: "I've never said I'm proud of you. I am. It's not complicated."`, level: 14, moment: { text: `They told you something they'd never told anyone: that they ${p.past}.`, w: 4, kind: "unsaid_told" }, outcome: "heard", data: { told: `${n} once told you that they ${p.past}, and that they were proud of you.` }, apply: (c, rr) => { learn(c, rr, "past"); stat(c, "happiness", 4, `What ${n} said`); } }), { tone: "good" }),
+        ch("Ask them straight", () => out({ text: `"What is it?" you said. ${n} told you, haltingly: that they ${p.secret}. They didn't ask you to do anything about it. They just needed it out of the room.`, level: 10, moment: { text: `They finally told you: they ${p.secret}.`, w: 3, kind: "unsaid_secret" }, outcome: "heard", data: { told: `${n} told you the thing they'd never said: that they ${p.secret}.` }, apply: (c, rr) => { learn(c, rr, "secret"); } }), { tone: "good" }),
         ch("Change the subject", () => out({ text: `You changed the subject, gently, the way you do. ${n} let you. They never tried again.`, level: -4, moment: { text: "They tried to tell you something and you steered away.", w: -2, kind: "unsaid_dodged", cat: "Family" }, outcome: "dodged" }), { tone: "danger" }),
       ],
     },

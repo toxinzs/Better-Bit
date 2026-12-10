@@ -123,6 +123,7 @@ export type Relationship = {
   history?: HistoryEntry[]; // what's happened between you, newest last (capped)
   favorite?: boolean; // starred: first in your circle and on the map
   met?: number; // your age when you met (friends, coworkers, partners)
+  known?: string[]; // what you've learned about who they are (engine/knowing.ts): values, quirk, want, fear, past, secret
 };
 
 export type HistoryEntry = { age: number; text: string; icon?: string };
