@@ -2,7 +2,7 @@
 // Core Update or DLC pack landing, major for something that changes the
 // game in a fundamental way. Add a matching CHANGELOG entry (newest first)
 // whenever the version bumps - that's what WhatsNewModal reads from.
-export const APP_VERSION = "3.0.0-alpha.1";
+export const APP_VERSION = "3.0.0-alpha.2";
 
 export type ChangelogEntry = {
   version: string;
@@ -11,6 +11,18 @@ export type ChangelogEntry = {
 };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "3.0.0-alpha.2",
+    title: "A New Look (overhaul beta)",
+    highlights: [
+      "The whole app is restyled: glass surfaces, soft lighting, a floating tab dock and a raised Age Up button instead of flat blocks and a plain bar",
+      "You are now drawn as a full person standing in your scene, not a round portrait. Babies are small, tall people are tall, and your job, school and fame change what you wear",
+      "A real character creator: pinned preview, picture tiles that show your own character wearing each option, face, hair, body, clothes and extras, undo, and a preview at any age",
+      "You can change your look any time from Profile, Edit look. It is cosmetic only and saved as you go",
+      "Popups, menus and cards were rebuilt in the same style so nothing looks like the old version",
+      "Old saves load unchanged and get a look that matches the person they already were",
+    ],
+  },
   {
     version: "3.0.0-alpha.1",
     title: "The Foundation (overhaul beta)",

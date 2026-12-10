@@ -185,3 +185,10 @@ Proposed direction:
 Honest limits of Phase 1: the Ledger is a read model, the Director paces decisions but does not yet weigh story arcs, and only three event groups use Life Status. Those deepen in Phase 4 and Phase 7.
 
 Beta note: the beta artifact has its own storage. To bring a life over from the live game, use Settings > Copy my save there and paste it into the beta.
+
+### Phase 2 (new shell and look): done, in the beta artifact as 3.0.0-alpha.2
+- Avatar engine (`avatar/figure.ts`): a full-body SVG person in head-unit coordinates. Four views (body, fit, bust, head); "body" uses one fixed frame so a baby is small and a tall adult is tall. Hair is layered behind the body. Clothes come from life (job, school, college, jail, fame) before everyday outfit.
+- Design system: derived tokens (`cardHi`, `hairline`, `glass`, `glassStrong`, `dock`, `glow`), bigger radii, soft shadows; Card, Button, Chip, Section, MenuRow, ModalBase, StatStrip and the notice/event modals restyled; `AppBackdrop` gives each life stage its own ambient glow.
+- Shell: transparent header, glass stat strip, floating dock, raised Age Up orb with an age-progress ring. Same five tabs on purpose (IA change is a later decision).
+- Creator (`components/Customizer.tsx`): pinned preview, age chips, Face/Hair/Body/Clothes/Extras tabs of picture tiles that each render the user's own character. Used on the start screen and in-game (Profile, Edit look; `setAppearance` in the store, cosmetic only).
+- Saves: every new Appearance field is optional with defaults, so old saves load unchanged. `npm run verify`: 18/18.
