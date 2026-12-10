@@ -650,7 +650,7 @@ export const useGameStore = create<GameState>((set, get) => {
       const before = character.yearLog.length;
       // a rare tragic escalation can end the character's own life, same as
       // a natural ageUp() death - check for it the same way that path does.
-      const followUp = engineAttack(character, relationshipId);
+      const followUp = engineAttack(character, relationshipId, get().worldState);
       if (!character.alive) {
         set({ character: { ...character }, worldState: { ...worldState }, screen: "gameover", actionResultLines: null });
         persist(character, "gameover", worldState);

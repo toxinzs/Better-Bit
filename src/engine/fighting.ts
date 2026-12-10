@@ -1,10 +1,11 @@
-import { Character, LifeEvent } from "../types";
+import { Character, LifeEvent, WorldState } from "../types";
 import { markDeceased } from "./people";
 import { clamp, randomInt } from "./util";
 import { CrimeDef } from "../data/crimes";
 import { buildArrestEvent } from "./crime";
 
 import { random } from "./rng";
+import { die } from "./death";
 // Synthetic CrimeDefs, not part of the Crime tab's own catalog - these only
 // ever get triggered from attack() below, reusing the exact same
 // arrest/trial/lawyer machinery crime.ts already built (the standing
@@ -48,7 +49,7 @@ const ASSAULT_CHARGE_CHANCE = 0.15;
 // escalation, same as commitCrime() does for a caught crime - the store
 // treats it exactly the same way, and separately checks c.alive in case
 // the fight cost the player their own life.
-export function attack(c: Character, relationshipId: string): LifeEvent | null {
+export function attack(c: Character, relationshipId: string, world: WorldState): LifeEvent | null {
   const r = c.relationships.find((x) => x.id === relationshipId && x.alive);
   if (!r || r.type === "child") {
     c.yearLog.push("That's not something you can do.");
@@ -58,10 +59,7 @@ export function attack(c: Character, relationshipId: string): LifeEvent | null {
   if (random() < TRAGEDY_CHANCE) {
     const youDie = random() < 0.5;
     if (youDie) {
-      c.alive = false;
-      c.causeOfDeath = "killed in a fight";
-      c.yearLog.push(`The fight with ${r.name} went too far. It cost you your life.`);
-      c.fullLog.push({ age: c.age, text: c.yearLog[c.yearLog.length - 1] });
+      die(c, world, "killed in a fight", `The fight with ${r.name} went too far. It cost you your life.`);
       return null;
     }
 

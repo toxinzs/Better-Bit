@@ -1,5 +1,6 @@
 import { Character, LifeEvent } from "../types";
 import { nowMs } from "./rng";
+import { die } from "./death";
 
 // A voluntary end-of-life choice - real, adult content the same way jail
 // and pregnancy-termination are: stated plainly, never depicted. Always
@@ -25,11 +26,8 @@ function buildSurrenderConfirmEvent(): LifeEvent {
       },
       {
         label: "Yes, I'm sure",
-        effect: (c) => {
-          c.alive = false;
-          c.causeOfDeath = "chose to end their life";
-          c.yearLog.push("You chose to end things.");
-          c.fullLog.push({ age: c.age, text: "You chose to end things." });
+        effect: (c, world) => {
+          die(c, world, "chose to end their life", "You chose to end things.");
         },
       },
     ],

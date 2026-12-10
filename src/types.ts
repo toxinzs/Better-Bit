@@ -827,6 +827,24 @@ export type EventChoice = {
   tone?: "default" | "danger" | "good";
 };
 
+export type StatusKey =
+  | "jailed" // behind bars
+  | "wanted" // on the run
+  | "onPaper" // on parole or inside the reentry window
+  | "layingLow" // keeping a low profile after a job
+  | "criminal" // an active criminal life (crew, fronts, dirty cash, heat)
+  | "broke" // nearly out of cash with no cushion
+  | "inDebt" // owes more than a token amount
+  | "homeless"
+  | "ill" // sick enough that it shapes the year
+  | "famous"
+  | "retired"
+  | "student"
+  | "employed"
+  | "minor" // under 18
+  | "adult"
+  | "senior"; // 65 or over
+
 export type LifeEvent = {
   id: string;
   // a small header shown above the text (an interview at a company, a court date...)
@@ -836,6 +854,11 @@ export type LifeEvent = {
   weight?: number;
   once?: boolean;
   condition?: (c: Character, world: WorldState) => boolean;
+  // Life Status requirements (engine/status.ts): the event only fires when every
+  // `needs` holds and no `blockedBy` does. Lets an event say what it assumes
+  // about the person instead of hand-checking fields.
+  needs?: StatusKey[];
+  blockedBy?: StatusKey[];
   text: (c: Character, world: WorldState) => string;
   // What goes in the life log once resolved, when it should differ from the
   // popup text (return "" to log nothing).

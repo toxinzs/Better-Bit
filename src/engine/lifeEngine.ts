@@ -50,7 +50,10 @@ import { tickRentals, tickSavings } from "./wealth";
 import { tickHardship, fundBalance } from "./hardship";
 import { tickStreet } from "./street";
 import { tickTaxSeason, tickRetirementLife } from "./planning";
-import { tickFamilyMoney, settleEstate } from "./estate";
+import { tickFamilyMoney } from "./estate";
+import { totalNetWorth } from "./ledger";
+import { die } from "./death";
+import { allows } from "./status";
 import { tickAmbition } from "./ambitions";
 import { tickLegacy } from "./legacy";
 import { tickBothEnds } from "./depth";
@@ -123,9 +126,7 @@ export { runPersonAction, actionsFor, romanceCandidates, askCeiling, askChance, 
 export type { ActionKey, ActionDef } from "./interactions";
 export { surrender } from "./surrender";
 
-export function totalNetWorth(c: Character, world: WorldState): number {
-  return netWorth(c) + portfolioValue(c, world) + retirementBalance(c) + groupValue(c) + luxuryValue(c) + fundBalance(c);
-}
+export { totalNetWorth };
 
 // one point a year for the net worth graph
 function recordWealth(c: Character, world: WorldState): void {
@@ -273,6 +274,7 @@ function eligibleEvents(c: Character, world: WorldState): LifeEvent[] {
     if (c.age < e.minAge || c.age > e.maxAge) return false;
     if (e.once && c.triggeredEvents.includes(e.id)) return false;
     if (e.condition && !e.condition(c, world)) return false;
+    if ((e.needs || e.blockedBy) && !allows(c, e.needs, e.blockedBy)) return false;
     return true;
   });
   const recent = c.recentEvents ?? [];
@@ -441,13 +443,12 @@ export function ageUp(c: Character, world: WorldState, opts: { skipRandomEvents?
   const dieFromHealth = c.stats.health <= 0 && random() < 0.4;
   const dieFromAge = random() < Math.min(0.95, deathChance(c.age, c.stats.health) * conditionMortality(c));
   if (dieFromHealth || dieFromAge) {
-    c.alive = false;
-    c.causeOfDeath = dieFromHealth ? "declining health" : causeFromConditions(c) ?? "natural causes";
-    c.yearLog.push(
+    die(
+      c,
+      world,
+      dieFromHealth ? "declining health" : causeFromConditions(c) ?? "natural causes",
       `At age ${c.age}, your life came to an end${dieFromHealth ? " after your health gave out" : ""}.`,
     );
-    c.fullLog.push({ age: c.age, text: c.yearLog[c.yearLog.length - 1] });
-    settleEstate(c, totalNetWorth(c, world));
     return { died: true, causeOfDeath: c.causeOfDeath };
   }
 

@@ -1,4 +1,4 @@
-import { LifeEvent } from "../../types";
+import { LifeEvent, StatusKey } from "../../types";
 import { CHILDHOOD_EVENTS } from "./childhood";
 import { CHILDHOOD_EXTRA_EVENTS } from "./childhood-extra";
 import { TEEN_EVENTS } from "./teen";
@@ -26,12 +26,19 @@ import { RIPPLE_EVENTS } from "./ripples";
 import { EVERYDAY_EVENTS } from "./life-more";
 import { FAMILY_EXTRA_EVENTS, COMMUNITY_EVENTS, SENIOR_EXTRA_EVENTS, TEEN_EXTRA_EVENTS } from "./life-extra";
 
+// Group-wide Life Status rules: a whole family of events can say what it can't
+// happen alongside, once, instead of every event hand-checking fields. An event
+// that sets its own needs/blockedBy keeps them.
+function withStatus(list: LifeEvent[], rules: { needs?: StatusKey[]; blockedBy?: StatusKey[] }): LifeEvent[] {
+  return list.map((e) => ({ ...e, needs: e.needs ?? rules.needs, blockedBy: e.blockedBy ?? rules.blockedBy }));
+}
+
 export const EVENTS: LifeEvent[] = [
   ...CHILDHOOD_EVENTS,
   ...CHILDHOOD_EXTRA_EVENTS,
   ...TEEN_EVENTS,
-  ...ROMANCE_EVENTS,
-  ...TEEN_ROMANCE_EVENTS,
+  ...withStatus(ROMANCE_EVENTS, { blockedBy: ["wanted"] }),
+  ...withStatus(TEEN_ROMANCE_EVENTS, { blockedBy: ["wanted"] }),
   ...FAMILY_EVENTS,
   ...HEALTH_EVENTS,
   ...MONEY_EVENTS,
@@ -53,7 +60,7 @@ export const EVENTS: LifeEvent[] = [
   ...HOBBY_EVENTS,
   ...MIND_EVENTS,
   ...FAMILY_EXTRA_EVENTS,
-  ...COMMUNITY_EVENTS,
+  ...withStatus(COMMUNITY_EVENTS, { blockedBy: ["wanted"] }),
   ...SENIOR_EXTRA_EVENTS,
   ...TEEN_EXTRA_EVENTS,
   ...EVERYDAY_EVENTS,
