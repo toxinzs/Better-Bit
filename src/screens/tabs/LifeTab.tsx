@@ -7,7 +7,7 @@ import { useGameStore } from "../../state/gameStore";
 import Card from "../../components/Card";
 import Slip, { slipText } from "../../components/Slip";
 import Chip from "../../components/Chip";
-import { FadeInUp } from "../../motion";
+import { Drop, FadeInUp } from "../../motion";
 import { getRegion } from "../../data/regions";
 import { getLifeStage } from "../../engine/lifeEngine";
 import { PersonAvatar } from "../../components/Avatar";
@@ -147,7 +147,7 @@ export default function LifeTab() {
           </View>
         </View>
       </LifeScene>
-      <FadeInUp key={`hero-${character.age}`} distance={20} duration={420}>
+      <Drop key={`hero-${character.age}`} delay={180}>
       <Slip style={styles.hero}>
         <View style={styles.heroHead}>
           <Text style={styles.heroHeading}>Age {character.age}</Text>
@@ -163,7 +163,7 @@ export default function LifeTab() {
           </FadeInUp>
         ))}
       </Slip>
-      </FadeInUp>
+      </Drop>
 
       {(character.yearNews?.length ?? 0) > 0 ? (
         <FadeInUp key={`news-${character.age}`} delay={350}>

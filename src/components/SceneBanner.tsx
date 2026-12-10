@@ -1,5 +1,6 @@
 import React from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Animated, Easing, StyleSheet, Text, View } from "react-native";
+import { settings } from "../settings";
 import { Ionicons } from "@expo/vector-icons";
 import GradientBg from "./GradientBg";
 import { Grain } from "./AppBackdrop";
@@ -15,9 +16,27 @@ export default function SceneBanner({ scene, age }: { scene: Scene; age: number 
   const id = React.useRef(`scene-${uid++}`).current;
   const from = mixColors(colors.ink, scene.color, 0.5);
   const to = mixColors(colors.ink, scene.color, 0.12);
+  // the photo is placed on the table: it drops in a little askew and settles at its resting tilt
+  const v = React.useRef(new Animated.Value(settings.reduceMotion ? 1 : 0)).current;
+  React.useEffect(() => {
+    if (settings.reduceMotion) return;
+    Animated.timing(v, { toValue: 1, duration: 620, delay: 120, easing: Easing.out(Easing.back(1.4)), useNativeDriver: true }).start();
+  }, [v]);
   return (
     <View style={styles.wrap}>
-      <View style={styles.card}>
+      <Animated.View
+        style={[
+          styles.card,
+          {
+            opacity: v.interpolate({ inputRange: [0, 0.4, 1], outputRange: [0, 1, 1] }),
+            transform: [
+              { translateY: v.interpolate({ inputRange: [0, 1], outputRange: [-26, 0] }) },
+              { scale: v.interpolate({ inputRange: [0, 1], outputRange: [1.08, 1] }) },
+              { rotate: v.interpolate({ inputRange: [0, 1], outputRange: ["7deg", "-2deg"] }) },
+            ],
+          },
+        ]}
+      >
         <View style={[styles.tape, { backgroundColor: scene.color }]} />
         <GradientBg id={id} from={from} to={to} radius={6} vertical style={styles.photo}>
           <Grain />
@@ -29,7 +48,7 @@ export default function SceneBanner({ scene, age }: { scene: Scene; age: number 
           </Text>
           <Text style={styles.age}>Age {age}</Text>
         </View>
-      </View>
+      </Animated.View>
     </View>
   );
 }
@@ -42,7 +61,6 @@ const styles = StyleSheet.create({
     padding: 9,
     paddingBottom: 8,
     borderRadius: 4,
-    transform: [{ rotate: "-2deg" }],
     shadowColor: "#000",
     shadowOpacity: 0.35,
     shadowRadius: 10,

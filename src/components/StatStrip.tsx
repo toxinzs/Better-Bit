@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from "react";
 import { Animated, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Stats } from "../types";
-import { FloatingDelta, Pop } from "../motion";
+import { CountUp, FloatingDelta, Pop } from "../motion";
 import { colors, fonts, spacing } from "../theme";
 import { settings } from "../settings";
 
@@ -52,7 +52,7 @@ function Meter({ label, value, onPress }: { onPress?: () => void; label: string;
     <TouchableOpacity accessibilityRole="button" accessibilityLabel={`${label} details`} activeOpacity={0.7} disabled={!onPress} style={styles.meter} onPress={onPress}>
       <View>
         <Pop trigger={v} strength={1.2}>
-          <Text style={[styles.value, low && { color: colors.ember }]}>{v}</Text>
+          <CountUp value={v} prefix="" duration={600} style={[styles.value, low && { color: colors.ember }]} />
         </Pop>
         <FloatingDelta value={v} style={styles.delta} />
       </View>

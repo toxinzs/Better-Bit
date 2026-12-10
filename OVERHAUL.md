@@ -204,3 +204,10 @@ Beta note: the beta artifact has its own storage. To bring a life over from the 
 ### Phase 2c (menu sweep): done, in the beta artifact as 3.0.0-alpha.4
 - Screenshot-swept 40+ menus in night and day (`scratchpad/_sweep.mjs` style: push each MenuId through `window.__nav`). Fixed what was off-palette: `SegmentedControl` active state is a paper slip, Crime cards lose the coloured left border and brown button (ember outline), `fonts.extraBold` removed from menus/tabs/modals (semiBold), Profile/Edit-look stage glow is amber.
 - Remaining: deeper per-menu layouts still use the generic Card/MenuRow; any menu that needs its own composition (Activities, Social, Empire) is a Phase 7 content/design pass.
+
+### Phase 3 (life and motion), part 1: in the beta artifact as 3.0.0-alpha.5
+- Number and card motion: stat numerals and net worth use `CountUp` (now honours Reduce motion); `Drop` (a slip landing with a hint of tilt) for the new year's diary; polaroid settles in (`SceneBanner`).
+- Age-up sequence: existing odometer age + new `Ripple` on the seal, a light dip in `LifeScene` when the age changes, diary lines cascade.
+- Death sequence: `GameOverScreen` is paced with `Reveal` (black cover, name, years counting up, scene, line, facts, actions); tap skips; Reduce motion shows it all at once.
+- Not done (part 2, deliberately): avatar idle/reaction poses and any walking. That needs pose variants in `avatar/figure.ts`.
+- `npm run verify`: 18/18.

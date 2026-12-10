@@ -1,8 +1,10 @@
-import React, { useRef } from "react";
-import { Animated, SafeAreaView, ScrollView, StyleSheet, Text, View } from "react-native";
+import React, { useEffect, useRef, useState } from "react";
+import { Animated, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useGameStore } from "../state/gameStore";
 import Card from "../components/Card";
+import { CountUp, Reveal } from "../motion";
+import { settings } from "../settings";
 import Button from "../components/Button";
 import { colors, fonts, fontSize, spacing } from "../theme";
 import { totalNetWorth } from "../engine/lifeEngine";
@@ -26,38 +28,71 @@ export default function GameOverScreen() {
 
   const zeroScroll = useRef(new Animated.Value(0)).current;
 
+  // The ending is paced: black, then the name, the years counting up, the scene lit by one candle,
+  // the line, the facts, and only then the way forward. Tap anywhere to skip it.
+  const [skip, setSkip] = useState(!!settings.reduceMotion);
+  const [shownYears, setShownYears] = useState(0);
+  const cover = useRef(new Animated.Value(settings.reduceMotion ? 0 : 1)).current;
+  const [coverGone, setCoverGone] = useState(!!settings.reduceMotion);
+  const finalAge = character?.age ?? 0;
+  useEffect(() => {
+    if (skip) {
+      cover.setValue(0);
+      setShownYears(finalAge);
+      setCoverGone(true);
+      return;
+    }
+    const a = Animated.timing(cover, { toValue: 0, duration: 1500, delay: 250, useNativeDriver: true });
+    a.start(() => setCoverGone(true));
+    const t = setTimeout(() => setShownYears(finalAge), 1500);
+    return () => {
+      a.stop();
+      clearTimeout(t);
+    };
+  }, [skip, finalAge, cover]);
+
   if (!character) return null;
 
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={styles.scroll}>
         <View style={styles.headerWrap}>
-          <Text style={styles.kicker}>A LIFE</Text>
-          <Text style={styles.name}>
-            {character.firstName} {character.lastName}
-          </Text>
-          <Text style={styles.years}>{`${character.age} years`}</Text>
-          <View style={styles.sceneWrap}>
+          <Reveal at={500} skip={skip}>
+            <Text style={styles.kicker}>A LIFE</Text>
+          </Reveal>
+          <Reveal at={1000} skip={skip} duration={1100}>
+            <Text style={styles.name}>
+              {character.firstName} {character.lastName}
+            </Text>
+          </Reveal>
+          <Reveal at={1500} skip={skip}>
+            <CountUp value={shownYears} prefix="" suffix=" years" duration={skip ? 0 : 1700} style={styles.years} />
+          </Reveal>
+          <Reveal at={2300} skip={skip} duration={1400} style={styles.sceneWrap}>
             <LifeScene character={character} world={worldState} scrollY={zeroScroll} ending />
-          </View>
-          <Text style={styles.line2}>
-            {character.causeOfDeath ? `${character.firstName} died of ${character.causeOfDeath.toLowerCase()}.` : `${character.firstName} lived a whole life.`}
-          </Text>
-          <View style={styles.facts}>
-            <Fact label="NET WORTH" value={`$${totalNetWorth(character, worldState).toLocaleString()}`} />
+          </Reveal>
+          <Reveal at={3500} skip={skip} duration={1100}>
+            <Text style={styles.line2}>
+              {character.causeOfDeath ? `${character.firstName} died of ${character.causeOfDeath.toLowerCase()}.` : `${character.firstName} lived a whole life.`}
+            </Text>
+          </Reveal>
+          <Reveal at={4300} skip={skip} style={styles.facts}>
+            <Fact label="NET WORTH" value={`${totalNetWorth(character, worldState) < 0 ? "-" : ""}$${Math.abs(totalNetWorth(character, worldState)).toLocaleString()}`} />
             <Fact label="LIFE SCORE" value={String(lifeScore(character))} />
             <Fact label="LEFT BEHIND" value={String(character.relationships.filter((r) => r.alive).length)} />
-          </View>
-          <Button label="Start another life" variant="primary" size="lg" onPress={() => beginLife(lifeFromSpec(rollLifeSpec()))} style={styles.heroBtn} />
+          </Reveal>
+          <Reveal at={5000} skip={skip} style={{ alignSelf: "stretch", alignItems: "center" }}>
+            <Button label="Start another life" variant="primary" size="lg" onPress={() => beginLife(lifeFromSpec(rollLifeSpec()))} style={styles.heroBtn} />
           <Text style={styles.link} onPress={restart} accessibilityRole="button">
             Create a new life instead
           </Text>
+          </Reveal>
         </View>
 
         <Card>
           <Text style={styles.sectionTitle}>Life summary</Text>
           <SummaryRow icon="briefcase" label="Final job" value={character.job ? character.job.title : "Unemployed"} />
-          <SummaryRow icon="cash" label="Net worth" value={`$${totalNetWorth(character, worldState).toLocaleString()}`} />
+          <SummaryRow icon="cash" label="Net worth" value={`${totalNetWorth(character, worldState) < 0 ? "-" : ""}$${Math.abs(totalNetWorth(character, worldState)).toLocaleString()}`} />
           {character.car && <SummaryRow icon="car-sport" label="Car" value={character.car.name} />}
           {character.home && <SummaryRow icon="home" label="Home" value={character.home.name} />}
           <SummaryRow
@@ -143,6 +178,11 @@ export default function GameOverScreen() {
         )}
 
       </ScrollView>
+      {!coverGone ? (
+        <Pressable accessibilityLabel="Skip" style={StyleSheet.absoluteFill} onPress={() => setSkip(true)}>
+          <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: "#05040c", opacity: cover }]} />
+        </Pressable>
+      ) : null}
     </SafeAreaView>
   );
 }

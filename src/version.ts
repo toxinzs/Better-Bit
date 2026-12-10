@@ -2,7 +2,7 @@
 // Core Update or DLC pack landing, major for something that changes the
 // game in a fundamental way. Add a matching CHANGELOG entry (newest first)
 // whenever the version bumps - that's what WhatsNewModal reads from.
-export const APP_VERSION = "3.0.0-alpha.4";
+export const APP_VERSION = "3.0.0-alpha.5";
 
 export type ChangelogEntry = {
   version: string;
@@ -11,6 +11,18 @@ export type ChangelogEntry = {
 };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "3.0.0-alpha.5",
+    title: "Things Move (overhaul beta)",
+    highlights: [
+      "Ageing up is a moment now: the big age rolls over, the light dips and comes back, the seal ripples, and the new year's diary slip drops onto the page line by line",
+      "Your four stats and your net worth count to their new values instead of snapping",
+      "Event photos are placed on the table: they drop in a little askew and settle at their resting tilt",
+      "A life ends slowly: black, then their name, the years counting up, the scene lit by one candle, one line, the facts, and only then a way forward. Tap to skip it",
+      "Everything respects Reduce motion in Settings",
+      "Old saves load unchanged",
+    ],
+  },
   {
     version: "3.0.0-alpha.4",
     title: "Menu Sweep (overhaul beta)",

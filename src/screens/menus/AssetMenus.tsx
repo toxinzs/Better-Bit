@@ -21,6 +21,7 @@ import { creditTier, loanStatus, quotedApr } from "../../engine/finance";
 import { consolidationCheck, counsellingCheck, inCounselling } from "../../engine/debt";
 import { STOCK_DEFS } from "../../data/stocks";
 import { totalNetWorth, creditScoreLabel, portfolioValue } from "../../engine/lifeEngine";
+import { CountUp } from "../../motion";
 import { colors, fonts, fontSize, radii, spacing } from "../../theme";
 import { tabStyles } from "../tabs/sharedStyles";
 import { ms } from "./menuStyles";
@@ -58,7 +59,7 @@ export function AssetsHub() {
     <ScrollView contentContainerStyle={tabStyles.scroll} showsVerticalScrollIndicator={false}>
       <View style={styles.hero}>
         <Text style={styles.netWorthLabel}>NET WORTH</Text>
-        <Text style={[styles.netWorthValue, netWorth < 0 && { color: colors.ember }]}>{netWorth < 0 ? "-" : ""}${Math.abs(netWorth).toLocaleString()}</Text>
+        <CountUp value={netWorth} duration={900} style={[styles.netWorthValue, netWorth < 0 && { color: colors.ember }]} />
         {change !== null ? (
           <View style={styles.changeRow}>
             <View style={[styles.dot, { backgroundColor: change >= 0 ? colors.mint : colors.ember }]} />

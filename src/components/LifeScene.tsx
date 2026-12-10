@@ -277,6 +277,16 @@ export default function LifeScene({ character, world, scrollY, ending = false, c
   const c1 = useRef(new Animated.Value(0)).current;
   const c2 = useRef(new Animated.Value(0)).current;
   const flame = useRef(new Animated.Value(0)).current;
+  // a year passing: the light dips for a moment and comes back
+  const yearPass = useRef(new Animated.Value(0)).current;
+  const lastAge = useRef(character.age);
+  useEffect(() => {
+    if (lastAge.current === character.age) return;
+    lastAge.current = character.age;
+    if (ending || settings.reduceMotion) return;
+    yearPass.setValue(0);
+    Animated.timing(yearPass, { toValue: 1, duration: 1100, easing: Easing.inOut(Easing.sin), useNativeDriver: true }).start();
+  }, [character.age, ending, yearPass]);
   useEffect(() => {
     if (!ending || settings.reduceMotion) return;
     const l = Animated.loop(Animated.sequence([Animated.timing(flame, { toValue: 1, duration: 420, easing: Easing.inOut(Easing.sin), useNativeDriver: true }), Animated.timing(flame, { toValue: 0, duration: 520, easing: Easing.inOut(Easing.sin), useNativeDriver: true })]));
@@ -407,6 +417,10 @@ export default function LifeScene({ character, world, scrollY, ending = false, c
         </>
       ) : null}
       {sky.dark > 0 || overcast ? <View style={[StyleSheet.absoluteFill, { backgroundColor: overcast ? "#39414f" : "#050818", opacity: overcast ? sky.dark + 0.22 : sky.dark }]} pointerEvents="none" /> : null}
+      <Animated.View
+        pointerEvents="none"
+        style={[StyleSheet.absoluteFill, { backgroundColor: colors.mode === "dark" ? "#05040c" : "#2a2038", opacity: yearPass.interpolate({ inputRange: [0, 0.35, 1], outputRange: [0, 0.5, 0] }) }]}
+      />
       <Grain opacity={colors.mode === "dark" ? 0.2 : 0.1} />
       {/* the scene dissolves into the page instead of ending at an edge */}
       <View style={styles.fade} pointerEvents="none">

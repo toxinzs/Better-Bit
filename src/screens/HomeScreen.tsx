@@ -8,7 +8,7 @@ import TextThreadModal from "../components/TextThreadModal";
 import ActionResultModal from "../components/ActionResultModal";
 import NameBabyModal from "../components/NameBabyModal";
 import NoticeModal from "../components/NoticeModal";
-import { Confetti, CountUp, FadeInUp, FloatingDelta, Pop } from "../motion";
+import { Confetti, CountUp, FadeInUp, FloatingDelta, Pop, Ripple } from "../motion";
 import GradientBg from "../components/GradientBg";
 import AppBackdrop, { BottomFade } from "../components/AppBackdrop";
 import Ring from "../components/Ring";
@@ -297,6 +297,7 @@ export default function HomeScreen() {
           <View style={styles.orbWrap}>
             <Pressable accessibilityRole="button" accessibilityLabel="Age Up" onPress={handleAgeUp} onPressIn={ageBtnPressIn} onPressOut={ageBtnPressOut}>
               <Animated.View style={{ transform: [{ scale: ageBtnScale }] }}>
+                <Ripple trigger={character.age} size={78} color={colors.primary} />
                 <Ring size={78} stroke={2.5} value={Math.min(100, (character.age / 90) * 100)} color={colors.primary} track={colors.track}>
                   <GradientBg id="ageOrb" from={colors.mode === "dark" ? "#ffd08c" : "#ffb45a"} to={colors.primaryDeep} radius={33} vertical style={styles.orb}>
                     <Pop trigger={character.age}>

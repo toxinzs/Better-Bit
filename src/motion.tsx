@@ -73,11 +73,13 @@ export function Pop({
 export function CountUp({
   value,
   prefix = "$",
+  suffix = "",
   style,
   duration = 700,
 }: {
   value: number;
   prefix?: string;
+  suffix?: string;
   style?: StyleProp<TextStyle>;
   duration?: number;
 }) {
@@ -85,7 +87,12 @@ export function CountUp({
   const [shown, setShown] = useState(value);
   useEffect(() => {
     const id = anim.addListener(({ value: v }) => setShown(Math.round(v)));
-    Animated.timing(anim, { toValue: value, duration, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
+    if (settings.reduceMotion) {
+      anim.setValue(value);
+      setShown(Math.round(value));
+    } else {
+      Animated.timing(anim, { toValue: value, duration, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
+    }
     return () => anim.removeListener(id);
   }, [value, anim, duration]);
   return (
@@ -93,8 +100,74 @@ export function CountUp({
       {shown < 0 ? "-" : ""}
       {prefix}
       {Math.abs(shown).toLocaleString()}
+      {suffix}
     </Animated.Text>
   );
+}
+
+// Lands on the page like a slip of paper dropped from just above: a spring with a hint of tilt.
+// Give it a new `key` to replay (the new year's diary slip does).
+export function Drop({ children, delay = 0, style }: { children: React.ReactNode; delay?: number; style?: StyleProp<ViewStyle> }) {
+  const v = useRef(new Animated.Value(settings.reduceMotion ? 1 : 0)).current;
+  useEffect(() => {
+    if (settings.reduceMotion) return;
+    Animated.spring(v, { toValue: 1, friction: 7, tension: 70, delay, useNativeDriver: true }).start();
+  }, [v, delay]);
+  return (
+    <Animated.View
+      style={[
+        style,
+        {
+          opacity: v.interpolate({ inputRange: [0, 0.35, 1], outputRange: [0, 1, 1] }),
+          transform: [
+            { translateY: v.interpolate({ inputRange: [0, 1], outputRange: [-30, 0] }) },
+            { rotate: v.interpolate({ inputRange: [0, 1], outputRange: ["-1.6deg", "0deg"] }) },
+          ],
+        },
+      ]}
+    >
+      {children}
+    </Animated.View>
+  );
+}
+
+// A ring that swells out from its parent's centre and fades: the seal's "stamp" when a year passes.
+export function Ripple({ trigger, size, color, style }: { trigger: unknown; size: number; color: string; style?: StyleProp<ViewStyle> }) {
+  const v = useRef(new Animated.Value(1)).current;
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current || settings.reduceMotion) {
+      first.current = false;
+      return;
+    }
+    v.setValue(0);
+    Animated.timing(v, { toValue: 1, duration: 900, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+  }, [trigger, v]);
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={[
+        { position: "absolute", width: size, height: size, borderRadius: size / 2, borderWidth: 2, borderColor: color },
+        style,
+        { opacity: v.interpolate({ inputRange: [0, 1], outputRange: [0.7, 0] }), transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [1, 2.1] }) }] },
+      ]}
+    />
+  );
+}
+
+// A slow reveal for the death page: fades up at `at` ms unless `skip` is set (or motion is reduced).
+export function Reveal({ at, skip, children, style, duration = 900 }: { at: number; skip?: boolean; children: React.ReactNode; style?: StyleProp<ViewStyle>; duration?: number }) {
+  const v = useRef(new Animated.Value(settings.reduceMotion ? 1 : 0)).current;
+  useEffect(() => {
+    if (settings.reduceMotion || skip) {
+      v.setValue(1);
+      return;
+    }
+    const a = Animated.timing(v, { toValue: 1, duration, delay: at, easing: Easing.out(Easing.quad), useNativeDriver: true });
+    a.start();
+    return () => a.stop();
+  }, [v, at, skip, duration]);
+  return <Animated.View style={[style, { opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [10, 0] }) }] }]}>{children}</Animated.View>;
 }
 
 // Shows "+5" / "-$300" floating up and fading whenever `value` changes.
