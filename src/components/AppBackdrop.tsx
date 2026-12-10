@@ -1,5 +1,5 @@
 import React from "react";
-import { StyleSheet, View } from "react-native";
+import { Platform, StyleSheet, View } from "react-native";
 import Svg, { Defs, LinearGradient, RadialGradient, Rect, Stop } from "react-native-svg";
 import { colors } from "../theme";
 
@@ -14,22 +14,17 @@ export default function AppBackdrop({ tint }: { tint?: string }) {
       <Svg width="100%" height="100%" preserveAspectRatio="none">
         <Defs>
           <RadialGradient id="bgA" cx="12%" cy="0%" rx="85%" ry="55%" fx="12%" fy="0%">
-            <Stop offset="0" stopColor={a} stopOpacity={dark ? 0.55 : 0.5} />
+            <Stop offset="0" stopColor={a} stopOpacity={dark ? 0.5 : 0.55} />
             <Stop offset="1" stopColor={a} stopOpacity={0} />
           </RadialGradient>
-          <RadialGradient id="bgB" cx="105%" cy="62%" rx="70%" ry="45%" fx="105%" fy="62%">
-            <Stop offset="0" stopColor={colors.primary} stopOpacity={dark ? 0.13 : 0.12} />
+          <RadialGradient id="bgB" cx="104%" cy="70%" rx="70%" ry="40%" fx="104%" fy="70%">
+            <Stop offset="0" stopColor={colors.primary} stopOpacity={dark ? 0.07 : 0.1} />
             <Stop offset="1" stopColor={colors.primary} stopOpacity={0} />
-          </RadialGradient>
-          <RadialGradient id="bgC" cx="0%" cy="100%" rx="80%" ry="40%" fx="0%" fy="100%">
-            <Stop offset="0" stopColor={colors.looks} stopOpacity={dark ? 0.1 : 0.08} />
-            <Stop offset="1" stopColor={colors.looks} stopOpacity={0} />
           </RadialGradient>
         </Defs>
         <Rect x="0" y="0" width="100%" height="100%" fill={colors.background} />
         <Rect x="0" y="0" width="100%" height="100%" fill="url(#bgA)" />
         <Rect x="0" y="0" width="100%" height="100%" fill="url(#bgB)" />
-        <Rect x="0" y="0" width="100%" height="100%" fill="url(#bgC)" />
       </Svg>
     </View>
   );
@@ -70,4 +65,14 @@ export function Glow({ color, size = 260, opacity = 0.35, style }: { color: stri
       </Svg>
     </View>
   );
+}
+
+// Film grain, only ever laid over scenes and washes (never over text or controls). It is a tiny
+// noise tile on web; on native it renders nothing, which is fine.
+const GRAIN =
+  "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>\")";
+export function Grain({ opacity = 0.2 }: { opacity?: number }) {
+  if (Platform.OS !== "web") return null;
+  const style = { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, opacity, mixBlendMode: "overlay", backgroundImage: GRAIN, pointerEvents: "none" } as unknown as object;
+  return <View style={style} />;
 }

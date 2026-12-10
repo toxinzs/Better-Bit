@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { SvgXml } from "react-native-svg";
+import { colors } from "../theme";
 import { Appearance, Character, Gender, RegionKey, RelationType } from "../types";
 import { EYE_COLORS, appearanceFromSeed } from "../data/appearance";
 import { BODY_FRAME, FigureState, FigureView, figure, figureBox } from "../avatar/figure";
@@ -81,8 +82,22 @@ export function figureStateFor(character: AvatarChar, mood: Mood = "happy", blin
   };
 }
 
-export function figureXml(state: FigureState, view: FigureView): string {
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${figureBox(state, view)}">${figure(state)}</svg>`;
+// The signature: a thin sticker outline (cream at night, ink by day) and, at night, a warm rim of
+// lamplight. Only the big full-figure views get it, so list avatars stay cheap and the eye lands on
+// the person first.
+export function outlineFilter(): string {
+  const night = colors.mode === "dark";
+  const line = night ? colors.paper : colors.ink;
+  const glow = night
+    ? `<feGaussianBlur in="SourceAlpha" stdDeviation="7" result="gb"/><feFlood flood-color="${colors.primary}" flood-opacity="0.4"/><feComposite in2="gb" operator="in" result="gl"/>`
+    : "";
+  return `<defs><filter id="bbol" filterUnits="userSpaceOnUse" x="-100" y="-340" width="200" height="360">${glow}<feMorphology in="SourceAlpha" operator="dilate" radius="2.3" result="di"/><feFlood flood-color="${line}"/><feComposite in2="di" operator="in" result="ol"/><feMerge>${night ? '<feMergeNode in="gl"/>' : ""}<feMergeNode in="ol"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
+}
+
+export function figureXml(state: FigureState, view: FigureView, outline = view === "body" || view === "fit"): string {
+  const inner = figure(state);
+  const body = outline ? `${outlineFilter()}<g filter="url(#bbol)">${inner}</g>` : inner;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${figureBox(state, view)}">${body}</svg>`;
 }
 
 const FIT_RATIO = 0.62; // width / height of the tight "fit" crop

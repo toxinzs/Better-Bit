@@ -1,15 +1,12 @@
 import React, { useRef } from "react";
 import { Animated, Pressable, StyleSheet, Text, View, ViewStyle } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { colors, fonts, fontSize, radii, spacing } from "../theme";
-import GradientBg from "./GradientBg";
+import { colors, fonts, fontSize, radii, slipShadow, spacing } from "../theme";
 
 type Variant = "primary" | "secondary" | "danger" | "ghost";
-let n = 0;
 
-// Primary is the only filled button: a lit gradient with a coloured glow. Everything else is
-// quiet - a tinted glass pill, an outline, or plain text - so a screen has one obvious action
-// instead of a wall of coloured blocks.
+// Primary is a paper slip with an amber hard shadow: the only solid thing on a screen. Everything
+// else is quiet (a hairline outline, or plain text), so there is one obvious action.
 export default function Button({
   label,
   icon,
@@ -28,12 +25,12 @@ export default function Button({
   style?: ViewStyle;
 }) {
   const sizeStyle = SIZE_STYLES[size];
-  const scale = useRef(new Animated.Value(1)).current;
-  const id = useRef(`btn${n++}`).current;
-  const pressIn = () => Animated.spring(scale, { toValue: 0.96, friction: 6, useNativeDriver: true }).start();
-  const pressOut = () => Animated.spring(scale, { toValue: 1, friction: 5, useNativeDriver: true }).start();
+  const move = useRef(new Animated.Value(0)).current;
+  const pressIn = () => Animated.timing(move, { toValue: 1, duration: 70, useNativeDriver: true }).start();
+  const pressOut = () => Animated.spring(move, { toValue: 0, friction: 6, useNativeDriver: true }).start();
 
-  const fg = variant === "primary" ? colors.primaryText : variant === "danger" ? colors.danger : variant === "ghost" ? colors.textSecondary : colors.textPrimary;
+  // the paper slip: cream, ink text, the amber hard shadow. Everything else is quiet.
+  const fg = variant === "primary" ? colors.ink : variant === "danger" ? colors.danger : variant === "ghost" ? colors.textSecondary : colors.textPrimary;
   const content = (
     <View style={[styles.row, sizeStyle.container]}>
       {icon && <Ionicons name={icon} size={sizeStyle.iconSize} color={variant === "secondary" ? colors.primary : fg} style={styles.icon} />}
@@ -41,17 +38,12 @@ export default function Button({
     </View>
   );
 
+  // pressing sinks the slip onto its shadow
+  const t = { transform: [{ translateX: move.interpolate({ inputRange: [0, 1], outputRange: [0, variant === "primary" ? 2 : 0] }) }, { translateY: move.interpolate({ inputRange: [0, 1], outputRange: [0, variant === "primary" ? 3 : 1] }) }] };
   return (
     <Pressable accessibilityRole="button" disabled={disabled} onPress={onPress} onPressIn={pressIn} onPressOut={pressOut}>
-      <Animated.View style={[{ transform: [{ scale }] }, disabled && styles.disabled, style]}>
-        {variant === "primary" ? (
-          <GradientBg id={id} from={colors.primary} to={colors.primaryDeep} radius={radii.md} vertical style={[styles.primary, { shadowColor: colors.primary }]}>
-            <View style={styles.sheen} pointerEvents="none" />
-            {content}
-          </GradientBg>
-        ) : (
-          <View style={[styles.base, variant === "secondary" && styles.secondary, variant === "danger" && styles.danger, variant === "ghost" && styles.ghost]}>{content}</View>
-        )}
+      <Animated.View style={[t, disabled && styles.disabled, style]}>
+        <View style={[styles.base, variant === "primary" && styles.primary, variant === "secondary" && styles.secondary, variant === "danger" && styles.danger, variant === "ghost" && styles.ghost]}>{content}</View>
       </Animated.View>
     </Pressable>
   );
@@ -65,18 +57,12 @@ const SIZE_STYLES = {
 
 const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", justifyContent: "center" },
-  base: { borderRadius: radii.md, overflow: "hidden" },
-  primary: {
-    shadowOpacity: 0.4,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 6 },
-    elevation: 6,
-  },
-  sheen: { position: "absolute", top: 0, left: 0, right: 0, height: "46%", backgroundColor: "rgba(255,255,255,0.14)" },
-  secondary: { backgroundColor: colors.glassStrong, borderWidth: 1, borderColor: colors.hairline },
-  danger: { backgroundColor: colors.dangerDark, borderWidth: 1, borderColor: colors.danger + "44" },
+  base: { borderRadius: radii.md },
+  primary: { backgroundColor: colors.paper, ...slipShadow, marginRight: 3, marginBottom: 4 },
+  secondary: { backgroundColor: "transparent", borderWidth: 1, borderColor: colors.hairline },
+  danger: { backgroundColor: "transparent", borderWidth: 1, borderColor: colors.danger + "88" },
   ghost: { backgroundColor: "transparent" },
   icon: { marginRight: 7 },
-  label: { fontFamily: fonts.bold, letterSpacing: 0.15 },
+  label: { fontFamily: fonts.semiBold, letterSpacing: 0.2 },
   disabled: { opacity: 0.4 },
 });

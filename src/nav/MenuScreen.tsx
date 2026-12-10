@@ -3,10 +3,7 @@ import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-nati
 import { Ionicons } from "@expo/vector-icons";
 import { useNav } from "./navStore";
 import { FadeInUp } from "../motion";
-import { colors, fonts, fontSize, radii, shadowSoft, spacing } from "../theme";
-import GradientBg from "../components/GradientBg";
-
-let rowN = 0;
+import { colors, fonts, fontSize, radii, spacing } from "../theme";
 
 // The frame every drill-down menu shares: a back button, a title and a
 // scrolling body. Pass scroll={false} when the content brings its own
@@ -37,8 +34,8 @@ export default function MenuScreen({
         </TouchableOpacity>
         <View style={styles.titleWrap}>
           {icon ? (
-            <View style={[styles.iconWrap, { backgroundColor: color + "22" }]}>
-              <Ionicons name={icon} size={15} color={color} />
+            <View style={[styles.iconWrap, { borderColor: color + "66" }]}>
+              <Ionicons name={icon} size={14} color={color} />
             </View>
           ) : null}
           <Text style={styles.title} numberOfLines={1}>
@@ -63,7 +60,7 @@ export function SectionLabel({ children }: { children: string }) {
   return <Text style={sectionStyles.label}>{children}</Text>;
 }
 const sectionStyles = StyleSheet.create({
-  label: { color: colors.textMuted, fontFamily: fonts.extraBold, fontSize: fontSize.xs, letterSpacing: 1.6, textTransform: "uppercase", marginTop: spacing.md, marginBottom: spacing.sm, paddingHorizontal: 4 },
+  label: { color: colors.textMuted, fontFamily: fonts.bold, fontSize: 10, letterSpacing: 2.2, textTransform: "uppercase", marginTop: spacing.md, marginBottom: spacing.sm, paddingHorizontal: 4 },
 });
 
 // One tappable row of a hub: icon tile, title, a live summary line, an
@@ -89,20 +86,18 @@ export function MenuRow({
   delay?: number;
   onPress: () => void;
 }) {
-  const gid = React.useRef(`mrow${rowN++}`).current;
   return (
     <FadeInUp delay={delay} distance={8}>
       <TouchableOpacity
         accessibilityRole="button"
         accessibilityState={{ disabled: !!disabled }}
-        activeOpacity={0.8}
+        activeOpacity={0.75}
         disabled={disabled}
-        style={[styles.rowShell, disabled && { opacity: 0.45 }]}
+        style={[styles.row, disabled && { opacity: 0.45 }]}
         onPress={onPress}
       >
-        <GradientBg id={gid} from={colors.cardHi} to={colors.surface} radius={radii.lg} vertical style={styles.row}>
-        <View style={[styles.rowIcon, { backgroundColor: color + "26", borderColor: color + "33" }]}>
-          <Ionicons name={icon} size={20} color={color} />
+        <View style={[styles.rowIcon, { borderColor: color + "55" }]}>
+          <Ionicons name={icon} size={19} color={color} />
         </View>
         <View style={{ flex: 1 }}>
           <Text style={styles.rowTitle}>{title}</Text>
@@ -114,12 +109,11 @@ export function MenuRow({
         </View>
         {right}
         {badge ? (
-          <View style={[styles.badge, { backgroundColor: color + "26" }]}>
+          <View style={[styles.badge, { borderColor: color + "66" }]}>
             <Text style={[styles.badgeText, { color }]}>{badge}</Text>
           </View>
         ) : null}
-        <Ionicons name="chevron-forward" size={17} color={colors.textMuted} />
-        </GradientBg>
+        <Ionicons name="chevron-forward" size={16} color={colors.textMuted} />
       </TouchableOpacity>
     </FadeInUp>
   );
@@ -135,24 +129,26 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.md,
   },
   back: { width: 44, height: 40, alignItems: "flex-start", justifyContent: "center" },
-  backDot: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.glassStrong, borderWidth: 1, borderColor: colors.hairline, alignItems: "center", justifyContent: "center" },
+  backDot: { width: 36, height: 36, borderRadius: 18, borderWidth: 1, borderColor: colors.hairline, alignItems: "center", justifyContent: "center" },
   titleWrap: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
-  iconWrap: { width: 28, height: 28, borderRadius: 9, alignItems: "center", justifyContent: "center" },
-  title: { color: colors.textPrimary, fontFamily: fonts.extraBold, fontSize: fontSize.xl - 1, letterSpacing: -0.2 },
+  iconWrap: { width: 26, height: 26, borderRadius: 13, borderWidth: 1, alignItems: "center", justifyContent: "center" },
+  title: { color: colors.textPrimary, fontFamily: fonts.semiBold, fontSize: fontSize.xl - 2, letterSpacing: 0.3 },
   right: { minWidth: 44, alignItems: "flex-end", paddingRight: 6 },
   scroll: { padding: spacing.lg, paddingBottom: spacing.xxl },
-  rowShell: { marginBottom: spacing.sm + 2, borderRadius: radii.lg, ...shadowSoft },
   row: {
     flexDirection: "row",
     alignItems: "center",
     gap: spacing.md,
+    marginBottom: spacing.sm,
+    backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.hairline,
+    borderRadius: radii.lg,
     padding: spacing.md + 2,
   },
-  rowIcon: { width: 44, height: 44, borderRadius: 15, borderWidth: 1, alignItems: "center", justifyContent: "center" },
-  rowTitle: { color: colors.textPrimary, fontFamily: fonts.bold, fontSize: fontSize.base + 1 },
-  rowSummary: { color: colors.textSecondary, fontFamily: fonts.semiBold, fontSize: fontSize.sm, marginTop: 2 },
-  badge: { borderRadius: radii.pill, paddingHorizontal: 9, paddingVertical: 3 },
-  badgeText: { fontFamily: fonts.extraBold, fontSize: fontSize.xs },
+  rowIcon: { width: 40, height: 40, borderRadius: 20, borderWidth: 1, alignItems: "center", justifyContent: "center" },
+  rowTitle: { color: colors.textPrimary, fontFamily: fonts.semiBold, fontSize: fontSize.base + 1 },
+  rowSummary: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: fontSize.sm, marginTop: 2 },
+  badge: { borderRadius: radii.pill, borderWidth: 1, paddingHorizontal: 9, paddingVertical: 2 },
+  badgeText: { fontFamily: fonts.bold, fontSize: fontSize.xs, letterSpacing: 0.3 },
 });

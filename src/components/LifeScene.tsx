@@ -3,7 +3,8 @@ import { Animated, Easing, StyleSheet, View } from "react-native";
 import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Path, Polygon, Rect, Stop } from "react-native-svg";
 import Avatar, { moodFor } from "./Avatar";
 import { settings } from "../settings";
-import { radii } from "../theme";
+import { Grain } from "./AppBackdrop";
+import { colors } from "../theme";
 import type { Character, WorldState } from "../types";
 
 // The picture at the top of the Life tab: you, standing in the place your life is in right now.
@@ -13,6 +14,7 @@ import type { Character, WorldState } from "../types";
 
 const W = 400;
 const H = 250;
+const SCENE_H = 306; // on-screen height; the drawing is scaled to fill it
 const OFF = 74; // the scenery was drawn for a 176-tall frame; it sits OFF lower now so there is room for a full-height figure
 
 type Setting = "home" | "school" | "campus" | "office" | "hospital" | "shop" | "studio" | "cottage" | "prison";
@@ -35,14 +37,26 @@ export function settingFor(c: Character): Setting {
   return "home";
 }
 
-type Sky = { top: string; bottom: string; sun: string; hill: string; hill2: string; ground: string; dark: number; stars: boolean; lights: number };
+type Sky = { top: string; bottom: string; sun: string; hill: string; hill2: string; ground: string; dark: number; stars: boolean; lights: number; cloud: string };
+// A day lit from the side, the whole way through a life: a pink dawn for a child, a gold dusk
+// for a young adult, deepening to starlight at the end. Windows are always lit, because the scene
+// is always at the warm end of the day.
 function skyFor(age: number): Sky {
-  if (age <= 12) return { top: "#8fd0ff", bottom: "#fff0d0", sun: "#ffd36b", hill: "#9fd6a0", hill2: "#7cc487", ground: "#5fae6a", dark: 0, stars: false, lights: 0 };
-  if (age <= 29) return { top: "#4ea9f2", bottom: "#d4efff", sun: "#fff2a8", hill: "#8ccf9a", hill2: "#6bbb7d", ground: "#4f9f62", dark: 0, stars: false, lights: 0 };
-  if (age <= 49) return { top: "#4a93e0", bottom: "#ffe5ad", sun: "#ffd25c", hill: "#85bd8a", hill2: "#63a574", ground: "#4a8d58", dark: 0.04, stars: false, lights: 0.2 };
-  if (age <= 69) return { top: "#4a5aa8", bottom: "#ff9f6e", sun: "#ff7e4a", hill: "#6e8f86", hill2: "#527a6b", ground: "#3f6c51", dark: 0.12, stars: false, lights: 0.8 };
-  if (age <= 84) return { top: "#2b2e6b", bottom: "#d4688a", sun: "#ff8b5a", hill: "#4b5f79", hill2: "#3c4d69", ground: "#34483f", dark: 0.26, stars: false, lights: 1 };
-  return { top: "#0b1030", bottom: "#2b2f66", sun: "#f3f0d8", hill: "#262d55", hill2: "#1d2347", ground: "#1d2e32", dark: 0.38, stars: true, lights: 1 };
+  const night = colors.mode === "dark";
+  if (!night) {
+    if (age <= 12) return { top: "#ffd9c4", bottom: "#fff1de", sun: "#ffc27a", hill: "#e8b9c0", hill2: "#d7a3ad", ground: "#c99aa6", dark: 0, stars: false, lights: 0.3, cloud: "#ffffff" };
+    if (age <= 29) return { top: "#f6c7b0", bottom: "#ffe9cf", sun: "#ffb45a", hill: "#dba9a4", hill2: "#c89296", ground: "#b98588", dark: 0, stars: false, lights: 0.4, cloud: "#fff4ea" };
+    if (age <= 49) return { top: "#e9b4a2", bottom: "#ffe0b8", sun: "#ff9f4a", hill: "#c99a98", hill2: "#b58588", ground: "#a67478", dark: 0.02, stars: false, lights: 0.5, cloud: "#fff0e0" };
+    if (age <= 69) return { top: "#d79a9a", bottom: "#ffcf9e", sun: "#f27d3a", hill: "#b28590", hill2: "#9d7381", ground: "#8d6674", dark: 0.05, stars: false, lights: 0.7, cloud: "#ffe3cc" };
+    if (age <= 84) return { top: "#b88aa6", bottom: "#f1b394", sun: "#ee8d4a", hill: "#8f7798", hill2: "#7b6688", ground: "#6f5a7c", dark: 0.1, stars: false, lights: 0.9, cloud: "#f4d2d0" };
+    return { top: "#7a78b8", bottom: "#d9a5b8", sun: "#fff1d0", hill: "#6a6a9e", hill2: "#59588c", ground: "#4c4a7a", dark: 0.14, stars: true, lights: 1, cloud: "#e6cfe4" };
+  }
+  if (age <= 12) return { top: "#3a3680", bottom: "#f2a58a", sun: "#ffe0a0", hill: "#4a3f86", hill2: "#352f6c", ground: "#241f4a", dark: 0, stars: false, lights: 0.6, cloud: "#f6c4c8" };
+  if (age <= 29) return { top: "#241c4a", bottom: "#c25a62", sun: "#ffc47a", hill: "#34255a", hill2: "#241a46", ground: "#181332", dark: 0, stars: false, lights: 0.8, cloud: "#d98aa0" };
+  if (age <= 49) return { top: "#21193f", bottom: "#c4664f", sun: "#ffa95c", hill: "#2f2147", hill2: "#211736", ground: "#171126", dark: 0.04, stars: false, lights: 0.9, cloud: "#c97790" };
+  if (age <= 69) return { top: "#1e1638", bottom: "#a8506a", sun: "#ff8f52", hill: "#2a1d42", hill2: "#1e1432", ground: "#150f24", dark: 0.08, stars: false, lights: 1, cloud: "#b06784" };
+  if (age <= 84) return { top: "#170f30", bottom: "#7d3f66", sun: "#f0894f", hill: "#241a3e", hill2: "#1a1230", ground: "#120d20", dark: 0.14, stars: true, lights: 1, cloud: "#8d5a86" };
+  return { top: "#0b0a1e", bottom: "#33295f", sun: "#f3f0d8", hill: "#1a1636", hill2: "#130f2a", ground: "#0e0b1e", dark: 0.18, stars: true, lights: 1, cloud: "#52467f" };
 }
 
 function Windows({ x, y, cols, rows, w = 8, h = 10, gap = 6, lit, on }: { x: number; y: number; cols: number; rows: number; w?: number; h?: number; gap?: number; lit: string; on: number }) {
@@ -254,7 +268,7 @@ export default function LifeScene({ character, world, scrollY, ending = false, c
   const overcast = world.activeCondition?.kind === "recession" || world.activeCondition?.kind === "war";
   // the sun travels across the sky over a whole life
   const t = Math.min(1, character.age / 92);
-  const sx = 36 + (W - 72) * t;
+  const sx = 40 + (W - 150) * t;
   const sy = 112 - 82 * Math.sin(Math.PI * t) + OFF * 0.55;
   const night = sky.stars;
 
@@ -289,7 +303,7 @@ export default function LifeScene({ character, world, scrollY, ending = false, c
   return (
     <View style={styles.wrap}>
       <Animated.View style={[layer, shift(0.1)]} pointerEvents="none">
-        <Svg width="100%" height="100%" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice">
+        <Svg width="100%" height="100%" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMinYMax slice">
           <Defs>
             <LinearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
               <Stop offset="0" stopColor={sky.top} />
@@ -318,28 +332,28 @@ export default function LifeScene({ character, world, scrollY, ending = false, c
       <Animated.View style={[layer, shift(0.18), { opacity: overcast ? 1 : 0.95 }]} pointerEvents="none">
         <Animated.View style={{ position: "absolute", top: 18, left: 0, right: 0, transform: [{ translateX: c1.interpolate({ inputRange: [0, 1], outputRange: [-120, 420] }) }] }}>
           <Svg width={120} height={44} viewBox="0 0 120 44">
-            <Ellipse cx={46} cy={28} rx={36} ry={12} fill="#fff" opacity={overcast ? 0.8 : 0.85} />
-            <Ellipse cx={72} cy={22} rx={26} ry={14} fill="#fff" opacity={overcast ? 0.8 : 0.9} />
-            <Ellipse cx={30} cy={22} rx={20} ry={11} fill="#fff" opacity={overcast ? 0.75 : 0.85} />
+            <Ellipse cx={46} cy={28} rx={36} ry={12} fill={sky.cloud} opacity={overcast ? 0.6 : 0.5} />
+            <Ellipse cx={72} cy={22} rx={26} ry={14} fill={sky.cloud} opacity={overcast ? 0.6 : 0.55} />
+            <Ellipse cx={30} cy={22} rx={20} ry={11} fill={sky.cloud} opacity={overcast ? 0.55 : 0.5} />
           </Svg>
         </Animated.View>
         <Animated.View style={{ position: "absolute", top: 54, left: 0, right: 0, transform: [{ translateX: c2.interpolate({ inputRange: [0, 1], outputRange: [300, -140] }) }] }}>
           <Svg width={90} height={34} viewBox="0 0 90 34">
-            <Ellipse cx={34} cy={22} rx={28} ry={9} fill="#fff" opacity={0.6} />
-            <Ellipse cx={54} cy={17} rx={20} ry={11} fill="#fff" opacity={0.65} />
+            <Ellipse cx={34} cy={22} rx={28} ry={9} fill={sky.cloud} opacity={0.35} />
+            <Ellipse cx={54} cy={17} rx={20} ry={11} fill={sky.cloud} opacity={0.4} />
           </Svg>
         </Animated.View>
       </Animated.View>
 
       <Animated.View style={[layer, shift(0.28)]} pointerEvents="none">
-        <Svg width="100%" height="100%" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice">
+        <Svg width="100%" height="100%" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMinYMax slice">
           <G transform={`translate(0 ${OFF})`}>
             <Path d={`M-20 120 C 40 84, 90 96, 150 108 S 260 80, 330 100 S 400 96, 430 104 L430 ${H + 60} L-20 ${H + 60} Z`} fill={sky.hill} />
           </G>
         </Svg>
       </Animated.View>
       <Animated.View style={[layer, shift(0.4)]} pointerEvents="none">
-        <Svg width="100%" height="100%" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice">
+        <Svg width="100%" height="100%" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMinYMax slice">
           <G transform={`translate(0 ${OFF})`}>
             <Path d={`M-20 128 C 60 108, 120 124, 190 120 S 320 108, 430 122 L430 ${H + 60} L-20 ${H + 60} Z`} fill={sky.hill2} />
           </G>
@@ -347,9 +361,12 @@ export default function LifeScene({ character, world, scrollY, ending = false, c
       </Animated.View>
 
       <Animated.View style={[layer, shift(0.55)]} pointerEvents="none">
-        <Svg width="100%" height="100%" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice">
+        <Svg width="100%" height="100%" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMinYMax slice">
           <G transform={`translate(0 ${OFF})`}>
-            <PlaceMemo kind={kind} sky={sky} />
+            <G transform={`translate(${W} 0) scale(-1 1)`}>
+              <PlaceMemo kind={kind} sky={sky} />
+            </G>
+            {colors.mode === "dark" ? <Rect x={-20} y={30} width={W + 40} height={110} fill="#1a1030" opacity={0.32} /> : null}
             <Rect x={-20} y={138} width={W + 40} height={H + 40} fill={sky.ground} />
             <Rect x={-20} y={138} width={W + 40} height={3} fill="#000" opacity={0.12} />
             {[[24, 150], [110, 156], [170, 152], [232, 158], [300, 152], [372, 156]].map(([x, y], i) => <Ellipse key={i} cx={x} cy={y} rx={14} ry={2.4} fill="#000" opacity={0.08} />)}
@@ -360,7 +377,7 @@ export default function LifeScene({ character, world, scrollY, ending = false, c
       {/* you, standing on the ground (the figure draws its own contact shadow) */}
       <View style={styles.figureWrap} pointerEvents="none">
         <Animated.View style={{ transform: [{ translateY: breathe.interpolate({ inputRange: [0, 1], outputRange: [0, -2] }) }] }}>
-          <Avatar character={character} size={214} view="body" mood={moodFor(character.stats.happiness)} blink={blink} />
+          <Avatar character={character} size={222} view="body" mood={moodFor(character.stats.happiness)} blink={blink} />
         </Animated.View>
       </View>
 
@@ -380,17 +397,30 @@ export default function LifeScene({ character, world, scrollY, ending = false, c
         </>
       ) : null}
       {sky.dark > 0 || overcast ? <View style={[StyleSheet.absoluteFill, { backgroundColor: overcast ? "#39414f" : "#050818", opacity: overcast ? sky.dark + 0.22 : sky.dark }]} pointerEvents="none" /> : null}
-      <View style={styles.vignette} pointerEvents="none" />
+      <Grain opacity={colors.mode === "dark" ? 0.2 : 0.1} />
+      {/* the scene dissolves into the page instead of ending at an edge */}
+      <View style={styles.fade} pointerEvents="none">
+        <Svg width="100%" height="100%" preserveAspectRatio="none">
+          <Defs>
+            <LinearGradient id="scene-fade" x1="0" y1="0" x2="0" y2="1">
+              <Stop offset="0" stopColor={colors.background} stopOpacity={0} />
+              <Stop offset="1" stopColor={colors.background} stopOpacity={1} />
+            </LinearGradient>
+          </Defs>
+          <Rect x="0" y="0" width="100%" height="100%" fill="url(#scene-fade)" />
+        </Svg>
+      </View>
       {children}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: { height: H, borderRadius: radii.xl, overflow: "hidden", marginBottom: 12, backgroundColor: "#4ea9f2" },
-  figureWrap: { position: "absolute", left: 0, right: 0, bottom: 6, alignItems: "center" },
+  // full-bleed: it runs under the page padding to both edges
+  wrap: { height: SCENE_H, marginHorizontal: -16, marginTop: -16, marginBottom: 4, overflow: "hidden", backgroundColor: colors.background },
+  figureWrap: { position: "absolute", left: 0, right: 0, bottom: 34, alignItems: "flex-end", paddingRight: 30 },
   shadow: { position: "absolute", bottom: -2 },
-  candle: { position: "absolute", left: 28, bottom: 14, alignItems: "center" },
+  candle: { position: "absolute", left: 28, bottom: 40, alignItems: "center" },
   candleBody: { width: 9, height: 26, borderRadius: 2, backgroundColor: "#f4ecd8", marginTop: -3 },
-  vignette: { ...StyleSheet.absoluteFill, borderRadius: radii.xl, borderWidth: 1, borderColor: "rgba(255,255,255,0.08)" },
+  fade: { position: "absolute", left: 0, right: 0, bottom: 0, height: 96 },
 });

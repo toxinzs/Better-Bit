@@ -8,7 +8,7 @@ import { settings } from "./settings";
 // reloads - see applyTheme(). All values are 6-digit hex so components can
 // append an alpha suffix (e.g. `${colors.primary}22`).
 
-export type ThemeId = "midnight" | "ocean" | "sunset" | "forest" | "light";
+export type ThemeId = "night" | "day";
 
 export type Palette = {
   mode: "dark" | "light";
@@ -43,187 +43,103 @@ export type Palette = {
   // translucent helpers that must flip between dark and light themes
   shade: string;
   overlay: string;
+  // the look's own ingredients
+  paper: string; // the cream "slip" everything pressable is made of
+  ink: string; // text on a slip and the night ground
+  slipShadow: string; // the hard offset shadow under the pressed / primary slip
+  mint: string; // money in
+  ember: string; // debt, danger
+  rose: string; // love
+  sky: string; // school and work
 };
 
+// Better Bit has one look with two lights: Night (the default, a film lit by the end of the
+// day) and Day (the same slips, outline and type at dawn).
 export const THEMES: Record<ThemeId, { label: string; blurb: string; palette: Palette }> = {
-  midnight: {
-    label: "Midnight",
-    blurb: "Deep indigo with mint accents",
+  night: {
+    label: "Night",
+    blurb: "Lamplit dusk. The default look",
     palette: {
       mode: "dark",
-      background: "#070914",
-      surface: "#10132a",
-      surfaceRaised: "#1a1e3b",
-      border: "#262b4f",
-      textPrimary: "#f4f6ff",
-      textSecondary: "#a5abc9",
-      textMuted: "#6e7597",
-      primary: "#3ddc97",
-      primaryDark: "#0f3d2d",
-      primaryDeep: "#1fa86f",
-      primaryText: "#04160e",
-      danger: "#fb7185",
-      dangerDark: "#3a1622",
-      gold: "#fbbf24",
-      health: "#fb7185",
-      happiness: "#facc15",
-      smarts: "#60a5fa",
-      looks: "#c084fc",
-      love: "#ff7eb6",
-      teal: "#2dd4bf",
-      bubbleMe: "#3ddc97",
-      bubbleThem: "#252a4d",
-      gradHeader: "#1f2552",
-      gradLife: "#213566",
-      gradCareer: "#1d4278",
-      gradMoney: "#0f5a3f",
-      gradStart: "#1b2050",
-      shade: "rgba(0,0,0,0.24)",
-      overlay: "rgba(3,4,10,0.72)",
-    },
-  },
-  ocean: {
-    label: "Ocean",
-    blurb: "Deep teal with electric cyan",
-    palette: {
-      mode: "dark",
-      background: "#05121a",
-      surface: "#0b1f2a",
-      surfaceRaised: "#112d3b",
-      border: "#1c4557",
-      textPrimary: "#ecfbff",
-      textSecondary: "#9cc3d1",
-      textMuted: "#64909f",
-      primary: "#22d3ee",
-      primaryDark: "#08394a",
-      primaryDeep: "#0e9db8",
-      primaryText: "#021a20",
-      danger: "#ff7a8a",
-      dangerDark: "#3a1a22",
-      gold: "#fcd34d",
-      health: "#ff7a8a",
-      happiness: "#fde047",
-      smarts: "#7dd3fc",
-      looks: "#f0abfc",
-      love: "#ff8fb8",
-      teal: "#2dd4bf",
-      bubbleMe: "#22d3ee",
-      bubbleThem: "#163748",
-      gradHeader: "#0f4257",
-      gradLife: "#0f5470",
-      gradCareer: "#135f86",
-      gradMoney: "#0d6156",
-      gradStart: "#0c3d52",
-      shade: "rgba(0,0,0,0.26)",
-      overlay: "rgba(2,10,15,0.74)",
-    },
-  },
-  sunset: {
-    label: "Sunset",
-    blurb: "Warm plum with a coral glow",
-    palette: {
-      mode: "dark",
-      background: "#150b14",
-      surface: "#231421",
-      surfaceRaised: "#31192d",
-      border: "#4a2a41",
-      textPrimary: "#fff4ee",
-      textSecondary: "#d3abb7",
-      textMuted: "#95707f",
-      primary: "#ff8a4c",
-      primaryDark: "#4b2611",
-      primaryDeep: "#e0642a",
-      primaryText: "#240d02",
-      danger: "#ff5d73",
-      dangerDark: "#3d1420",
-      gold: "#ffc857",
-      health: "#ff5d73",
+      background: "#0d0c18",
+      surface: "#15132a",
+      surfaceRaised: "#1d1a36",
+      border: "#2c2848",
+      textPrimary: "#f6ecd9",
+      textSecondary: "#b7aebb",
+      textMuted: "#7e7894",
+      primary: "#ffb45a",
+      primaryDark: "#3a2a17",
+      primaryDeep: "#f2994a",
+      primaryText: "#1a1020",
+      danger: "#ff7a59",
+      dangerDark: "#3b1d18",
+      gold: "#ffc65c",
+      health: "#ff8a7a",
       happiness: "#ffd166",
       smarts: "#7aa2ff",
-      looks: "#d78bff",
-      love: "#ff7eb6",
-      teal: "#45d9c1",
-      bubbleMe: "#ff8a4c",
-      bubbleThem: "#3a2036",
-      gradHeader: "#4d2044",
-      gradLife: "#5e2748",
-      gradCareer: "#3e2c6a",
-      gradMoney: "#6b3b14",
-      gradStart: "#4a1f45",
+      looks: "#c9a0ff",
+      love: "#ff6b8b",
+      teal: "#5fd39a",
+      bubbleMe: "#ffb45a",
+      bubbleThem: "#26233f",
+      gradHeader: "#2e2050",
+      gradLife: "#3c2152",
+      gradCareer: "#232f5c",
+      gradMoney: "#1f4a3d",
+      gradStart: "#2e2050",
       shade: "rgba(0,0,0,0.26)",
-      overlay: "rgba(12,4,10,0.74)",
+      overlay: "rgba(6,5,14,0.78)",
+      paper: "#f6ecd9",
+      ink: "#0d0c18",
+      slipShadow: "#ffb45a",
+      mint: "#5fd39a",
+      ember: "#ff7a59",
+      rose: "#ff6b8b",
+      sky: "#7aa2ff",
     },
   },
-  forest: {
-    label: "Forest",
-    blurb: "Mossy dark with lime pop",
-    palette: {
-      mode: "dark",
-      background: "#07130d",
-      surface: "#0f2018",
-      surfaceRaised: "#163021",
-      border: "#25493a",
-      textPrimary: "#eefcf3",
-      textSecondary: "#a6c9b3",
-      textMuted: "#6f957f",
-      primary: "#a3e635",
-      primaryDark: "#2f420b",
-      primaryDeep: "#7ab81f",
-      primaryText: "#101c02",
-      danger: "#fb7185",
-      dangerDark: "#3a1a20",
-      gold: "#fbbf24",
-      health: "#fb7185",
-      happiness: "#fde047",
-      smarts: "#67e8f9",
-      looks: "#f0abfc",
-      love: "#ff8fb8",
-      teal: "#34d399",
-      bubbleMe: "#a3e635",
-      bubbleThem: "#1c3a2a",
-      gradHeader: "#144030",
-      gradLife: "#1a5038",
-      gradCareer: "#17495c",
-      gradMoney: "#33601a",
-      gradStart: "#134030",
-      shade: "rgba(0,0,0,0.26)",
-      overlay: "rgba(2,10,6,0.74)",
-    },
-  },
-  light: {
-    label: "Daylight",
-    blurb: "Clean, bright and friendly",
+  day: {
+    label: "Day",
+    blurb: "The same look at dawn. Warm and bright",
     palette: {
       mode: "light",
-      background: "#f2f5fb",
-      surface: "#ffffff",
-      surfaceRaised: "#edf1fa",
-      border: "#dbe1f0",
-      textPrimary: "#161a2e",
-      textSecondary: "#4a5273",
-      textMuted: "#7c86a6",
-      primary: "#16a86b",
-      primaryDark: "#d3f4e4",
-      primaryDeep: "#0e8a56",
+      background: "#ece6f0",
+      surface: "#f8f3ea",
+      surfaceRaised: "#fffaf0",
+      border: "#d6cdbf",
+      textPrimary: "#1d1830",
+      textSecondary: "#514a68",
+      textMuted: "#857f98",
+      primary: "#c26a17",
+      primaryDark: "#f9e3c8",
+      primaryDeep: "#a85610",
       primaryText: "#ffffff",
-      danger: "#e5484d",
-      dangerDark: "#fde6e7",
-      gold: "#d18800",
-      health: "#e5484d",
-      happiness: "#d9a000",
-      smarts: "#2f7de1",
-      looks: "#9b51e0",
-      love: "#e8508f",
-      teal: "#0f9d8f",
-      bubbleMe: "#16a86b",
-      bubbleThem: "#e4e9f6",
-      gradHeader: "#dbe4ff",
-      gradLife: "#dfe8ff",
-      gradCareer: "#d6e8ff",
-      gradMoney: "#d3f2e3",
-      gradStart: "#d8e2ff",
-      shade: "rgba(20,30,70,0.07)",
-      overlay: "rgba(20,26,50,0.45)",
+      danger: "#d6492a",
+      dangerDark: "#fbe0d8",
+      gold: "#b9801a",
+      health: "#d8503f",
+      happiness: "#b98a00",
+      smarts: "#3a63cf",
+      looks: "#8a52d6",
+      love: "#d6406a",
+      teal: "#1c9a68",
+      bubbleMe: "#c26a17",
+      bubbleThem: "#e8e1d4",
+      gradHeader: "#f0d9c8",
+      gradLife: "#efd3d2",
+      gradCareer: "#d6dcf0",
+      gradMoney: "#d4ecdd",
+      gradStart: "#f0d9c8",
+      shade: "rgba(30,20,60,0.07)",
+      overlay: "rgba(29,24,48,0.5)",
+      paper: "#fffaf0",
+      ink: "#1d1830",
+      slipShadow: "#c26a17",
+      mint: "#1c9a68",
+      ember: "#d6492a",
+      rose: "#d6406a",
+      sky: "#3a63cf",
     },
   },
 };
@@ -237,13 +153,14 @@ const THEME_KEY = "@better-bit/theme";
 function readSavedTheme(): ThemeId {
   try {
     if (Platform.OS === "web" && typeof localStorage !== "undefined") {
-      const saved = localStorage.getItem(THEME_KEY) as ThemeId | null;
-      if (saved && saved in THEMES) return saved;
+      const saved = localStorage.getItem(THEME_KEY);
+      if (saved === "night" || saved === "day") return saved;
+      if (saved === "light") return "day"; // the old Daylight theme becomes Day
     }
   } catch {
     // storage blocked (private window, sandboxed frame) - fall back to default
   }
-  return "midnight";
+  return "night";
 }
 
 export const currentThemeId: ThemeId = readSavedTheme();
@@ -264,14 +181,13 @@ function derive(p: Palette): Colors {
   const dark = p.mode === "dark";
   return {
     ...p,
-    border: dark ? mixColors(p.surface, "#ffffff", 0.1) : p.border,
-    cardHi: dark ? mixColors(p.surfaceRaised, "#ffffff", 0.045) : "#ffffff",
-    hairline: dark ? "rgba(255,255,255,0.08)" : "rgba(20,30,70,0.09)",
-    glass: dark ? "rgba(255,255,255,0.045)" : "rgba(255,255,255,0.72)",
-    glassStrong: dark ? "rgba(255,255,255,0.08)" : "rgba(255,255,255,0.9)",
-    dock: dark ? "rgba(16,19,42,0.88)" : "rgba(255,255,255,0.92)",
-    glow: p.primary + "66",
-    track: dark ? "rgba(255,255,255,0.09)" : "rgba(20,30,70,0.1)",
+    cardHi: p.surfaceRaised,
+    hairline: dark ? "rgba(246,236,217,0.12)" : "rgba(29,24,48,0.13)",
+    glass: dark ? "rgba(246,236,217,0.045)" : "rgba(255,255,255,0.55)",
+    glassStrong: dark ? "rgba(246,236,217,0.085)" : "rgba(255,255,255,0.82)",
+    dock: p.background,
+    glow: p.primary + "55",
+    track: dark ? "rgba(246,236,217,0.12)" : "rgba(29,24,48,0.12)",
   };
 }
 
@@ -302,18 +218,23 @@ export const spacing = {
 };
 
 export const radii = {
-  sm: 10,
-  md: 14,
-  lg: 20,
-  xl: 26,
+  sm: 8,
+  md: 12,
+  lg: 16,
+  xl: 22,
   pill: 999,
 };
 
+// Outfit carries every number and label (light weights for the big figures); Young Serif is
+// the narrator's voice only: event captions, a death line, a chapter title.
 export const fonts = {
-  regular: "Nunito_400Regular",
-  semiBold: "Nunito_600SemiBold",
-  bold: "Nunito_700Bold",
-  extraBold: "Nunito_800ExtraBold",
+  thin: "Outfit_200ExtraLight",
+  light: "Outfit_300Light",
+  regular: "Outfit_400Regular",
+  semiBold: "Outfit_500Medium",
+  bold: "Outfit_600SemiBold",
+  extraBold: "Outfit_700Bold",
+  story: "YoungSerif_400Regular",
 };
 
 const FONT_BASE = {
@@ -329,22 +250,31 @@ const FONT_BASE = {
 // the saved text size scales every size token (the pixel values in a few headings stay as drawn)
 export const fontSize = Object.fromEntries(Object.entries(FONT_BASE).map(([k, v]) => [k, Math.round(v * settings.textScale)])) as typeof FONT_BASE;
 
-// soft, wide, low shadows: depth without heavy dark edges
+// modals float; everything else sits flat on the night
 export const shadow = {
   shadowColor: "#000",
-  shadowOffset: { width: 0, height: 10 },
-  shadowOpacity: colors.mode === "light" ? 0.08 : 0.28,
-  shadowRadius: 24,
-  elevation: 6,
+  shadowOffset: { width: 0, height: 12 },
+  shadowOpacity: colors.mode === "light" ? 0.14 : 0.45,
+  shadowRadius: 28,
+  elevation: 8,
 };
 
-// a lighter lift for rows and small tiles
+// kept for rows and small tiles that still lift a little
 export const shadowSoft = {
   shadowColor: "#000",
-  shadowOffset: { width: 0, height: 4 },
-  shadowOpacity: colors.mode === "light" ? 0.06 : 0.18,
-  shadowRadius: 12,
-  elevation: 2,
+  shadowOffset: { width: 0, height: 3 },
+  shadowOpacity: colors.mode === "light" ? 0.06 : 0.2,
+  shadowRadius: 8,
+  elevation: 1,
+};
+
+// the amber hard shadow under the primary / pressed slip: the one place a hard edge is allowed
+export const slipShadow = {
+  shadowColor: colors.slipShadow,
+  shadowOffset: { width: 3, height: 4 },
+  shadowOpacity: 1,
+  shadowRadius: 0,
+  elevation: 0,
 };
 
 // blend two #rrggbb colours (t = 0 gives a, 1 gives b)
