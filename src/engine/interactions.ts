@@ -15,6 +15,7 @@ import { Protection, bothAdults, canConceive, makeLove, partnerParty, playerPart
 import { clamp, randomInt } from "./util";
 import { askAdvice, askFavor, checkIn, counselling, counsellingCost, doFavor, hobbyTogether } from "./social";
 
+import { random } from "./rng";
 // Everything you can do with a person from their sheet. `actionsFor()` is the
 // pure catalog the UI renders (available / used up / locked, with a reason);
 // `runPersonAction()` performs one. Adult-only options are gated here with
@@ -394,7 +395,7 @@ function venueEvent(c: Character, r: Relationship, key: ActionKey, prompt: strin
           r = cc.relationships.find((x) => x.id === r.id) ?? r;
           bump(c, r, key);
           c.money -= v.cost;
-          const meh = Math.random() < 0.18;
+          const meh = random() < 0.18;
           const mult = dim(usedBefore) * (meh ? 0.5 : 1);
           const lvl = Math.max(1, Math.round(randomInt(v.lvl[0], v.lvl[1]) * mult));
           const hap = Math.max(1, Math.round(randomInt(v.hap[0], v.hap[1]) * (meh ? 0.5 : 1)));
@@ -590,7 +591,7 @@ function runPersonActionInner(
     case "bootyCall": {
       bump(c, r, key);
       const p = clamp(0.25 + r.level / 150 + (r.favor ?? 50) / 250 - (r.harass ?? 0) * 0.05, 0.05, 0.85);
-      if (Math.random() >= p) {
+      if (random() >= p) {
         if (r.level < 30) bumpHarass(r, 1);
         r.level = clamp(r.level - 2);
         c.yearLog.push(`${n} turned you down. "Not happening. Don't text me like that."`);
@@ -716,7 +717,7 @@ function runPersonActionInner(
       }
       bump(c, r, "askMoney");
       const ratio = amt / cap;
-      if (Math.random() < askChance(c, r, amt)) {
+      if (random() < askChance(c, r, amt)) {
         c.money += amt;
         r.level = clamp(r.level - Math.round(ratio * 8));
         r.favor = clamp((r.favor ?? 50) - Math.round(ratio * 15));
@@ -732,7 +733,7 @@ function runPersonActionInner(
     }
     case "holdHands": {
       bump(c, r, "holdHands");
-      if (Math.random() < 0.82) {
+      if (random() < 0.82) {
         r.level = clamp(r.level + 8);
         c.stats.happiness = clamp(c.stats.happiness + 5);
         c.yearLog.push(`You held ${n}'s hand for the first time. Your palms were sweaty and neither of you said a word. ${bond(r, 8)}`);
@@ -744,7 +745,7 @@ function runPersonActionInner(
     }
     case "firstKiss": {
       bump(c, r, "firstKiss");
-      if (Math.random() < 0.85) {
+      if (random() < 0.85) {
         r.kissed = true;
         r.level = clamp(r.level + 10);
         c.stats.happiness = clamp(c.stats.happiness + 8);
@@ -758,7 +759,7 @@ function runPersonActionInner(
     case "askOut": {
       bump(c, r, "askOut");
       const p = clamp(0.25 + r.level / 200 + c.stats.looks / 500 + (r.favor ?? 50) / 400, 0.15, 0.8);
-      if (Math.random() < p) {
+      if (random() < p) {
         r.type = "partner";
         r.level = clamp(Math.max(r.level, 55) + 5);
         r.dates = 0;

@@ -18,6 +18,7 @@ import {
   FAMILY_AMBIENT_EXCHANGES,
 } from "../data/textLines";
 
+import { random } from "./rng";
 const MAX_MESSAGES = 40;
 const RECONCILE_THRESHOLD = 85;
 const AMBIENT_CHANCE = 0.12;
@@ -46,7 +47,7 @@ function maybeReconcile(c: Character, r: Relationship) {
   // drifting back together is rare and takes real warmth - it used to fire on
   // the first text past 75; asking to get back together is a deliberate
   // action now (Phase 5)
-  if (r.type === "ex" && inContact(r) && r.level >= RECONCILE_THRESHOLD && !hasPartner(c) && Math.random() < 0.25) {
+  if (r.type === "ex" && inContact(r) && r.level >= RECONCILE_THRESHOLD && !hasPartner(c) && random() < 0.25) {
     r.type = "partner";
     r.engaged = false;
     r.married = false;
@@ -60,7 +61,7 @@ export function textRelationship(c: Character, relationshipId: string) {
 
   if (r.type === "ex") {
     pushMessage(r, { text: randomLine(EX_TEXT_OPENERS), fromPlayer: true, age: c.age });
-    const warm = Math.random() < 0.4 + r.level / 200;
+    const warm = random() < 0.4 + r.level / 200;
     pushMessage(r, { text: randomLine(warm ? EX_TEXT_REPLIES_WARM : EX_TEXT_REPLIES_COLD), fromPlayer: false, age: c.age });
     r.level = clamp(r.level + (warm ? 6 : -3));
     c.stats.happiness = clamp(c.stats.happiness + (warm ? 3 : -1));
@@ -78,7 +79,7 @@ export function callRelationship(c: Character, relationshipId: string) {
   const r = findRelationship(c, relationshipId);
   if (!r) return;
 
-  const goesWell = Math.random() < 0.35 + r.level / 150;
+  const goesWell = random() < 0.35 + r.level / 150;
   const line = r.type === "ex" ? randomLine(goesWell ? EX_CALL_GOOD : EX_CALL_BAD) : goesWell ? "It was a great catch-up call." : "The call felt a little off.";
   pushMessage(r, { text: `📞 ${line}`, fromPlayer: false, age: c.age });
   r.level = clamp(r.level + (goesWell ? 10 : -8));
@@ -100,7 +101,7 @@ export function bootyCall(c: Character, relationshipId: string) {
     return;
   }
 
-  const messy = Math.random() < 0.4;
+  const messy = random() < 0.4;
   pushMessage(r, { text: randomLine(messy ? EX_BOOTYCALL_MESSY : EX_BOOTYCALL_YES), fromPlayer: false, age: c.age });
   r.level = clamp(r.level + (messy ? 8 : 14));
   c.stats.happiness = clamp(c.stats.happiness + (messy ? -2 : 10));
@@ -129,7 +130,7 @@ export function sendGift(c: Character, relationshipId: string, amount: number) {
 export function ambientMessageTick(c: Character) {
   for (const r of c.relationships) {
     if (!r.alive || !inContact(r)) continue;
-    if (Math.random() > AMBIENT_CHANCE) continue;
+    if (random() > AMBIENT_CHANCE) continue;
 
     let pool: ExchangePair[] | null = null;
     if (r.type === "ex") pool = EX_AMBIENT_EXCHANGES;

@@ -13,6 +13,7 @@ import {
 import { partner, hasPartner } from "./helpers";
 import { awardDiploma, misbehave } from "../../engine/education";
 
+import { random } from "../../engine/rng";
 export const SCHOOL_HIGH_EVENTS: LifeEvent[] = [
   {
     id: "freshman-year-clique",
@@ -49,7 +50,7 @@ export const SCHOOL_HIGH_EVENTS: LifeEvent[] = [
         label: "Try out",
         effect: (c) => {
           const boost = hasFlag(c, "made-middle-school-team") ? 0.2 : 0;
-          const made = Math.random() < 0.45 + boost;
+          const made = random() < 0.45 + boost;
           if (made) {
             const activities = c.schoolActivities ?? [];
             if (!activities.includes("varsity team")) activities.push("varsity team");
@@ -77,7 +78,7 @@ export const SCHOOL_HIGH_EVENTS: LifeEvent[] = [
       {
         label: "Campaign for a seat",
         effect: (c) => {
-          const win = Math.random() < 0.4 + (c.stats.looks - 50) / 300;
+          const win = random() < 0.4 + (c.stats.looks - 50) / 300;
           if (win) {
             setFlag(c, "won-student-council");
             c.stats.happiness = clamp(c.stats.happiness + 10);
@@ -104,7 +105,7 @@ export const SCHOOL_HIGH_EVENTS: LifeEvent[] = [
         label: "Ask them",
         effect: (c) => {
           const target = hasPartner(c) ? partner(c) : randomClassmate(c);
-          const said_yes = Math.random() < 0.7;
+          const said_yes = random() < 0.7;
           if (target) target.level = clamp(target.level + (said_yes ? 10 : -5));
           c.stats.happiness = clamp(c.stats.happiness + (said_yes ? 10 : -6));
           setFlag(c, said_yes ? "has-prom-date" : "prom-rejected");
@@ -179,7 +180,7 @@ export const SCHOOL_HIGH_EVENTS: LifeEvent[] = [
       {
         label: "Go for it",
         effect: (c) => {
-          const caught = Math.random() < 0.4;
+          const caught = random() < 0.4;
           if (caught) {
             const parent = c.relationships.find((r) => (r.type === "mother" || r.type === "father") && r.alive);
             if (parent) parent.level = clamp(parent.level - 15);
@@ -222,7 +223,7 @@ export const SCHOOL_HIGH_EVENTS: LifeEvent[] = [
       {
         label: "Cheat",
         effect: (c) => {
-          const caught = Math.random() < 0.3;
+          const caught = random() < 0.3;
           if (caught) {
             bumpGpa(c, -0.3);
             const t = randomTeacher(c);

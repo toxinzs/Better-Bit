@@ -8,6 +8,7 @@ import { getRegion } from "../regions";
 import { ensureAbroad, familyEmigrate, isAbroad, langLevel, sendMoneyHome, statusLabel, routeCheck, apply } from "../../engine/immigration";
 import type { RegionKey } from "../../types";
 
+import { random } from "../../engine/rng";
 // Life on the other side of a border: newcomers, visas, family back home, and
 // the offers that make people wonder what else is out there.
 
@@ -48,7 +49,7 @@ export const ABROAD_EVENTS: LifeEvent[] = [
     condition: (c) => abroad(c) && (c.integration ?? 50) < 55,
     text: (c) => `Someone in ${cityOf(c).name} made a comment about "people like you". It wasn't an accident, and other people heard.`,
     choices: [
-      { label: "Call it out", effect: (c) => { if (Math.random() < 0.5) { changeStat(c, "happiness", 2, "Standing up for yourself"); c.integration = clamp((c.integration ?? 40) + 3); } else { changeStat(c, "happiness", -4, "It went badly"); } }, resultText: () => "Your heart was going like a drum." },
+      { label: "Call it out", effect: (c) => { if (random() < 0.5) { changeStat(c, "happiness", 2, "Standing up for yourself"); c.integration = clamp((c.integration ?? 40) + 3); } else { changeStat(c, "happiness", -4, "It went badly"); } }, resultText: () => "Your heart was going like a drum." },
       { label: "Let it go", effect: (c) => { changeStat(c, "happiness", -3, "Swallowing it"); }, resultText: () => "You walked away. It stayed with you for weeks." },
       { label: "Talk to a friend", effect: (c) => { changeStat(c, "happiness", 1, "Someone had your back"); const f = c.relationships.find((r) => r.type === "friend" && r.alive); if (f) f.level = clamp(f.level + 5); }, resultText: () => "It helped to say it out loud to someone who understood." },
     ],
@@ -92,8 +93,8 @@ export const ABROAD_EVENTS: LifeEvent[] = [
     condition: (c) => abroad(c) && !!c.immigration && c.immigration.status !== "permanent" && c.immigration.status !== "overstay" && c.immigration.expires !== undefined && c.immigration.expires - c.age <= 1,
     text: (c) => `Your ${statusLabel(c.immigration!.status).toLowerCase()} runs out soon. The forms are a maze, and a wrong box could cost you your right to stay.`,
     choices: [
-      { label: "Hire an immigration lawyer", effect: (c) => { const fee = Math.round(1800 * livingIndex(c.originRegion)); c.money -= fee; if (c.immigration && c.immigration.expires !== undefined && Math.random() < 0.85) { c.immigration.expires += 2; c.yearLog.push("The lawyer sorted it out - you have two more years."); } else changeStat(c, "happiness", -3, "Paperwork trouble"); }, resultText: () => "Expensive, but you slept better." },
-      { label: "Do the paperwork yourself", effect: (c) => { const ok = Math.random() < 0.45 + (c.stats.smarts - 50) / 200; if (ok && c.immigration && c.immigration.expires !== undefined) { c.immigration.expires += 1; changeStat(c, "smarts", 1, "Navigating bureaucracy"); } else changeStat(c, "happiness", -4, "A bureaucratic mess"); }, resultText: () => "Three offices, two queues and one very unhelpful form." },
+      { label: "Hire an immigration lawyer", effect: (c) => { const fee = Math.round(1800 * livingIndex(c.originRegion)); c.money -= fee; if (c.immigration && c.immigration.expires !== undefined && random() < 0.85) { c.immigration.expires += 2; c.yearLog.push("The lawyer sorted it out - you have two more years."); } else changeStat(c, "happiness", -3, "Paperwork trouble"); }, resultText: () => "Expensive, but you slept better." },
+      { label: "Do the paperwork yourself", effect: (c) => { const ok = random() < 0.45 + (c.stats.smarts - 50) / 200; if (ok && c.immigration && c.immigration.expires !== undefined) { c.immigration.expires += 1; changeStat(c, "smarts", 1, "Navigating bureaucracy"); } else changeStat(c, "happiness", -4, "A bureaucratic mess"); }, resultText: () => "Three offices, two queues and one very unhelpful form." },
     ],
   },
   {

@@ -5,6 +5,7 @@ import { livingIndex, priceIndex, inflation } from "./where";
 import { rngFrom } from "../data/companies";
 import { getRegion } from "../data/regions";
 
+import { random } from "./rng";
 // Your body: what you eat, how you move, and where that leaves you. Hidden BMI
 // drifts with both; fitness, health, looks and the odds of falling ill follow.
 
@@ -75,7 +76,7 @@ export function tickBody(c: Character): void {
     c.yearLog.push("Money got tight, so the gym and the meal plan had to go.");
   }
   const stress = c.stress ?? 25;
-  let d = diet.bmi + routine.bmi + (c.age > 30 ? 0.12 : 0) + (stress > 70 ? 0.3 : 0) + (Math.random() - 0.5) * 0.8;
+  let d = diet.bmi + routine.bmi + (c.age > 30 ? 0.12 : 0) + (stress > 70 ? 0.3 : 0) + (random() - 0.5) * 0.8;
   if (c.age < 18) d = d * 0.4 + 0.2; // kids grow rather than gain
   // a body drifts back towards where it's comfortable
   d += ((23.5 - (c.bmi ?? 23)) * 0.06);
@@ -89,18 +90,18 @@ export function tickBody(c: Character): void {
   const b = c.bmi;
   if (b >= 30) {
     changeStat(c, "health", -Math.round((b - 28) / 4), "Carrying extra weight");
-    if (Math.random() < 0.4) changeStat(c, "looks", -1, "Carrying extra weight");
+    if (random() < 0.4) changeStat(c, "looks", -1, "Carrying extra weight");
   } else if (b < 17.5 && c.age >= 14) {
     changeStat(c, "health", -2, "Being underweight");
   }
-  if (c.age >= 12 && routine.injury > 0 && Math.random() < routine.injury * bodyRisk(c, "injury") && !(c.conditions ?? []).some((x) => x.key === "injury")) {
+  if (c.age >= 12 && routine.injury > 0 && random() < routine.injury * bodyRisk(c, "injury") && !(c.conditions ?? []).some((x) => x.key === "injury")) {
     (c.conditions ??= []).push({ key: "injury", since: c.age });
     changeStat(c, "health", -8, "A training injury");
     const bill = Math.round(1200 * priceIndex(c.originRegion) * (getRegion(c.originRegion).healthcare === "public" ? 0.15 : 0.6));
     c.money = Math.max(0, c.money - bill);
     c.yearLog.push(`You hurt yourself training. The physio and scans cost $${bill.toLocaleString()}.`);
   }
-  if (routine.key === "intense" && Math.random() < 0.25) changeStat(c, "happiness", 1, "Feeling strong");
+  if (routine.key === "intense" && random() < 0.25) changeStat(c, "happiness", 1, "Feeling strong");
 }
 
 // ---------- actions ----------
@@ -128,7 +129,7 @@ export function checkup(c: Character): boolean {
   c.money -= checkupCost(c);
   c.checkupAge = c.age;
   const hidden = (c.conditions ?? []).find((x) => !x.treated && !["flu", "injury", "infection"].includes(x.key));
-  if (hidden && Math.random() < 0.5) {
+  if (hidden && random() < 0.5) {
     hidden.treated = true;
     changeStat(c, "health", 3, "Caught early");
     c.yearLog.push(`Your check-up caught your ${hidden.key} early. Treatment started straight away.`);

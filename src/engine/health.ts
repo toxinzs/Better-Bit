@@ -12,6 +12,7 @@ import { priceIndex } from "./where";
 import { bodyRisk } from "./body";
 import { addictionRisk } from "./addiction";
 
+import { random } from "./rng";
 // Your body and your head. Conditions can start, be treated, or wear you down;
 // stress and fitness (hidden) feed happiness, health and looks every year.
 
@@ -100,7 +101,7 @@ export function treatCondition(c: Character, key: string): void {
   }
   c.money -= cost;
   const acute = (def as PlayerConditionDef).acute;
-  const cured = acute || (key === "depression" || key === "anxiety" ? Math.random() < 0.5 : false);
+  const cured = acute || (key === "depression" || key === "anxiety" ? random() < 0.5 : false);
   if (cured) {
     c.conditions = (c.conditions ?? []).filter((x) => x.key !== key);
     changeStat(c, "health", Math.ceil(def.healthHit / 2), "Treatment");
@@ -165,7 +166,7 @@ export function tickHealth(c: Character, world: WorldState): void {
         changeStat(c, "health", Math.round(def.healthHit * (c.age < 55 ? 0.6 : 0.3)), `Recovered from ${def.label}`);
         continue;
       }
-    } else if ((cond.key === "depression" || cond.key === "anxiety") && !cond.treated && Math.random() < (cond.key === "depression" ? 0.2 : 0.12)) {
+    } else if ((cond.key === "depression" || cond.key === "anxiety") && !cond.treated && random() < (cond.key === "depression" ? 0.2 : 0.12)) {
       // untreated, it lifts on its own more often than not, given time
       c.yearLog.push(`Slowly, the worst of your ${cond.key} has lifted.`);
       continue;
@@ -175,7 +176,7 @@ export function tickHealth(c: Character, world: WorldState): void {
     } else if (cond.key === "anxiety") {
       c.stress = clamp((c.stress ?? 25) + (cond.treated ? 3 : 9));
       c.sanity = clamp((c.sanity ?? 75) - (cond.treated ? 0 : 1));
-    } else if (Math.random() < 0.7) {
+    } else if (random() < 0.7) {
       changeStat(c, "health", -(cond.treated ? 0.3 : def.healthHit / 10), `Living with ${def.label}`);
     }
     next.push(cond);
@@ -195,7 +196,7 @@ export function tickHealth(c: Character, world: WorldState): void {
     if (def.key === "depression" || def.key === "anxiety") chance *= 1 + Math.max(0, traitMod(c, "n")) * 0.8 + (c.stats.happiness < 35 ? 1 : 0);
     if (def.key === "injury" && (c.quirks?.includes("risk-taker") || (c.talents?.athletic ?? 50) > 75)) chance *= 1.5;
     if (def.key === "asthma" && c.age > 12) chance *= 0.3; // mostly a childhood thing
-    if (Math.random() >= Math.min(chance, 0.6)) continue;
+    if (random() >= Math.min(chance, 0.6)) continue;
     c.conditions.push({ key: def.key, since: c.age });
     changeStat(c, "health", -def.healthHit, `Diagnosed with ${def.label}`);
     let line = `You came down with ${def.label}.`;
@@ -317,7 +318,7 @@ export function tickWellbeing(c: Character, world: WorldState): void {
   const stress = c.stress;
   if (stress >= 70) {
     changeStat(c, "happiness", -Math.round((stress - 60) / 8), "Stress");
-    if (Math.random() < 0.55) changeStat(c, "health", -randomInt(1, 3), "Stress");
+    if (random() < 0.55) changeStat(c, "health", -randomInt(1, 3), "Stress");
     c.sanity = clamp((c.sanity ?? 75) - 1);
     c.yearLog.push(stress >= 85 ? "You're stretched to breaking point." : "The pressure is getting to you.");
   } else if (stress < 25) {
@@ -325,8 +326,8 @@ export function tickWellbeing(c: Character, world: WorldState): void {
   }
   const fh = Math.trunc((fit - 50) / 20);
   if (fh !== 0) changeStat(c, "health", fh, fit >= 50 ? "Staying fit" : "Being out of shape");
-  if (fit >= 75 && Math.random() < 0.4) changeStat(c, "looks", 1, "Staying fit");
-  if (fit < 25 && Math.random() < 0.4) changeStat(c, "looks", -1, "Being out of shape");
+  if (fit >= 75 && random() < 0.4) changeStat(c, "looks", 1, "Staying fit");
+  if (fit < 25 && random() < 0.4) changeStat(c, "looks", -1, "Being out of shape");
 
   // life gets you down: money worries, being alone, a failing body
   if (c.age >= 18 && c.money < 200 && !c.job) changeStat(c, "happiness", -3, "Money worries");
@@ -338,8 +339,8 @@ export function tickWellbeing(c: Character, world: WorldState): void {
   const mood = c.age < 13 ? 84 : c.age < 20 ? 72 : 70;
   if (c.stats.happiness > mood) changeStat(c, "happiness", -Math.round((c.stats.happiness - mood) * 0.5) - randomInt(0, 2), "Things settle down");
   // years show
-  if (c.age > 40 && Math.random() < 0.6) changeStat(c, "looks", -1, "Getting older");
-  if (c.age > 60 && Math.random() < 0.5) changeStat(c, "looks", -1, "Getting older");
+  if (c.age > 40 && random() < 0.6) changeStat(c, "looks", -1, "Getting older");
+  if (c.age > 60 && random() < 0.5) changeStat(c, "looks", -1, "Getting older");
 }
 
 // showing up sick: pay takes a hit, and a body that can't cope can cost a job

@@ -1,3 +1,4 @@
+import { random } from "./rng";
 // Who dies and when. The player's own death odds live here (moved out of
 // lifeEngine.ts so the relatives' odds can share the same shape).
 
@@ -78,6 +79,6 @@ export function causeOfDeathFor(age: number, conditions: string[]): string {
     .sort((a, b) => b.mortality - a.mortality)[0];
   if (worst) return worst.cause;
   if (age >= 80) return "old age";
-  if (age < 50 && Math.random() < 0.3) return "an accident";
+  if (age < 50 && random() < 0.3) return "an accident";
   return age >= 65 ? "natural causes" : "an illness";
 }

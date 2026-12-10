@@ -9,6 +9,7 @@ import { remember } from "./memory";
 import { buildArrestEvent, goFugitive } from "./crime";
 import { ug, addHeat, addRep, isLayingLow, dirtyCash } from "./ugState";
 
+import { random } from "./rng";
 // The underworld (v2.23). A criminal life with a shape: the police remember you (heat), the street
 // knows you (rep), the cash you can't explain follows you around, and the people who love you
 // start asking questions. None of it ends when you stop. It decays, slowly, if you let it.
@@ -16,7 +17,7 @@ import { ug, addHeat, addRep, isLayingLow, dirtyCash } from "./ugState";
 const li = (c: Character) => livingIndex(c.originRegion);
 const eventFor = (id: string, text: string, choices: EventChoice[]): LifeEvent => ({ id, minAge: 0, maxAge: 999, who: "", logText: () => "", text: () => text, choices });
 const first = (n: string) => n.split(" ")[0];
-const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
+const pick = <T,>(a: T[]) => a[Math.floor(random() * a.length)];
 
 // Charges that aren't in the crime menu but can be brought against you.
 export const PROCEEDS: CrimeDef = { id: "proceeds", label: "possess the proceeds of crime", tier: "moderate", minAge: 0, successBase: 0, rewardMin: 0, rewardMax: 0, sentenceMinYears: 1, sentenceMaxYears: 4, bailAmount: 6000 };
@@ -181,19 +182,19 @@ export function tickUnderworld(c: Character, _world: WorldState): void {
   if (c.inJail || (c.decisions ?? []).length > 0 || u.eventAge === c.age) return;
 
   // something comes for you
-  if (u.fugitive && c.age - u.fugitive.since >= 1 && Math.random() < 0.18 + u.heat / 400) {
+  if (u.fugitive && c.age - u.fugitive.since >= 1 && random() < 0.18 + u.heat / 400) {
     u.eventAge = c.age;
     queueDecision(c, { kind: "ugCaught", data: { crimeId: u.fugitive.crimeId } });
     return;
   }
   if (u.fugitive) return;
-  if (u.heat >= 45 && Math.random() < (u.heat - 35) / 170) { u.eventAge = c.age; queueDecision(c, { kind: "ugRaid" }); return; }
+  if (u.heat >= 45 && random() < (u.heat - 35) / 170) { u.eventAge = c.age; queueDecision(c, { kind: "ugRaid" }); return; }
   const sus = suspicion(c);
-  if (sus > 25 && Math.random() < clamp((sus - 20) / 160, 0.03, 0.5)) { u.eventAge = c.age; queueDecision(c, { kind: "ugWealth" }); return; }
-  if (u.guilt >= 40 && Math.random() < 0.35) { u.eventAge = c.age; queueDecision(c, { kind: "ugGuilt" }); return; }
-  if (u.rep >= 30 && !u.fugitive && Math.random() < 0.07) { u.eventAge = c.age; queueDecision(c, { kind: "ugRival" }); return; }
+  if (sus > 25 && random() < clamp((sus - 20) / 160, 0.03, 0.5)) { u.eventAge = c.age; queueDecision(c, { kind: "ugWealth" }); return; }
+  if (u.guilt >= 40 && random() < 0.35) { u.eventAge = c.age; queueDecision(c, { kind: "ugGuilt" }); return; }
+  if (u.rep >= 30 && !u.fugitive && random() < 0.07) { u.eventAge = c.age; queueDecision(c, { kind: "ugRival" }); return; }
   const loved = c.relationships.find((r) => r.alive && ["partner", "mother", "father"].includes(r.type) && r.level >= 25 && r.status !== "estranged");
-  if (loved && (u.heat >= 25 || u.dirty >= 5000) && !u.fugitive && Math.random() < 0.15) { u.eventAge = c.age; queueDecision(c, { kind: "ugFamily", relId: loved.id }); }
+  if (loved && (u.heat >= 25 || u.dirty >= 5000) && !u.fugitive && random() < 0.15) { u.eventAge = c.age; queueDecision(c, { kind: "ugFamily", relId: loved.id }); }
 }
 
 // ------------------------------------------------------------------ decisions
@@ -207,7 +208,7 @@ registerDecision("ugRaid", (c, _w, d) => {
   let result = "";
   const done = (cc: Character) => finishDecision(cc, d.id);
   const search = (cc: Character, e: number): LifeEvent | void => {
-    if (Math.random() < e) {
+    if (random() < e) {
       const seized = Math.min(cc.money, ug(cc).dirty);
       cc.money -= seized;
       ug(cc).dirty = 0;
@@ -230,7 +231,7 @@ registerDecision("ugRaid", (c, _w, d) => {
       label: `Move the cash to ${first(friend.name)}'s place`, sublabel: "Before they arrive. If you can trust them.", tone: "danger",
       effect: (cc) => {
         const f = cc.relationships.find((r) => r.id === friend.id);
-        if (Math.random() < 0.15) { const lost = ug(cc).dirty; cc.money -= lost; ug(cc).dirty = 0; if (f) f.level = clamp(f.level - 40); result = `${first(friend.name)} said it was safe. Then ${first(friend.name)} stopped answering. The cash didn't come back.`; }
+        if (random() < 0.15) { const lost = ug(cc).dirty; cc.money -= lost; ug(cc).dirty = 0; if (f) f.level = clamp(f.level - 40); result = `${first(friend.name)} said it was safe. Then ${first(friend.name)} stopped answering. The cash didn't come back.`; }
         else { const cut = Math.round(ug(cc).dirty * 0.15); cc.money -= cut; ug(cc).dirty -= cut; if (f) f.level = clamp(f.level + 3); addHeat(cc, -8); result = `${first(friend.name)} kept it under a floorboard, and took ${money(cut)} for the trouble. The police found an empty flat and a lot of apologies.`; }
         done(cc);
       },
@@ -261,7 +262,7 @@ registerDecision("ugWealth", (c, _w, d) => {
       label: `Hire an accountant (${money(acct)})`, sublabel: "They'll find a story for it", disabled: c.money < acct,
       effect: (cc) => {
         cc.money -= acct;
-        if (Math.random() < 0.6) { ug(cc).dirty = Math.round(ug(cc).dirty * 0.5); result = "She called it 'irregular income' on forms you weren't allowed to read, and the matter went away."; }
+        if (random() < 0.6) { ug(cc).dirty = Math.round(ug(cc).dirty * 0.5); result = "She called it 'irregular income' on forms you weren't allowed to read, and the matter went away."; }
         else { const fine = Math.round(ug(cc).dirty * 0.4); cc.money -= fine; ug(cc).dirty = Math.round(ug(cc).dirty * 0.4); result = `The story didn't hold. The penalty was ${money(fine)} and an expression on the inspector's face you won't forget.`; }
         done(cc);
       },
@@ -275,7 +276,7 @@ registerDecision("ugWealth", (c, _w, d) => {
     {
       label: "Say nothing", sublabel: "Hope they lose interest", tone: "danger",
       effect: (cc) => {
-        if (Math.random() < 0.5) { const seized = Math.min(cc.money, ug(cc).dirty); cc.money -= seized; ug(cc).dirty = 0; result = `They didn't lose interest. They froze the account and your front door rang at dawn.`; done(cc); return buildArrestEvent(LAUNDERING, cc, { evidence: 0.15 }); }
+        if (random() < 0.5) { const seized = Math.min(cc.money, ug(cc).dirty); cc.money -= seized; ug(cc).dirty = 0; result = `They didn't lose interest. They froze the account and your front door rang at dawn.`; done(cc); return buildArrestEvent(LAUNDERING, cc, { evidence: 0.15 }); }
         addHeat(cc, 6); result = "A second letter came, and a third. Then nothing. You don't trust the nothing."; done(cc);
       },
       resultText: () => result,
@@ -298,7 +299,7 @@ registerDecision("ugRival", (c, _w, d) => {
     {
       label: "Stand your ground", sublabel: u.rep >= 45 ? "You've got the name for it" : "It might not hold", tone: "danger",
       effect: (cc) => {
-        if (Math.random() < clamp(0.35 + ug(cc).rep / 200 + (ug(cc).crew.length > 1 ? 0.1 : 0), 0.15, 0.8)) { addRep(cc, 10); addHeat(cc, 5); result = "He left. Two days later a van turned up outside his café and he didn't come back."; }
+        if (random() < clamp(0.35 + ug(cc).rep / 200 + (ug(cc).crew.length > 1 ? 0.1 : 0), 0.15, 0.8)) { addRep(cc, 10); addHeat(cc, 5); result = "He left. Two days later a van turned up outside his café and he didn't come back."; }
         else { changeStat(cc, "health", -18, "Beaten up"); addRep(cc, -10); result = "It was three against you in a car park. You'll feel it for a while, and so will your name."; }
         done(cc);
       },
@@ -366,7 +367,7 @@ registerDecision("ugFamily", (c, _w, d) => {
     },
     {
       label: "Lie", sublabel: "Often works. When it doesn't, it's worse.",
-      effect: (cc) => { const x = rel(cc); if (Math.random() < 0.5 + (cc.stats.smarts - 50) / 250) { result = `${n} wanted to believe you, and so they did.`; } else { if (x) x.level = clamp(x.level - 22); remember(cc, "caught_lying", `${r.name} caught you lying about where the money came from.`, "Family", { who: r.id }); result = `${n} had already checked. Not the money, the lie. "I'd rather you'd just told me."`; } done(cc); },
+      effect: (cc) => { const x = rel(cc); if (random() < 0.5 + (cc.stats.smarts - 50) / 250) { result = `${n} wanted to believe you, and so they did.`; } else { if (x) x.level = clamp(x.level - 22); remember(cc, "caught_lying", `${r.name} caught you lying about where the money came from.`, "Family", { who: r.id }); result = `${n} had already checked. Not the money, the lie. "I'd rather you'd just told me."`; } done(cc); },
       resultText: () => result,
     },
     {

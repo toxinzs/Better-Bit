@@ -4,6 +4,7 @@ import { clamp, randomInt } from "./util";
 import { livingIndex, inflation } from "./where";
 import { getRegion } from "../data/regions";
 
+import { random } from "./rng";
 // Habits that can take hold: alcohol, nicotine, gambling, drugs and screens.
 // `level` is dependence (0-100). Below 25 it's an occasional thing; from 25 up
 // you're hooked and it plays out every year whether you like it or not.
@@ -92,14 +93,14 @@ export function use(c: Character, k: AddictionKey, force = false): boolean {
   if (cost > 0) c.money -= cost;
   const before = a.level;
   const grab = pullFor(c, k);
-  const step = Math.random() < grab * (1 + a.level / 60) ? randomInt(6, 16) : Math.random() < 0.4 ? 3 : 0;
+  const step = random() < grab * (1 + a.level / 60) ? randomInt(6, 16) : random() < 0.4 ? 3 : 0;
   a.level = clamp(a.level + step);
 
   switch (k) {
     case "alcohol":
       changeStat(c, "happiness", randomInt(2, 5), "A few drinks");
       changeStat(c, "health", -1, "Drinking");
-      if (Math.random() < 0.08) { c.yearLog.push("You drank too much and did something you regret."); changeStat(c, "happiness", -4, "A bad night"); }
+      if (random() < 0.08) { c.yearLog.push("You drank too much and did something you regret."); changeStat(c, "happiness", -4, "A bad night"); }
       else c.yearLog.push("You had a few drinks and a good night.");
       break;
     case "nicotine":
@@ -109,8 +110,8 @@ export function use(c: Character, k: AddictionKey, force = false): boolean {
       break;
     case "gambling": {
       const stake = Math.min(c.money, Math.round(120 * idx * (1 + a.level / 60)));
-      const win = Math.random() < 0.42;
-      const delta = win ? Math.round(stake * (0.8 + Math.random() * 1.6)) : -stake;
+      const win = random() < 0.42;
+      const delta = win ? Math.round(stake * (0.8 + random() * 1.6)) : -stake;
       c.money += delta;
       changeStat(c, "happiness", win ? 4 : -3, win ? "A win" : "A loss");
       c.yearLog.push(win ? `You won $${delta.toLocaleString()} on a bet.` : `You lost $${stake.toLocaleString()} on a bet.`);
@@ -120,7 +121,7 @@ export function use(c: Character, k: AddictionKey, force = false): boolean {
       changeStat(c, "happiness", randomInt(3, 7), "A high");
       changeStat(c, "health", -randomInt(2, 4), "Drugs");
       c.sanity = clamp((c.sanity ?? 75) - 1);
-      if (getRegion(c.originRegion).drugsIllegal && Math.random() < 0.07) {
+      if (getRegion(c.originRegion).drugsIllegal && random() < 0.07) {
         c.criminalRecord = true;
         c.recordCleanYears = 0;
         c.money = Math.max(0, c.money - Math.round(600 * idx));
@@ -164,7 +165,7 @@ export function quit(c: Character, k: AddictionKey, method: QuitMethod): boolean
     c.money -= cost;
   }
   const def = substanceDef(k);
-  if (Math.random() < quitChance(c, k, method)) {
+  if (random() < quitChance(c, k, method)) {
     a.quitting = true;
     a.clean = 0;
     a.level = Math.max(0, a.level - 18);
@@ -208,7 +209,7 @@ export function tickAddictions(c: Character): void {
       // staying clean: the pull fades, but a bad year can drag you back
       a.clean = (a.clean ?? 0) + 1;
       a.level = Math.max(0, a.level - randomInt(8, 16));
-      if (a.level >= 10 && Math.random() < 0.1 + ((c.stress ?? 25) - 50) / 400) {
+      if (a.level >= 10 && random() < 0.1 + ((c.stress ?? 25) - 50) / 400) {
         a.quitting = false;
         a.level = clamp(a.level + 12);
         c.yearLog.push(`Under pressure, you relapsed on ${def.label.toLowerCase()}.`);
@@ -227,11 +228,11 @@ export function tickAddictions(c: Character): void {
     switch (a.key) {
       case "alcohol":
         changeStat(c, "health", -Math.round(1 + f), "Heavy drinking");
-        changeStat(c, "looks", -(Math.random() < 0.4 ? 1 : 0), "Heavy drinking");
+        changeStat(c, "looks", -(random() < 0.4 ? 1 : 0), "Heavy drinking");
         break;
       case "nicotine":
         changeStat(c, "health", -Math.round(1 + f * 0.7), "Smoking");
-        if (Math.random() < 0.3) changeStat(c, "looks", -1, "Smoking");
+        if (random() < 0.3) changeStat(c, "looks", -1, "Smoking");
         break;
       case "gambling": {
         const lose = Math.min(Math.max(0, c.money), Math.round((1500 + c.money * 0.05) * f * idx));
@@ -242,7 +243,7 @@ export function tickAddictions(c: Character): void {
       case "drugs":
         changeStat(c, "health", -Math.round(2 + f * 2), "Drug use");
         c.sanity = clamp((c.sanity ?? 75) - 2);
-        if (Math.random() < a.level / 2200) {
+        if (random() < a.level / 2200) {
           changeStat(c, "health", -30, "An overdose");
           c.yearLog.push("You overdosed and woke up in hospital. It could have been the end.");
           c.fullLog.push({ age: c.age, text: "You survived an overdose." });
@@ -251,7 +252,7 @@ export function tickAddictions(c: Character): void {
       case "screen":
         changeStat(c, "smarts", -1, "Too many screens");
         c.stress = clamp((c.stress ?? 25) + 3);
-        if (c.age < 18 && Math.random() < 0.4) c.conduct = clamp((c.conduct ?? 80) - 2);
+        if (c.age < 18 && random() < 0.4) c.conduct = clamp((c.conduct ?? 80) - 2);
         break;
     }
     if (a.key !== "screen") changeStat(c, "happiness", -Math.round(f), `${def.label} is running your life`);
@@ -263,7 +264,7 @@ export function tickAddictions(c: Character): void {
       }
     }
     // it can keep growing on its own
-    a.level = clamp(a.level + (Math.random() < 0.5 ? randomInt(1, 5) : 0));
+    a.level = clamp(a.level + (random() < 0.5 ? randomInt(1, 5) : 0));
   }
   // fully recovered, or a passing thing that faded: nothing left to track
   c.addictions = list.filter((a) => a.level > 0 && !(a.quitting && a.level < 5 && (a.clean ?? 0) >= 2));

@@ -1,6 +1,7 @@
 import { Gender, RegionKey } from "../types";
 import { MORE_NAME_POOLS } from "./moreNames";
 
+import { random } from "../engine/rng";
 export type NamePool = {
   male: string[];
   female: string[];
@@ -257,16 +258,16 @@ export const NAME_POOLS: Record<RegionKey, NamePool> = { ...CORE_POOLS, ...moreP
 export function randomFirstName(gender: Gender, region: RegionKey = "us"): string {
   const pools = NAME_POOLS[region];
   const names = gender === "male" ? pools.male : gender === "female" ? pools.female : pools.neutral;
-  return names[Math.floor(Math.random() * names.length)];
+  return names[Math.floor(random() * names.length)];
 }
 
 export function randomLastName(region: RegionKey = "us"): string {
   const names = NAME_POOLS[region].last;
-  return names[Math.floor(Math.random() * names.length)];
+  return names[Math.floor(random() * names.length)];
 }
 
 export function randomFullName(region: RegionKey = "us", lastName?: string, gender?: Gender): string {
   const genders: Gender[] = ["male", "female", "nonbinary"];
-  gender ??= genders[Math.floor(Math.random() * genders.length)];
+  gender ??= genders[Math.floor(random() * genders.length)];
   return `${randomFirstName(gender, region)} ${lastName ?? randomLastName(region)}`;
 }

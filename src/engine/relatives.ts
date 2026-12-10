@@ -8,6 +8,7 @@ import { queueDecision } from "./decisionQueue";
 import { hasActiveCondition } from "./worldState";
 import { clamp, randomInt } from "./util";
 
+import { random } from "./rng";
 // The yearly life of everybody around you: they age (derived from bornOffset),
 // their health drifts, they develop conditions, change jobs, marry, have
 // babies, drift away if you neglect them - and eventually die. What happens to
@@ -21,7 +22,7 @@ const NEWS_BUDGET_PRIORITY = 6;
 
 const first = (r: Relationship) => r.name.split(" ")[0];
 
-const pick = <T,>(xs: T[]): T => xs[Math.floor(Math.random() * xs.length)];
+const pick = <T,>(xs: T[]): T => xs[Math.floor(random() * xs.length)];
 
 export function addNews(c: Character, kind: NewsKind, r: Relationship | undefined, text: string, priority = false): boolean {
   const list = (c.yearNews ??= []);
@@ -126,7 +127,7 @@ export function tickRelatives(c: Character, world: WorldState): void {
   const people = c.relationships.filter((r) => r.alive && !r.hidden && r.type !== "teacher" && r.type !== "classmate");
   // random order so news isn't always about whoever was added first
   for (let i = people.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = Math.floor(random() * (i + 1));
     [people[i], people[j]] = [people[j], people[i]];
   }
 
@@ -143,7 +144,7 @@ export function tickRelatives(c: Character, world: WorldState): void {
     // new conditions
     for (const d of CONDITIONS) {
       if (age < d.minAge || r.conditions.includes(d.key)) continue;
-      if (Math.random() < d.chance * (health < 50 ? 1.5 : 1)) {
+      if (random() < d.chance * (health < 50 ? 1.5 : 1)) {
         r.conditions.push(d.key);
         health -= d.healthHit;
         onDiagnosis(c, r, d);
@@ -152,7 +153,7 @@ export function tickRelatives(c: Character, world: WorldState): void {
     r.health = clamp(Math.round(health), 1, 100);
 
     // a treated serious illness sometimes goes into remission
-    if (r.treated && r.conditions.some((k) => CONDITIONS.find((d) => d.key === k)?.severe) && Math.random() < 0.12) {
+    if (r.treated && r.conditions.some((k) => CONDITIONS.find((d) => d.key === k)?.severe) && random() < 0.12) {
       r.conditions = r.conditions.filter((k) => !CONDITIONS.find((d) => d.key === k)?.severe);
       r.treated = false;
       r.health = clamp((r.health ?? 60) + 12);
@@ -160,7 +161,7 @@ export function tickRelatives(c: Character, world: WorldState): void {
     }
 
     // death
-    if (Math.random() < relativeDeathChance(age, r.health, r.conditions, !!r.treated, pandemic)) {
+    if (random() < relativeDeathChance(age, r.health, r.conditions, !!r.treated, pandemic)) {
       deaths.push([r, causeOfDeathFor(age, r.conditions)]);
       continue;
     }
@@ -168,7 +169,7 @@ export function tickRelatives(c: Character, world: WorldState): void {
     // neglect: a year with no contact lets the bond slip
     if (previousYearActivity(c, r) === 0 && r.status !== "estranged") {
       const drift = DRIFT[r.type] ?? 1;
-      const amount = Math.round(drift * (0.6 + Math.random() * 0.8));
+      const amount = Math.round(drift * (0.6 + random() * 0.8));
       const floor = ["mother", "father", "sibling", "child"].includes(r.type) ? 12 : 0;
       r.level = Math.max(floor, r.level - amount);
     }
@@ -183,8 +184,8 @@ export function tickRelatives(c: Character, world: WorldState): void {
     }
 
     // they repay what they owe you, in time
-    if ((r.ledger ?? 0) > 0 && age >= 18 && Math.random() < 0.12 + (["loyal", "generous", "patient"].some((t) => r.traits?.includes(t)) ? 0.08 : 0) - (["dramatic", "stubborn", "flirty"].some((t) => r.traits?.includes(t)) ? 0.06 : 0) - (r.rival ? 0.1 : 0)) {
-      const back = Math.max(10, Math.round(((r.ledger ?? 0) * (0.3 + Math.random() * 0.7)) / 10) * 10);
+    if ((r.ledger ?? 0) > 0 && age >= 18 && random() < 0.12 + (["loyal", "generous", "patient"].some((t) => r.traits?.includes(t)) ? 0.08 : 0) - (["dramatic", "stubborn", "flirty"].some((t) => r.traits?.includes(t)) ? 0.06 : 0) - (r.rival ? 0.1 : 0)) {
+      const back = Math.max(10, Math.round(((r.ledger ?? 0) * (0.3 + random() * 0.7)) / 10) * 10);
       const paid = Math.min(back, r.ledger ?? 0);
       r.ledger = (r.ledger ?? 0) - paid;
       if ((r.ledger ?? 0) <= 0) settle(r, "lent");
@@ -200,11 +201,11 @@ export function tickRelatives(c: Character, world: WorldState): void {
     if (r.status !== "estranged" && age >= 18) {
       const adult = !["mother", "father"].includes(r.type) || age < 66;
       const working = !!r.job && !["Retired", "Student"].includes(r.job);
-      if (age === 65 && working && Math.random() < 0.7) {
+      if (age === 65 && working && random() < 0.7) {
         r.job = "Retired";
         addNews(c, "retired", r, say(pick(NEWS.retired), r));
       } else if (age >= 20 && age < 65 && adult) {
-        const roll = Math.random();
+        const roll = random();
         if (roll < 0.03 && (working || r.job === "Between jobs")) {
           const job = pick(PERSON_JOBS);
           r.job = job;
@@ -235,7 +236,7 @@ export function tickRelatives(c: Character, world: WorldState): void {
     if (!requestQueued && c.age >= 18 && age >= 18 && c.money >= 200 && r.level >= 30 && !r.blocked && r.status === "active") {
       const eligible = ["friend", "sibling", "mother", "father", "child"].includes(r.type);
       const chance = 0.03 + ((r.wealth ?? 50) < 35 ? 0.03 : 0);
-      if (eligible && Math.random() < chance) {
+      if (eligible && random() < chance) {
         const amount = Math.max(100, Math.round((randomInt(200, 2500) * (1.6 - (r.wealth ?? 50) / 100)) / 50) * 50);
         queueDecision(c, { kind: "request", relId: r.id, data: { amount } });
         requestQueued = true;

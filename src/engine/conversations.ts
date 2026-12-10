@@ -5,6 +5,7 @@ import { SOCIAL_SCENES } from "../data/conversations/social";
 import { ageOf, uid } from "./people";
 import { clamp } from "./util";
 
+import { random } from "./rng";
 const SCENES: Scene[] = [...FAMILY_SCENES, ...SOCIAL_SCENES];
 
 export function categoryOf(r: Relationship): ConvCategory | null {
@@ -77,7 +78,7 @@ export function pickScene(c: Character, r: Relationship): Scene | undefined {
   const seen = r.seen ?? [];
   const fresh = all.filter((s) => !seen.includes(s.id));
   const pool = fresh.length > 0 ? fresh : all;
-  return pool[Math.floor(Math.random() * pool.length)];
+  return pool[Math.floor(random() * pool.length)];
 }
 
 export function hasScene(c: Character, r: Relationship): boolean {

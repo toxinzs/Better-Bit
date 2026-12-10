@@ -27,6 +27,7 @@ import {
   DOCTOR_COST,
 } from "../data/activities";
 
+import { random, nowMs } from "./rng";
 // Local relationship lookups, same reasoning as engine/relationships.ts's own
 // local hasPartner() - the engine doesn't import from data/events/helpers.ts
 // (that file is for event *content*, which imports the engine, not the other
@@ -134,7 +135,7 @@ export function applyVenue(c: Character, key: VenueKey): void {
     case "bar": {
       c.stats.happiness = clamp(c.stats.happiness + 5);
       c.stats.health = clamp(c.stats.health - 2);
-      const roughNight = Math.random() < 0.15;
+      const roughNight = random() < 0.15;
       if (roughNight) {
         c.stats.happiness = clamp(c.stats.happiness - 4);
         c.stats.health = clamp(c.stats.health - 3);
@@ -150,7 +151,7 @@ export function applyVenue(c: Character, key: VenueKey): void {
       c.yearLog.push("You danced the night away at the club.");
       break;
     case "casino": {
-      const win = Math.random() < 0.45;
+      const win = random() < 0.45;
       if (win) {
         const payout = Math.round((def.cost * randomInt(12, 30)) / 10);
         c.money += payout;
@@ -197,7 +198,7 @@ export function takeLesson(c: Character, key: LessonDef["key"]): void {
   }
   c.money -= def.cost;
   const skills = c.skills ?? {};
-  const breakthrough = Math.random() < 0.1;
+  const breakthrough = random() < 0.1;
   const gain = Math.round((randomInt(8, 15) + (breakthrough ? 5 : 0)) * talentMult(c, SKILL_TALENT[key] ?? "academic"));
   skills[key] = clamp((skills[key] ?? 0) + gain);
   c.skills = skills;
@@ -253,7 +254,7 @@ export function pursueDatingCandidate(c: Character, candidate: DatingCandidate):
     return;
   }
   const chance = clamp(0.3 + candidate.appeal / 150 + (c.social ? c.social.fame / 500 : 0), 0.2, 0.9);
-  const matched = Math.random() < chance;
+  const matched = random() < chance;
   if (matched) {
     addPerson(c, {
       type: "partner",
@@ -281,7 +282,7 @@ export function goOnBlindDate(c: Character): void {
   }
   const blindGender = randomGender();
   const name = randomCandidateName(c.originRegion, blindGender);
-  const goesWell = Math.random() < 0.45;
+  const goesWell = random() < 0.45;
   if (goesWell) {
     addPerson(c, { type: "partner", name, age: partnerAgeFor(c), gender: blindGender, level: 60 });
     c.stats.happiness = clamp(c.stats.happiness + 10);
@@ -311,7 +312,7 @@ function buildHookupProtectionEvent(partnered: boolean): LifeEvent {
 
   const resolve = (c: Character, useProtection: boolean): LifeEvent | undefined => {
     if (partnered) {
-      caught = Math.random() < 0.5;
+      caught = random() < 0.5;
       const p = partner(c);
       if (caught) {
         if (p) {
@@ -324,7 +325,7 @@ function buildHookupProtectionEvent(partnered: boolean): LifeEvent {
         c.stats.happiness = clamp(c.stats.happiness + 8);
       }
     } else {
-      messy = Math.random() < 0.25;
+      messy = random() < 0.25;
       c.stats.happiness = clamp(c.stats.happiness + (messy ? -2 : 6));
     }
 
@@ -332,7 +333,7 @@ function buildHookupProtectionEvent(partnered: boolean): LifeEvent {
     // fertility model as a partner (about 70% of the time the pairing is one
     // where conception is even possible)
     const me = playerParty(c);
-    const strangerBio = Math.random() < 0.7 ? (me.bio === "female" ? "male" : "female") : me.bio;
+    const strangerBio = random() < 0.7 ? (me.bio === "female" ? "male" : "female") : me.bio;
     const stranger: Party = {
       bio: strangerBio,
       age: Math.max(18, c.age + randomInt(-6, 6)),
@@ -341,7 +342,7 @@ function buildHookupProtectionEvent(partnered: boolean): LifeEvent {
       sterilized: false,
       onBC: false,
     };
-    if (canConceive(c, me, stranger) && Math.random() < conceptionChance(me, stranger, useProtection ? "condom" : "none")) {
+    if (canConceive(c, me, stranger) && random() < conceptionChance(me, stranger, useProtection ? "condom" : "none")) {
       const gender = strangerBio === "male" ? "male" : "female";
       const person = addPerson(c, { type: "ex", age: stranger.age, gender, level: 20, fields: { bio: strangerBio } });
       const carrier = me.bio === "female" ? "player" : "partner";
@@ -360,7 +361,7 @@ function buildHookupProtectionEvent(partnered: boolean): LifeEvent {
         : "No strings attached. Exactly what you needed.";
 
   return {
-    id: `hookup-protection-${Date.now()}`,
+    id: `hookup-protection-${nowMs()}`,
     minAge: 0,
     maxAge: 200,
     text: () => "Before anything happens...",
@@ -428,7 +429,7 @@ export function tryConception(c: Character, method: ConceptionMethod): void {
     return;
   }
   c.money -= def.cost;
-  const success = Math.random() < def.successChance;
+  const success = random() < def.successChance;
   if (success) {
     startPregnancy(c, {
       carrier: carrier.carrier,

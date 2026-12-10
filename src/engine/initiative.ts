@@ -7,6 +7,7 @@ import { changeStat } from "./stats";
 import { clamp, randomInt } from "./util";
 import { first, grudgeOf, hasMem, memOf, money, recordToTimeline, settle, tell } from "./personMemory";
 
+import { random } from "./rng";
 // People who start things (v2.14). Once a year, at most one person in your life comes to you
 // with something of their own: they want what you owe them, they're sore about something you did,
 // they're chasing a goal and need a hand, they're working against you, they have a scheme, or they
@@ -15,7 +16,7 @@ import { first, grudgeOf, hasMem, memOf, money, recordToTimeline, settle, tell }
 // events and are saved with the character.
 
 const rel = (c: Character, id?: string) => c.relationships.find((x) => x.id === id);
-const pick = <T,>(xs: T[]): T => xs[Math.floor(Math.random() * xs.length)];
+const pick = <T,>(xs: T[]): T => xs[Math.floor(random() * xs.length)];
 const adultAge = (c: Character, r: Relationship) => c.age - (r.bornOffset ?? c.age - 30);
 const stressUp = (c: Character, n: number) => {
   c.stress = clamp((c.stress ?? 25) + n);
@@ -39,7 +40,7 @@ function maybeSetGoal(c: Character, r: Relationship): void {
   if (r.goal || r.status === "estranged" || r.blocked) return;
   const age = adultAge(c, r);
   const options = GOALS.filter((g) => g.types.includes(r.type) && age >= g.minAge && age <= g.maxAge);
-  if (options.length === 0 || Math.random() > 0.05) return;
+  if (options.length === 0 || random() > 0.05) return;
   const weighted = options.flatMap((g) => Array(1 + (g.traits.some((t) => has(r, t)) ? 2 : 0)).fill(g) as GoalDef[]);
   const g = pick(weighted);
   const goal: PersonGoal = { kind: g.kind, since: c.age, years: randomInt(g.years[0], g.years[1]), text: pick(g.texts) };
@@ -56,13 +57,13 @@ function tickGoal(c: Character, r: Relationship): void {
   if (has(r, "stubborn") || has(r, "patient")) p += 0.05;
   if (has(r, "anxious")) p -= 0.05;
   r.goal = undefined;
-  if (Math.random() < p) {
+  if (random() < p) {
     r.wealth = clamp((r.wealth ?? 50) + 8);
     addNews(c, "milestone", r, `${n} did it: ${n} managed to ${g.text}.`, true);
     if (g.kind === "business") r.job = "Business owner";
     if (g.kind === "career") r.job = "Manager";
     if (g.stake) {
-      const payout = Math.round((g.stake * (1.3 + Math.random() * 1.5)) / 10) * 10;
+      const payout = Math.round((g.stake * (1.3 + random() * 1.5)) / 10) * 10;
       c.money += payout;
       c.yearLog.push(`${n}'s plan worked out. Your ${money(g.stake)} stake paid ${money(payout)}.`);
       tell(r, c.age, "backed_paid", `You backed them and it paid off.`, 3);
@@ -127,10 +128,10 @@ export function tickMinds(c: Character): void {
 
     // rivals keep it up, then it fades
     if (r.rival) {
-      if (c.age - r.rival.since >= 5 && Math.random() < 0.3) {
+      if (c.age - r.rival.since >= 5 && random() < 0.3) {
         r.rival = undefined;
         c.yearLog.push(`Whatever it was between you and ${n} has quietly burned out.`);
-      } else if (Math.random() < 0.45) {
+      } else if (random() < 0.45) {
         r.level = clamp(r.level - 2);
         if (r.type === "coworker" && c.job) c.job.rapport = clamp((c.job.rapport ?? 50) - 2);
         c.yearLog.push(`${n} is still working against you. ${r.rival.why}`);
@@ -156,37 +157,37 @@ export function tickMinds(c: Character): void {
   // they want what they're owed
   for (const r of live) {
     const owing = memOf(r, "owing");
-    if ((r.ledger ?? 0) < -100 && owing && c.age - owing.age >= 1 && Math.random() < 0.45 && !queued(c, "pCollect", r.id)) return start("pCollect", r);
+    if ((r.ledger ?? 0) < -100 && owing && c.age - owing.age >= 1 && random() < 0.45 && !queued(c, "pCollect", r.id)) return start("pCollect", r);
   }
   // you're still waiting on theirs
   for (const r of live) {
     const lent = memOf(r, "lent");
-    if ((r.ledger ?? 0) > 150 && lent && c.age - lent.age >= 3 && Math.random() < 0.3) return start("pDeadbeat", r);
+    if ((r.ledger ?? 0) > 150 && lent && c.age - lent.age >= 3 && random() < 0.3) return start("pDeadbeat", r);
   }
   // they haven't let something go
   for (const r of live) {
     const g = grudgeOf(r, c.age);
-    if (g && g.kind !== "owing" && g.kind !== "stiffed" && r.level >= 25 && c.age - g.age >= 1 && Math.random() < 0.2 && !queued(c, "pGrudge", r.id)) {
+    if (g && g.kind !== "owing" && g.kind !== "stiffed" && r.level >= 25 && c.age - g.age >= 1 && random() < 0.2 && !queued(c, "pGrudge", r.id)) {
       g.raised = c.age;
       return start("pGrudge", r, { kind: g.kind });
     }
   }
   // a goal they want help with
   for (const r of live) {
-    if (r.goal && !r.goal.asked && r.level >= 35 && adultAge(c, r) >= 18 && Math.random() < 0.7) return start("pGoalAsk", r);
+    if (r.goal && !r.goal.asked && r.level >= 35 && adultAge(c, r) >= 18 && random() < 0.7) return start("pGoalAsk", r);
   }
   // the unprompted ones
   const adults = live.filter((r) => adultAge(c, r) >= 18 && c.age >= 18);
   const rivalPool = adults.filter((r) => !r.rival && ["coworker", "friend"].includes(r.type) && (r.level < 40 || ["competitive", "dramatic", "grumpy"].some((t) => has(r, t))) && r.level < 60);
-  if (rivalPool.length && !people.some((r) => r.rival) && Math.random() < 0.03) {
+  if (rivalPool.length && !people.some((r) => r.rival) && random() < 0.03) {
     const r = pick(rivalPool);
     r.rival = { since: c.age, why: pick(RIVAL_WHY[r.type] ?? RIVAL_WHY.friend) };
     return start("pRival", r);
   }
   const schemePool = adults.filter((r) => r.level >= 40 && ["friend", "sibling", "coworker"].includes(r.type) && ["adventurous", "dramatic", "competitive", "flirty", "frugal"].some((t) => has(r, t)));
-  if (schemePool.length && Math.random() < 0.05) return start("pScheme", pick(schemePool), { scheme: randomInt(0, SCHEMES.length - 1) });
+  if (schemePool.length && random() < 0.05) return start("pScheme", pick(schemePool), { scheme: randomInt(0, SCHEMES.length - 1) });
   const introPool = adults.filter((r) => r.level >= 55 && (r.favor ?? 50) >= 50 && ["friend", "sibling", "coworker"].includes(r.type));
-  if (introPool.length && Math.random() < 0.1) return start("pIntro", pick(introPool), { kind: randomInt(0, 1) });
+  if (introPool.length && random() < 0.1) return start("pIntro", pick(introPool), { kind: randomInt(0, 1) });
 }
 
 const RIVAL_WHY: Record<string, string[]> = {
@@ -207,7 +208,7 @@ function dodge(c: Character, r: Relationship, strikes: number): string {
   if ((r.owedStrikes ?? 0) >= 3) {
     r.status = "estranged";
     r.level = Math.min(r.level, 8);
-    for (const o of c.relationships) if (o.alive && o.id !== r.id && ["friend", "coworker"].includes(o.type) && o.level > 20 && Math.random() < 0.4) o.level = clamp(o.level - 3);
+    for (const o of c.relationships) if (o.alive && o.id !== r.id && ["friend", "coworker"].includes(o.type) && o.level > 20 && random() < 0.4) o.level = clamp(o.level - 3);
     addNews(c, "breakup", r, `${first(r)} has stopped speaking to you over the money.`, true);
     recordToTimeline(c, r, "estranged_debt", `${first(r)} cut you off over an unpaid debt.`, "Money", c.memories?.find((m) => m.kind === "lent_money")?.id);
     return ` ${first(r)} has had enough. They won't return your calls any more, and people are hearing about it.`;
@@ -253,7 +254,7 @@ registerDecision("pCollect", (c, _w, d) => {
       sublabel: "Buy some time",
       effect: (cc) => {
         const rr = rel(cc, d.relId) ?? r;
-        if (Math.random() < 0.5 + (rr.level - 40) / 200) {
+        if (random() < 0.5 + (rr.level - 40) / 200) {
           rr.level = clamp(rr.level - 1);
           result = `${n} sighed. "Okay. But soon."`;
         } else {
@@ -323,8 +324,8 @@ registerDecision("pDeadbeat", (c, _w, d) => {
       effect: (cc) => {
         const rr = rel(cc, d.relId) ?? r;
         const p = clamp(0.35 + rr.level / 250 + (rr.favor ?? 50) / 300 + ((rr.wealth ?? 50) - 40) / 300, 0.15, 0.85);
-        if (Math.random() < p) {
-          const back = Math.random() < 0.6 ? owed : rounded(owed / 2, 10);
+        if (random() < p) {
+          const back = random() < 0.6 ? owed : rounded(owed / 2, 10);
           rr.ledger = Math.max(0, (rr.ledger ?? 0) - back);
           cc.money += back;
           if ((rr.ledger ?? 0) === 0) settle(rr, "lent");
@@ -342,7 +343,7 @@ registerDecision("pDeadbeat", (c, _w, d) => {
       tone: "danger",
       effect: (cc) => {
         const rr = rel(cc, d.relId) ?? r;
-        if (Math.random() < 0.45) {
+        if (random() < 0.45) {
           rr.ledger = 0;
           cc.money += owed;
           rr.level = clamp(rr.level - 10);
@@ -401,7 +402,7 @@ registerDecision("pGrudge", (c, _w, d) => {
       label: "Explain what was going on",
       effect: (cc) => {
         const rr = rel(cc, d.relId) ?? r;
-        if (Math.random() < 0.55 + (rr.favor ?? 50) / 400) {
+        if (random() < 0.55 + (rr.favor ?? 50) / 400) {
           settle(rr, kind);
           rr.level = clamp(rr.level + 4);
           result = `${n} listened. "I didn't know that. Okay. It still hurt, but okay."`;
@@ -523,7 +524,7 @@ registerDecision("pGoalAsk", (c, _w, d) => {
       effect: (cc) => {
         const rr = rel(cc, d.relId) ?? r;
         if (rr.goal) rr.goal.help = "backed";
-        const worked = Math.random() < 0.35 + (cc.network ?? 0) / 150;
+        const worked = random() < 0.35 + (cc.network ?? 0) / 150;
         rr.level = clamp(rr.level + (worked ? 6 : 3));
         tell(rr, cc.age, "helped", `You put in a good word when they needed one.`, 2);
         result = worked ? `Your word carried weight. ${n} got a real opening out of it.` : `You made a couple of calls. It didn't go anywhere, but ${n} knows you tried.`;
@@ -585,7 +586,7 @@ registerDecision("pRival", (c, _w, d) => {
       label: "Confront them",
       effect: (cc) => {
         const rr = rel(cc, d.relId) ?? r;
-        if (Math.random() < 0.4 + social * 0.3) {
+        if (random() < 0.4 + social * 0.3) {
           cool(cc, rr);
           rr.level = clamp(rr.level + 4);
           result = `You cornered ${n} and said it straight. ${n} backed down, and the air cleared.`;
@@ -604,7 +605,7 @@ registerDecision("pRival", (c, _w, d) => {
       sublabel: "Do your job, ignore them",
       effect: (cc) => {
         const rr = rel(cc, d.relId) ?? r;
-        if (Math.random() < 0.4) {
+        if (random() < 0.4) {
           cool(cc, rr);
           result = `You kept your head down and carried on. ${n} ran out of steam.`;
         } else {
@@ -620,7 +621,7 @@ registerDecision("pRival", (c, _w, d) => {
       sublabel: "Coffee, on you",
       effect: (cc) => {
         const rr = rel(cc, d.relId) ?? r;
-        if (Math.random() < 0.5 + rr.level / 300) {
+        if (random() < 0.5 + rr.level / 300) {
           cool(cc, rr);
           rr.level = clamp(rr.level + 12);
           result = `You bought ${n} a coffee and cleared the air. It turned out ${fillTokens("{he}", r)} was as sick of it as you were.`;
@@ -637,7 +638,7 @@ registerDecision("pRival", (c, _w, d) => {
       tone: "danger",
       effect: (cc) => {
         const rr = rel(cc, d.relId) ?? r;
-        if (Math.random() < 0.5) {
+        if (random() < 0.5) {
           rr.level = clamp(rr.level - 12);
           rr.rival = { since: cc.age, why: "It's personal now." };
           changeStat(cc, "happiness", 2, "Getting your own back");
@@ -683,18 +684,18 @@ registerDecision("pScheme", (c, _w, d) => {
       effect: (cc) => {
         const rr = rel(cc, d.relId) ?? r;
         cc.money = Math.max(0, cc.money - stake);
-        const roll = Math.random();
+        const roll = random();
         const base = stake > 0 ? stake : Math.max(400, Math.round((cc.job?.salary ?? 24000) * 0.1));
         if (roll < s.win) {
-          const gain = Math.round((base * (s.payout[0] + Math.random() * (s.payout[1] - s.payout[0]))) / 10) * 10 + (stake > 0 ? 0 : 0);
-          const back = stake > 0 ? gain : Math.round((base * (0.4 + Math.random())) / 10) * 10;
+          const gain = Math.round((base * (s.payout[0] + random() * (s.payout[1] - s.payout[0]))) / 10) * 10 + (stake > 0 ? 0 : 0);
+          const back = stake > 0 ? gain : Math.round((base * (0.4 + random())) / 10) * 10;
           cc.money += back;
           rr.level = clamp(rr.level + 8);
           tell(rr, cc.age, "scheme_in", `You got involved in their scheme. It's your shared secret now.`, 1);
           result = `${s.winLine} You made ${money(back)}. ${n} grinned. "Told you."`;
         } else if (roll < s.win + s.bust && s.bustLine) {
           rr.level = clamp(rr.level - 4);
-          if (Math.random() < 0.5) {
+          if (random() < 0.5) {
             cc.criminalRecord = true;
             cc.recordCleanYears = 0;
             const fine = Math.min(cc.money, rounded(base, 50));
@@ -732,7 +733,7 @@ registerDecision("pScheme", (c, _w, d) => {
       label: "Tell them it's a bad idea",
       effect: (cc) => {
         const rr = rel(cc, d.relId) ?? r;
-        if (Math.random() < 0.5) {
+        if (random() < 0.5) {
           rr.level = clamp(rr.level + 3);
           tell(rr, cc.age, "scheme_out", `You talked them out of something stupid.`, 1);
           result = `You laid out all the ways it could go wrong. ${n} thought about it, and dropped the plan. "Maybe you're right."`;

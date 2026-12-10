@@ -9,6 +9,7 @@ import { addictionOf, hooked, isHooked, quit, use } from "../../engine/addiction
 import { activeHobbies } from "../../engine/hobbies";
 import { hobbyDef, HOBBIES } from "../hobbies";
 
+import { random } from "../../engine/rng";
 // Body, habits, hobbies and the mind: what comes up when you look after (or
 // don't look after) yourself.
 
@@ -68,7 +69,7 @@ export const BODY_EVENTS: LifeEvent[] = [
   { id: "weight-milestone", minAge: 18, maxAge: 80, weight: 1.5, condition: (c) => (c.bmi ?? 23) < 25 && c.routine !== "none" && c.diet !== "junk", autoEffect: (c) => { changeStat(c, "happiness", 3, "Reaching your goal"); changeStat(c, "looks", 1, "Looking good"); }, text: () => "You stepped on the scales and saw a number you've been chasing for years." },
   { id: "kid-sports-day", minAge: 6, maxAge: 12, weight: 1.6, text: () => "It's sports day, and the whole school is out on the field.",
     choices: [
-      { label: "Race with everything you've got", effect: (c) => { const win = Math.random() < 0.25 + ((c.talents?.athletic ?? 50) - 40) / 200; changeStat(c, "happiness", win ? 6 : 1, win ? "Winning" : "Trying hard"); c.fitness = clamp((c.fitness ?? 50) + 2); }, resultText: (c) => (c.stats.happiness > 0 ? "You crossed the line gasping and laughing." : "") },
+      { label: "Race with everything you've got", effect: (c) => { const win = random() < 0.25 + ((c.talents?.athletic ?? 50) - 40) / 200; changeStat(c, "happiness", win ? 6 : 1, win ? "Winning" : "Trying hard"); c.fitness = clamp((c.fitness ?? 50) + 2); }, resultText: (c) => (c.stats.happiness > 0 ? "You crossed the line gasping and laughing." : "") },
       { label: "Cheer from the side", effect: (c) => { changeStat(c, "happiness", 2, "Cheering friends"); }, resultText: () => "You were the loudest one there." },
     ] },
 ];
@@ -81,7 +82,7 @@ export const ADDICTION_EVENTS: LifeEvent[] = [
     ] },
   { id: "teen-party-drinks", minAge: 14, maxAge: 20, weight: 1.6, condition: (c) => c.age < drinkAge(c), text: () => "There's alcohol at the party, and everyone's passing it around.",
     choices: [
-      { label: "Have a few", effect: (c) => { changeStat(c, "happiness", 3, "A party"); changeStat(c, "health", -1, "Underage drinking"); const p = parent(c); if (p && Math.random() < 0.3) { p.level = clamp(p.level - 6); c.yearLog.push("Your parents found out."); } if (Math.random() < 0.15) { const a = addictionOf(c, "alcohol"); if (a) a.level = clamp(a.level + 6); else (c.addictions ??= []).push({ key: "alcohol", level: 6, since: c.age }); } }, resultText: () => "You woke up with a pounding head and a lot of questions." },
+      { label: "Have a few", effect: (c) => { changeStat(c, "happiness", 3, "A party"); changeStat(c, "health", -1, "Underage drinking"); const p = parent(c); if (p && random() < 0.3) { p.level = clamp(p.level - 6); c.yearLog.push("Your parents found out."); } if (random() < 0.15) { const a = addictionOf(c, "alcohol"); if (a) a.level = clamp(a.level + 6); else (c.addictions ??= []).push({ key: "alcohol", level: 6, since: c.age }); } }, resultText: () => "You woke up with a pounding head and a lot of questions." },
       { label: "Stick to soft drinks", effect: (c) => { changeStat(c, "smarts", 1, "Good judgement"); }, resultText: () => "You got a lift home from someone who'd had a lot more." },
       { label: "Leave early", effect: (c) => { c.conduct = clamp((c.conduct ?? 80) + 2); }, resultText: () => "Nobody noticed you'd gone." },
     ] },
@@ -169,7 +170,7 @@ export const HOBBY_EVENTS: LifeEvent[] = [
     ] },
   { id: "hobby-competition-invite", minAge: 10, maxAge: 70, weight: 1.3, condition: (c) => Object.values(c.hobbies ?? {}).some((h) => h.active && h.level >= 35), text: () => "You've been asked to take part in a local competition.",
     choices: [
-      { label: "Enter", effect: (c) => { const k = activeHobbies(c).find((x) => c.hobbies![x].level >= 35); if (k) { const win = Math.random() < 0.4; c.hobbies![k].level = clamp(c.hobbies![k].level + (win ? 4 : 2)); changeStat(c, "happiness", win ? 5 : 1, win ? "Winning" : "Taking part"); c.yearLog.push(win ? "You won!" : "You didn't win, but you were in the mix."); } }, resultText: () => "The nerves were half the fun." },
+      { label: "Enter", effect: (c) => { const k = activeHobbies(c).find((x) => c.hobbies![x].level >= 35); if (k) { const win = random() < 0.4; c.hobbies![k].level = clamp(c.hobbies![k].level + (win ? 4 : 2)); changeStat(c, "happiness", win ? 5 : 1, win ? "Winning" : "Taking part"); c.yearLog.push(win ? "You won!" : "You didn't win, but you were in the mix."); } }, resultText: () => "The nerves were half the fun." },
       { label: "Decline", effect: () => {}, resultText: () => "Not this time." },
     ] },
   { id: "kid-talent-spotted", minAge: 6, maxAge: 14, weight: 1.4, condition: hasHobby, autoEffect: (c) => { const k = activeHobbies(c)[0]; if (k) c.hobbies![k].level = clamp(c.hobbies![k].level + 5); changeStat(c, "happiness", 3, "Being noticed"); }, text: () => "A teacher noticed how much effort you put into your hobby, and told your parents you had real promise." },

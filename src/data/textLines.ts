@@ -1,11 +1,12 @@
+import { random } from "../engine/rng";
 export type ExchangePair = { them: string; you: string };
 
 export function randomLine(pool: string[]): string {
-  return pool[Math.floor(Math.random() * pool.length)];
+  return pool[Math.floor(random() * pool.length)];
 }
 
 export function randomExchange(pool: ExchangePair[]): ExchangePair {
-  return pool[Math.floor(Math.random() * pool.length)];
+  return pool[Math.floor(random() * pool.length)];
 }
 
 export const EX_TEXT_OPENERS: string[] = [

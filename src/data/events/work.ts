@@ -12,6 +12,7 @@ import { toggleUnion } from "../../engine/career";
 import { companyFor } from "../companies";
 import { getRegion } from "../regions";
 
+import { random } from "../../engine/rng";
 // Working life, running a business and money's little dramas.
 
 const money = (n: number) => `$${Math.round(n).toLocaleString()}`;
@@ -34,7 +35,7 @@ export const WORK_EVENTS: LifeEvent[] = [
     condition: (c) => employed(c) && boss(c) < 60,
     text: () => "Your manager has a habit of belittling people in meetings, and today it was your turn.",
     choices: [
-      { label: "Take it to HR", effect: (c) => { if (Math.random() < 0.5) { bump(c, 6); changeStat(c, "happiness", 3, "Being heard"); } else { bump(c, -10); changeStat(c, "happiness", -4, "Retaliation"); } }, resultText: () => "You wrote everything down and booked a meeting." },
+      { label: "Take it to HR", effect: (c) => { if (random() < 0.5) { bump(c, 6); changeStat(c, "happiness", 3, "Being heard"); } else { bump(c, -10); changeStat(c, "happiness", -4, "Retaliation"); } }, resultText: () => "You wrote everything down and booked a meeting." },
       { label: "Keep your head down", effect: (c) => { c.stress = clamp((c.stress ?? 25) + 8); changeStat(c, "happiness", -4, "A miserable boss"); }, resultText: () => "You've stopped speaking in meetings." },
       { label: "Start job hunting", effect: (c) => { c.network = clamp((c.network ?? 0) + 5); changeStat(c, "happiness", 1, "A plan"); }, resultText: () => "Your CV got a long-overdue update." },
     ],
@@ -70,7 +71,7 @@ export const WORK_EVENTS: LifeEvent[] = [
     text: (c) => `A headhunter calls: a rival firm wants a ${c.job?.baseTitle ?? "someone like you"} with your track record, at a better salary.`,
     choices: [
       { label: "Take the job", effect: (c, world) => { const j = c.job; if (!j) return; j.salary = Math.round(j.salary * 1.18); j.company = companyFor(j.field ?? "Office & Admin", c.originRegion, `${c.avatarSeed ?? 0}|${c.age}|hh`, j.title); j.rapport = 50; j.since = c.age; j.perf = 60; (c.jobHistory ??= []).push({ title: j.title, company: j.company.name, from: c.age, to: -1 }); refreshCoworkers(c); c.yearLog.push(`You moved to ${j.company.name} on ${money(salaryNow(c, world))} a year.`); }, resultText: () => "New badge, new desk, new coffee machine." },
-      { label: "Use it to negotiate a raise", effect: (c) => { const j = c.job; if (j && Math.random() < 0.6) { j.salary = Math.round(j.salary * (1.08 + Math.random() * 0.06)); c.yearLog.push("Your employer matched enough to keep you."); } else bump(c, -4); }, resultText: () => "You sat across the table and quietly named a number." },
+      { label: "Use it to negotiate a raise", effect: (c) => { const j = c.job; if (j && random() < 0.6) { j.salary = Math.round(j.salary * (1.08 + random() * 0.06)); c.yearLog.push("Your employer matched enough to keep you."); } else bump(c, -4); }, resultText: () => "You sat across the table and quietly named a number." },
       { label: "Not interested", effect: (c) => { bump(c, 2); }, resultText: () => "Loyalty has its own rewards." },
     ],
   },
@@ -96,7 +97,7 @@ export const WORK_EVENTS: LifeEvent[] = [
     text: () => "It's the company's end-of-year party. There's an open bar and your boss is holding court.",
     choices: [
       { label: "Mingle and stay sensible", effect: (c) => { bump(c, 5); c.network = clamp((c.network ?? 0) + 3); changeStat(c, "happiness", 2, "A good night out"); }, resultText: () => "You remembered everyone's name." },
-      { label: "Make a night of it", effect: (c) => { if (Math.random() < 0.4) { bump(c, -10); changeStat(c, "happiness", -3, "A regrettable night"); } else { bump(c, 3); changeStat(c, "happiness", 4, "A great night"); } }, resultText: () => "The photos are already in the group chat." },
+      { label: "Make a night of it", effect: (c) => { if (random() < 0.4) { bump(c, -10); changeStat(c, "happiness", -3, "A regrettable night"); } else { bump(c, 3); changeStat(c, "happiness", 4, "A great night"); } }, resultText: () => "The photos are already in the group chat." },
       { label: "Slip out early", effect: (c) => { bump(c, -1); }, resultText: () => "Nobody noticed. Probably." },
     ],
   },
@@ -194,7 +195,7 @@ export const WORK_EVENTS: LifeEvent[] = [
     condition: (c) => employed(c) && c.job?.company?.size !== "Small business",
     text: (c) => `You've come across proof that ${c.job?.company?.name ?? "your employer"} is cutting corners in a way that could hurt people.`,
     choices: [
-      { label: "Blow the whistle", effect: (c, world) => { changeStat(c, "happiness", 5, "Doing the right thing"); if (Math.random() < 0.45) { c.yearLog.push("You were pushed out for it."); loseJob(c, "fired", world); } else bump(c, -12); }, resultText: () => "It got very quiet in the office." },
+      { label: "Blow the whistle", effect: (c, world) => { changeStat(c, "happiness", 5, "Doing the right thing"); if (random() < 0.45) { c.yearLog.push("You were pushed out for it."); loseJob(c, "fired", world); } else bump(c, -12); }, resultText: () => "It got very quiet in the office." },
       { label: "Keep quiet", effect: (c) => { changeStat(c, "happiness", -5, "A guilty conscience"); }, resultText: () => "You sleep worse." },
     ],
   },
@@ -214,7 +215,7 @@ export const WORK_EVENTS: LifeEvent[] = [
     maxAge: 80,
     weight: 1.6,
     condition: (c) => !!biz(c),
-    autoEffect: (c) => { if (c.business) { const good = Math.random() < 0.65; c.business.rep = clamp(c.business.rep + (good ? 12 : -12)); c.yearLog.push(good ? "A glowing review went viral." : "A furious review went viral."); } },
+    autoEffect: (c) => { if (c.business) { const good = random() < 0.65; c.business.rep = clamp(c.business.rep + (good ? 12 : -12)); c.yearLog.push(good ? "A glowing review went viral." : "A furious review went viral."); } },
     text: (c) => `Something someone posted about ${c.business?.name} was shared all over town.`,
   },
   {
@@ -227,7 +228,7 @@ export const WORK_EVENTS: LifeEvent[] = [
     choices: [
       { label: "Absorb it", effect: (c) => { if (c.business) c.business.reserve -= Math.round(5000 * scale(c)); }, resultText: () => "Margins shrank, customers noticed nothing." },
       { label: "Pass it on to customers", effect: (c) => { if (c.business) c.business.rep = clamp(c.business.rep - 6); }, resultText: () => "Some grumbling, but they stayed." },
-      { label: "Find a new supplier", effect: (c) => { if (c.business) { c.business.reserve -= Math.round(1500 * scale(c)); c.business.rep = clamp(c.business.rep + (Math.random() < 0.5 ? 3 : -3)); } }, resultText: () => "Two weeks of phone calls." },
+      { label: "Find a new supplier", effect: (c) => { if (c.business) { c.business.reserve -= Math.round(1500 * scale(c)); c.business.rep = clamp(c.business.rep + (random() < 0.5 ? 3 : -3)); } }, resultText: () => "Two weeks of phone calls." },
     ],
   },
   {
@@ -250,7 +251,7 @@ export const WORK_EVENTS: LifeEvent[] = [
     condition: (c) => !!biz(c) && (c.business?.rep ?? 0) >= 50,
     text: (c) => `A large customer wants to place a big, exclusive order with ${c.business?.name}.`,
     choices: [
-      { label: "Take the deal", effect: (c) => { if (c.business) { c.business.reserve += Math.round(9000 * scale(c) * (0.8 + Math.random() * 0.8)); c.business.rep = clamp(c.business.rep + 4); c.stress = clamp((c.stress ?? 25) + 6); } }, resultText: () => "A busy, very profitable few months." },
+      { label: "Take the deal", effect: (c) => { if (c.business) { c.business.reserve += Math.round(9000 * scale(c) * (0.8 + random() * 0.8)); c.business.rep = clamp(c.business.rep + 4); c.stress = clamp((c.stress ?? 25) + 6); } }, resultText: () => "A busy, very profitable few months." },
       { label: "Decline; you'd be too dependent", effect: (c) => { changeStat(c, "smarts", 1, "Caution"); }, resultText: () => "Slow and steady." },
     ],
   },
@@ -274,7 +275,7 @@ export const WORK_EVENTS: LifeEvent[] = [
     condition: (c) => ["foodtruck", "cafe", "farm", "salon", "gym"].includes(c.business?.type ?? ""),
     text: () => "An inspector turns up unannounced.",
     choices: [
-      { label: "Everything is in order", effect: (c) => { if (c.business) { const ok = c.business.rep > 40 && Math.random() < 0.7; if (ok) c.business.rep = clamp(c.business.rep + 4); else { c.business.reserve -= Math.round(2500 * scale(c)); c.business.rep = clamp(c.business.rep - 8); } } }, resultText: (c) => (c.business && c.business.rep >= 45 ? "You passed with a compliment." : "A fine and a public notice.") },
+      { label: "Everything is in order", effect: (c) => { if (c.business) { const ok = c.business.rep > 40 && random() < 0.7; if (ok) c.business.rep = clamp(c.business.rep + 4); else { c.business.reserve -= Math.round(2500 * scale(c)); c.business.rep = clamp(c.business.rep - 8); } } }, resultText: (c) => (c.business && c.business.rep >= 45 ? "You passed with a compliment." : "A fine and a public notice.") },
     ],
   },
   {
@@ -335,7 +336,7 @@ export const WORK_EVENTS: LifeEvent[] = [
     weight: 0.8,
     text: () => "The jackpot's enormous this week and the queue at the shop is out the door.",
     choices: [
-      { label: "Buy a ticket", effect: (c) => { const cost = Math.max(2, Math.round(5 * scale(c))); c.money -= cost; if (Math.random() < 0.004) { const win = Math.round(1500000 * scale(c)); c.money += win; c.yearLog.push(`You won the lottery: ${money(win)}!`); c.fullLog.push({ age: c.age, text: "You won the lottery." }); changeStat(c, "happiness", 25, "Winning the lottery"); } else if (Math.random() < 0.06) { const small = Math.round(60 * scale(c)); c.money += small; } }, resultText: () => "You checked the numbers with a hopeful heart."},
+      { label: "Buy a ticket", effect: (c) => { const cost = Math.max(2, Math.round(5 * scale(c))); c.money -= cost; if (random() < 0.004) { const win = Math.round(1500000 * scale(c)); c.money += win; c.yearLog.push(`You won the lottery: ${money(win)}!`); c.fullLog.push({ age: c.age, text: "You won the lottery." }); changeStat(c, "happiness", 25, "Winning the lottery"); } else if (random() < 0.06) { const small = Math.round(60 * scale(c)); c.money += small; } }, resultText: () => "You checked the numbers with a hopeful heart."},
       { label: "Don't bother", effect: () => {}, resultText: () => "You know the odds." },
     ],
   },
@@ -360,7 +361,7 @@ export const WORK_EVENTS: LifeEvent[] = [
     text: (c) => `The tax office in ${getRegion(c.originRegion).label} wants to check your return.`,
     choices: [
       { label: "Hire an accountant", effect: (c) => { c.money -= Math.round(900 * scale(c)); }, resultText: () => "Costly, but it was clean." },
-      { label: "Handle it yourself", effect: (c) => { if (Math.random() < 0.4) { c.money -= Math.round(2500 * scale(c)); changeStat(c, "happiness", -4, "A tax penalty"); } else changeStat(c, "smarts", 1, "Paperwork survived"); }, resultText: () => "You found a lot of old receipts." },
+      { label: "Handle it yourself", effect: (c) => { if (random() < 0.4) { c.money -= Math.round(2500 * scale(c)); changeStat(c, "happiness", -4, "A tax penalty"); } else changeStat(c, "smarts", 1, "Paperwork survived"); }, resultText: () => "You found a lot of old receipts." },
     ],
   },
   {

@@ -9,6 +9,7 @@ import { refreshCoworkers } from "./people";
 import { addictionPerfPenalty } from "./addiction";
 import type { Requirement } from "./jobs";
 
+import { random } from "./rng";
 const money = (n: number) => `$${Math.round(n).toLocaleString()}`;
 const hasDegree = (c: Character) => c.hasCollegeDegree || (c.degrees ?? []).length > 0;
 
@@ -199,7 +200,7 @@ export function askForRaise(c: Character, world: WorldState): boolean {
   if (!j || j.kind !== "fulltime" || c.raiseAsked === c.age) return false;
   c.raiseAsked = c.age;
   const p = clamp(0.12 + ((j.perf ?? 50) - 55) / 90 + (j.rapport ?? 50) / 400 + ((c.talents?.verbal ?? 50) - 50) / 400 + (c.network ?? 0) / 600, 0.03, 0.75) * (hasActiveCondition(world, "recession") ? 0.5 : 1);
-  if (Math.random() < p) {
+  if (random() < p) {
     const pct = randomInt(3, 7);
     j.salary = Math.round(j.salary * (1 + pct / 100));
     j.rapport = clamp((j.rapport ?? 50) + 3);
@@ -221,7 +222,7 @@ export function askForPromotion(c: Character, world: WorldState): boolean {
   c.promoAsked = c.age;
   const yearsOk = yearsInRole(c) >= (MIN_YEARS[j.rung ?? 0] ?? 3) - 1;
   const p = yearsOk ? clamp(0.1 + ((j.perf ?? 50) - 60) / 70 + (c.network ?? 0) / 400 + (j.rapport ?? 50) / 500, 0.03, 0.7) : 0.03;
-  if (Math.random() < p) promote(c);
+  if (random() < p) promote(c);
   else {
     j.rapport = clamp((j.rapport ?? 50) - 6);
     c.yearLog.push("You made your case for a promotion. They said you weren't ready yet.");
@@ -325,9 +326,9 @@ export function tickCareer(c: Character, world: WorldState): void {
 
   // how did the year go?
   const target = perfTarget(c);
-  const perf = clamp((j.perf ?? 55) + (target - (j.perf ?? 55)) * 0.55 + (Math.random() + Math.random() - 1) * 8);
+  const perf = clamp((j.perf ?? 55) + (target - (j.perf ?? 55)) * 0.55 + (random() + random() - 1) * 8);
   j.perf = perf;
-  j.rapport = clamp((j.rapport ?? 50) + (perf - 55) / 20 + (Math.random() - 0.5) * 4);
+  j.rapport = clamp((j.rapport ?? 50) + (perf - 55) / 20 + (random() - 0.5) * 4);
   if (c.workMode === "grind") {
     c.stress = clamp((c.stress ?? 25) + 8);
     changeStat(c, "health", -1.5, "Overwork");
@@ -351,7 +352,7 @@ export function tickCareer(c: Character, world: WorldState): void {
     note = `${raise}% raise`;
   }
   if (BONUS_FIELDS.includes(field) && perf >= 70 && !recession) {
-    const bonus = Math.round(gross * (0.04 + Math.random() * 0.08) * ((perf - 60) / 30));
+    const bonus = Math.round(gross * (0.04 + random() * 0.08) * ((perf - 60) / 30));
     if (bonus > 0) {
       c.money += bonus;
       note += `${note ? ", " : ""}${money(bonus)} bonus`;
@@ -362,7 +363,7 @@ export function tickCareer(c: Character, world: WorldState): void {
 
   // a promotion, if you've earned one
   const promo = promoCheck(c, world);
-  if (promo.eligible && Math.random() < 0.5 + (c.network ?? 0) / 400 + (j.rapport ?? 50) / 500) promote(c);
+  if (promo.eligible && random() < 0.5 + (c.network ?? 0) / 400 + (j.rapport ?? 50) / 500) promote(c);
 
   // trouble
   if (perf < 32) {
@@ -384,7 +385,7 @@ export function tickCareer(c: Character, world: WorldState): void {
   let p = 0.012 + (recession ? 0.05 : 0) - (boom ? 0.01 : 0) + (perf < 50 ? 0.03 : 0) - Math.min(0.02, yearsInRole(c) * 0.004);
   p *= size === "Small business" ? 1.4 : size === "Corporation" ? 0.85 : 1;
   if (c.inUnion) p *= 0.4;
-  if (Math.random() < Math.max(0, p)) {
+  if (random() < Math.max(0, p)) {
     c.yearLog.push(`${j.company?.name ?? "Your employer"} announced redundancies and your role was one of them.`);
     loseJob(c, "laidoff", world);
   }

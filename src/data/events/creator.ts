@@ -7,6 +7,7 @@ import { addFollowers, friendOf, leak } from "../../engine/creatorPlay";
 import { platformDef } from "../social";
 import { partner, mother, father } from "./helpers";
 
+import { random } from "../../engine/rng";
 // Life as someone people watch: starting out, the algorithm, the comments, brands, fans,
 // trolls, burnout, and the day it all goes wrong. Most need a channel; a few find you first.
 
@@ -93,7 +94,7 @@ export const CREATOR_EVENTS: LifeEvent[] = [
     condition: (c) => creator(c) && (biggest(c)?.followers ?? 0) >= 150,
     text: () => "Your first proper hate comment. Three sentences, all of them personal, from someone with no profile picture.",
     choices: [
-      { label: "Reply with a joke", effect: (c) => { if (Math.random() < 0.5) { img(c, 3); gain(c, 0.02, 20); } else { img(c, -2); stress(c, 3); } }, resultText: () => "It could have gone either way." },
+      { label: "Reply with a joke", effect: (c) => { if (random() < 0.5) { img(c, 3); gain(c, 0.02, 20); } else { img(c, -2); stress(c, 3); } }, resultText: () => "It could have gone either way." },
       { label: "Delete and block", effect: () => {}, resultText: () => "Gone. It only took a second." },
       { label: "Screenshot it and dwell on it", effect: (c) => { changeStat(c, "happiness", -4, "A hate comment"); stress(c, 5); }, resultText: () => "You read it forty times. Something small in you dimmed." },
     ],
@@ -122,7 +123,7 @@ export const CREATOR_EVENTS: LifeEvent[] = [
     choices: [
       { label: "Adapt to the new format", effect: (c) => { stress(c, 6); momentum(c, 0.6); cr(c).burnout = clamp(cr(c).burnout + 5); }, resultText: () => "A month of experiments later, you cracked what it wants now." },
       { label: "Ride it out", effect: (c) => { lose(c, 0.03); momentum(c, -0.3); }, resultText: () => "You kept doing what you do. Numbers dipped, then settled." },
-      { label: "Post a rant about it", effect: (c) => { if (Math.random() < 0.4) gain(c, 0.03); else { img(c, -3); lose(c, 0.02); } }, resultText: () => "Everyone was complaining about it. You said it louder." },
+      { label: "Post a rant about it", effect: (c) => { if (random() < 0.4) gain(c, 0.03); else { img(c, -3); lose(c, 0.02); } }, resultText: () => "Everyone was complaining about it. You said it louder." },
     ],
   },
   {
@@ -133,7 +134,7 @@ export const CREATOR_EVENTS: LifeEvent[] = [
     condition: (c) => creator(c) && cr(c).channels.some((ch) => ["youtube", "tiktok", "twitch"].includes(ch.platform) && ch.followers >= 500),
     text: () => "A copyright claim lands on one of your most popular videos. Ten seconds of a song that was playing in the background.",
     choices: [
-      { label: "Dispute it", effect: (c) => { if (Math.random() < 0.55) { c.yearLog.push("You won the dispute. The claim was dropped."); } else { const ch = cr(c).channels.find((x) => x.followers >= 500); if (ch) ch.strikes += 1; c.yearLog.push("They rejected your dispute and it counts as a strike."); } }, resultText: () => "You spent a weekend on the paperwork." },
+      { label: "Dispute it", effect: (c) => { if (random() < 0.55) { c.yearLog.push("You won the dispute. The claim was dropped."); } else { const ch = cr(c).channels.find((x) => x.followers >= 500); if (ch) ch.strikes += 1; c.yearLog.push("They rejected your dispute and it counts as a strike."); } }, resultText: () => "You spent a weekend on the paperwork." },
       { label: "Cut the song out", effect: (c) => { stress(c, 3); }, resultText: () => "The video's worse without it, but it's safe." },
       { label: "Take the video down", effect: (c) => { lose(c, 0.01); }, resultText: () => "Gone. So were the views it was still earning." },
     ],
@@ -147,7 +148,7 @@ export const CREATOR_EVENTS: LifeEvent[] = [
     condition: (c) => creator(c) && (biggest(c)?.followers ?? 0) >= 2000,
     text: () => "You wake up locked out. Your biggest account is posting crypto links to your whole audience.",
     choices: [
-      { label: "Fight the platform to get it back", effect: (c) => { if (Math.random() < 0.7 + (hasTeam(c, "manager") ? 0.15 : 0)) { lose(c, 0.03); c.yearLog.push("Two weeks of emails later, the account was restored."); } else { const t = biggest(c); if (t) { t.followers = Math.round(t.followers * 0.35); c.yearLog.push("You got it back eventually, but the audience never fully returned."); } } stress(c, 6); }, resultText: () => "It was the worst fortnight of your year." },
+      { label: "Fight the platform to get it back", effect: (c) => { if (random() < 0.7 + (hasTeam(c, "manager") ? 0.15 : 0)) { lose(c, 0.03); c.yearLog.push("Two weeks of emails later, the account was restored."); } else { const t = biggest(c); if (t) { t.followers = Math.round(t.followers * 0.35); c.yearLog.push("You got it back eventually, but the audience never fully returned."); } } stress(c, 6); }, resultText: () => "It was the worst fortnight of your year." },
       { label: "Pay the 'recovery service'", effect: (c) => { c.money -= spend(c, 400); c.yearLog.push("It was a second scam. You lost the money and the account."); const t = biggest(c); if (t) t.followers = Math.round(t.followers * 0.5); changeStat(c, "happiness", -5, "Being scammed"); }, resultText: () => "That was the moment you learned there are always more vultures.", tone: "danger" },
       { label: "Start again from the backup", effect: (c) => { lose(c, 0.4); stress(c, 4); }, resultText: () => "You rebuilt, slowly." },
     ],
@@ -173,7 +174,7 @@ export const CREATOR_EVENTS: LifeEvent[] = [
     condition: (c) => creator(c) && (biggest(c)?.followers ?? 0) >= 3000,
     text: () => "A bigger account reposted your best work as if it were theirs. Their version has ten times the views.",
     choices: [
-      { label: "Call them out", effect: (c) => { if (Math.random() < 0.6) { img(c, 4); gain(c, 0.05); } else { img(c, -3); stress(c, 4); } }, resultText: () => "The comments took your side, mostly." },
+      { label: "Call them out", effect: (c) => { if (random() < 0.6) { img(c, 4); gain(c, 0.05); } else { img(c, -3); stress(c, 4); } }, resultText: () => "The comments took your side, mostly." },
       { label: "File a takedown", effect: (c) => { stress(c, 2); }, resultText: () => "It took a while, but they took it down." },
       { label: "Let it go", effect: (c) => { changeStat(c, "happiness", -2, "Being copied"); }, resultText: () => "It stung more than it should." },
     ],
@@ -187,7 +188,7 @@ export const CREATOR_EVENTS: LifeEvent[] = [
     condition: (c) => creator(c) && cr(c).channels.some((ch) => ch.momentum >= 1.2 && ch.followers >= 5000),
     text: () => "One of your posts blew up. Now everyone wants the next one to do the same, and the pressure is enormous.",
     choices: [
-      { label: "Make more of the same", effect: (c) => { if (Math.random() < 0.5) momentum(c, 0.5); else { gain(c, -0.02); changeStat(c, "happiness", -2, "Chasing a hit"); } stress(c, 4); }, resultText: () => "It's hard to bottle lightning." },
+      { label: "Make more of the same", effect: (c) => { if (random() < 0.5) momentum(c, 0.5); else { gain(c, -0.02); changeStat(c, "happiness", -2, "Chasing a hit"); } stress(c, 4); }, resultText: () => "It's hard to bottle lightning." },
       { label: "Stay true to your style", effect: (c) => { img(c, 2); momentum(c, -0.2); }, resultText: () => "Fewer views, more loyal ones." },
       { label: "Take a week off", effect: (c) => { cr(c).burnout = clamp(cr(c).burnout - 15); momentum(c, -0.5); }, resultText: () => "You needed the air." },
     ],
@@ -311,7 +312,7 @@ export const CREATOR_EVENTS: LifeEvent[] = [
     text: () => "A letter from the tax office. They'd like to look at your creator income, your equipment and a lot of receipts.",
     choices: [
       { label: "Hire an accountant", effect: (c) => { c.money -= spend(c, 1200); }, resultText: () => "It cost a bit. It was sorted in a month." },
-      { label: "Do it yourself", effect: (c) => { if (Math.random() < 0.5) { c.money -= spend(c, 400); } else { c.money -= spend(c, 3500); stress(c, 6); } }, resultText: () => "You found some errors, and so did they." },
+      { label: "Do it yourself", effect: (c) => { if (random() < 0.5) { c.money -= spend(c, 400); } else { c.money -= spend(c, 3500); stress(c, 6); } }, resultText: () => "You found some errors, and so did they." },
     ],
   },
   {
@@ -335,9 +336,9 @@ export const CREATOR_EVENTS: LifeEvent[] = [
     condition: (c) => creator(c) && fame(c) >= 25,
     text: () => "An old post from years ago, back when you were a different person, has been dug up and is going around with a very unflattering caption.",
     choices: [
-      { label: "Own it and apologise", effect: (c) => { if (Math.random() < 0.7) { img(c, 3); } else { img(c, -4); } stress(c, 3); }, resultText: () => "You posted a short, sincere response. Most people accepted it." },
+      { label: "Own it and apologise", effect: (c) => { if (random() < 0.7) { img(c, 3); } else { img(c, -4); } stress(c, 3); }, resultText: () => "You posted a short, sincere response. Most people accepted it." },
       { label: "Delete it and say nothing", effect: (c) => { img(c, -5); }, resultText: () => "It was already screenshotted. Deleting it looked worse." },
-      { label: "Explain the context", effect: (c) => { if (Math.random() < 0.45) { img(c, 2); } else { img(c, -6); lose(c, 0.02); } }, resultText: () => "Context rarely wins the internet." },
+      { label: "Explain the context", effect: (c) => { if (random() < 0.45) { img(c, 2); } else { img(c, -6); lose(c, 0.02); } }, resultText: () => "Context rarely wins the internet." },
     ],
   },
   {
@@ -348,7 +349,7 @@ export const CREATOR_EVENTS: LifeEvent[] = [
     condition: (c) => creator(c) && fame(c) >= 35,
     text: () => "A journalist has written a long piece about you. It isn't kind. There are quotes from people who used to know you.",
     choices: [
-      { label: "Respond in a video", effect: (c) => { if (Math.random() < 0.55) { img(c, 5); gain(c, 0.05); } else { img(c, -5); } stress(c, 4); }, resultText: () => "It did numbers either way." },
+      { label: "Respond in a video", effect: (c) => { if (random() < 0.55) { img(c, 5); gain(c, 0.05); } else { img(c, -5); } stress(c, 4); }, resultText: () => "It did numbers either way." },
       { label: "Say nothing", effect: (c) => { img(c, -3); }, resultText: () => "The story ran its course and faded." },
       { label: "Get a lawyer's letter sent", effect: (c) => { c.money -= spend(c, 2500); img(c, -2); }, resultText: () => "It made the piece look more interesting." },
     ],
@@ -361,7 +362,7 @@ export const CREATOR_EVENTS: LifeEvent[] = [
     condition: (c) => creator(c) && fame(c) >= 30 && c.relationships.some((r) => r.type === "ex" && r.alive),
     text: () => "An ex has posted a long thread about your relationship. Half of it is true. The other half is worse.",
     choices: [
-      { label: "Answer every point", effect: (c) => { if (Math.random() < 0.5) img(c, 3); else img(c, -6); stress(c, 5); leak(c, 3); }, resultText: () => "You drafted the reply at 2am, and it read like it." },
+      { label: "Answer every point", effect: (c) => { if (random() < 0.5) img(c, 3); else img(c, -6); stress(c, 5); leak(c, 3); }, resultText: () => "You drafted the reply at 2am, and it read like it." },
       { label: "Rise above it", effect: (c) => { img(c, 1); }, resultText: () => "You said nothing. Your fans defended you." },
       { label: "Sue for defamation", effect: (c) => { c.money -= spend(c, 4000); img(c, -3); stress(c, 4); }, resultText: () => "It cost a fortune and only made the thread more famous." },
     ],
@@ -517,7 +518,7 @@ export const CREATOR_EVENTS: LifeEvent[] = [
     condition: (c) => creator(c) && hasTeam(c, "manager") && cr(c).lastEarned >= 20000 * revScale(c) * 0.3,
     text: () => "Your accountant points out that some payments from brands never reached you. The amounts match your manager's fee, plus more.",
     choices: [
-      { label: "Confront them", effect: (c) => { if (Math.random() < 0.5) { c.money += cash(c, 4000); c.yearLog.push("They paid it back, and you renegotiated the deal."); } else { delete cr(c).team.manager; c.money += cash(c, 1500); c.yearLog.push("They denied everything. You cut ties."); } }, resultText: () => "A very uncomfortable meeting." },
+      { label: "Confront them", effect: (c) => { if (random() < 0.5) { c.money += cash(c, 4000); c.yearLog.push("They paid it back, and you renegotiated the deal."); } else { delete cr(c).team.manager; c.money += cash(c, 1500); c.yearLog.push("They denied everything. You cut ties."); } }, resultText: () => "A very uncomfortable meeting." },
       { label: "Let it slide", effect: (c) => { c.money -= cash(c, 1200); }, resultText: () => "You told yourself it was the cost of the help." },
       { label: "Fire them and take a lawyer", effect: (c) => { delete cr(c).team.manager; c.money -= spend(c, 2500); }, resultText: () => "It's messy, and it's done." },
     ],
@@ -543,7 +544,7 @@ export const CREATOR_EVENTS: LifeEvent[] = [
     condition: (c) => creator(c) && cr(c).channels.some((ch) => ch.followers >= 500),
     text: () => "A blooper from one of your videos has gone viral for all the wrong reasons. You're now the internet's favourite punchline.",
     choices: [
-      { label: "Laugh along with it", effect: (c) => { if (Math.random() < 0.7) { gain(c, 0.12, 200); img(c, 2); } else { img(c, -3); } }, resultText: () => "Owning it worked. You became the joke, and got a bigger audience out of it." },
+      { label: "Laugh along with it", effect: (c) => { if (random() < 0.7) { gain(c, 0.12, 200); img(c, 2); } else { img(c, -3); } }, resultText: () => "Owning it worked. You became the joke, and got a bigger audience out of it." },
       { label: "Take it down", effect: (c) => { changeStat(c, "happiness", -2, "Being mocked"); }, resultText: () => "Everyone had already saved it." },
       { label: "Get defensive", effect: (c) => { img(c, -5); gain(c, 0.05); }, resultText: () => "You got a lot of attention. Not the kind you wanted." },
     ],
@@ -557,7 +558,7 @@ export const CREATOR_EVENTS: LifeEvent[] = [
     text: () => "A creator with ten times your audience wants to make something together. There's a catch: they want it done their way.",
     choices: [
       { label: "Say yes, on their terms", effect: (c) => { gain(c, 0.35, 500); img(c, -1); momentum(c, 0.5); }, resultText: () => "Their audience found you. Some stayed." , tone: "good" },
-      { label: "Negotiate for an equal deal", effect: (c) => { if (Math.random() < 0.55) { gain(c, 0.3, 400); img(c, 2); momentum(c, 0.4); } else { c.yearLog.push("They lost interest when you pushed back."); } }, resultText: () => "You held your ground." },
+      { label: "Negotiate for an equal deal", effect: (c) => { if (random() < 0.55) { gain(c, 0.3, 400); img(c, 2); momentum(c, 0.4); } else { c.yearLog.push("They lost interest when you pushed back."); } }, resultText: () => "You held your ground." },
       { label: "Decline", effect: (c) => { img(c, 1); }, resultText: () => "Your loyalty to your own thing didn't go unnoticed." },
     ],
   },
@@ -569,8 +570,8 @@ export const CREATOR_EVENTS: LifeEvent[] = [
     condition: (c) => creator(c) && fame(c) >= 30,
     text: () => "A hugely popular podcast has invited you on. Three hours, live, no script.",
     choices: [
-      { label: "Prepare properly", effect: (c) => { if (Math.random() < 0.75) { gain(c, 0.1, 300); img(c, 4); momentum(c, 0.6); } else { img(c, -2); } }, resultText: () => "You came across as thoughtful and funny. The clip circulated for weeks." },
-      { label: "Wing it", effect: (c) => { if (Math.random() < 0.5) { gain(c, 0.12); img(c, 3); } else { img(c, -5); } }, resultText: () => "You said something you'd been meaning to say for years. Nobody's sure if that was good." },
+      { label: "Prepare properly", effect: (c) => { if (random() < 0.75) { gain(c, 0.1, 300); img(c, 4); momentum(c, 0.6); } else { img(c, -2); } }, resultText: () => "You came across as thoughtful and funny. The clip circulated for weeks." },
+      { label: "Wing it", effect: (c) => { if (random() < 0.5) { gain(c, 0.12); img(c, 3); } else { img(c, -5); } }, resultText: () => "You said something you'd been meaning to say for years. Nobody's sure if that was good." },
       { label: "Decline, it's too scary", effect: () => {}, resultText: () => "You told yourself there'd be another chance." },
     ],
   },
@@ -595,7 +596,7 @@ export const CREATOR_EVENTS: LifeEvent[] = [
     condition: (c) => creator(c) && fame(c) >= 40,
     text: () => "You've been nominated for a creator award. The ceremony is a night of fancy suits, nervous laughter and champagne.",
     choices: [
-      { label: "Go, and win it", effect: (c) => { if (Math.random() < 0.3 + fame(c) / 300) { img(c, 6); gain(c, 0.08); changeStat(c, "happiness", 8, "Winning an award"); c.yearLog.push("They read your name. You forgot your speech and cried."); } else { changeStat(c, "happiness", 1, "A nomination"); c.yearLog.push("You didn't win, but you did get a good photo."); } }, resultText: () => "A very good night either way." },
+      { label: "Go, and win it", effect: (c) => { if (random() < 0.3 + fame(c) / 300) { img(c, 6); gain(c, 0.08); changeStat(c, "happiness", 8, "Winning an award"); c.yearLog.push("They read your name. You forgot your speech and cried."); } else { changeStat(c, "happiness", 1, "A nomination"); c.yearLog.push("You didn't win, but you did get a good photo."); } }, resultText: () => "A very good night either way." },
       { label: "Skip the ceremony", effect: () => {}, resultText: () => "You watched it in your pyjamas." },
     ],
   },
@@ -633,7 +634,7 @@ export const CREATOR_EVENTS: LifeEvent[] = [
     text: () => "A creator who makes videos about fake audiences has run the numbers on your account. The engagement doesn't add up.",
     choices: [
       { label: "Admit it", effect: (c) => { img(c, -4); for (const ch of cr(c).channels) ch.fake = 0; lose(c, 0.05); }, resultText: () => "It stung. The apology helped, and you wiped the fake ones out." },
-      { label: "Deny everything", effect: (c) => { if (Math.random() < 0.3) { img(c, 1); } else { img(c, -12); lose(c, 0.06); } }, resultText: () => "Screenshots don't lie." , tone: "danger" },
+      { label: "Deny everything", effect: (c) => { if (random() < 0.3) { img(c, 1); } else { img(c, -12); lose(c, 0.06); } }, resultText: () => "Screenshots don't lie." , tone: "danger" },
     ],
   },
   // ------------------------------------------------------------ warmth
@@ -706,9 +707,9 @@ export const CREATOR_EVENTS: LifeEvent[] = [
     banner: { title: "Controversy", subtitle: "Something you posted is going around", icon: "megaphone" },
     text: (c) => `It's everywhere. Screenshots of something you posted on ${topName(c)}, quote-posted and stripped of context. The comments are ${fame(c) >= 30 ? "in the tens of thousands" : "piling up"}. Your phone hasn't stopped buzzing. What do you do?`,
     choices: [
-      { label: "Apologise sincerely", effect: (c) => { cr(c).crisis = null; if (Math.random() < 0.7) { img(c, 2); } else { img(c, -4); lose(c, 0.02); } stress(c, 4); }, resultText: () => "You posted a short, plain apology with no excuses. People are still deciding what they think." },
-      { label: "Explain and defend yourself", effect: (c) => { cr(c).crisis = null; if (Math.random() < 0.4) { img(c, 4); } else { img(c, -8); lose(c, 0.03); } stress(c, 5); }, resultText: () => "It was a long post. A long post is rarely what a crisis needs." },
-      { label: "Double down", effect: (c) => { cr(c).crisis = null; const loyal = cr(c).image > 10; if (loyal && Math.random() < 0.35) { gain(c, 0.1); img(c, -3); } else { img(c, -12); lose(c, 0.07); cr(c).deals = cr(c).deals.filter(() => Math.random() < 0.5); } stress(c, 6); }, resultText: () => "You didn't back down. Whatever happens next, you chose it.", tone: "danger" },
+      { label: "Apologise sincerely", effect: (c) => { cr(c).crisis = null; if (random() < 0.7) { img(c, 2); } else { img(c, -4); lose(c, 0.02); } stress(c, 4); }, resultText: () => "You posted a short, plain apology with no excuses. People are still deciding what they think." },
+      { label: "Explain and defend yourself", effect: (c) => { cr(c).crisis = null; if (random() < 0.4) { img(c, 4); } else { img(c, -8); lose(c, 0.03); } stress(c, 5); }, resultText: () => "It was a long post. A long post is rarely what a crisis needs." },
+      { label: "Double down", effect: (c) => { cr(c).crisis = null; const loyal = cr(c).image > 10; if (loyal && random() < 0.35) { gain(c, 0.1); img(c, -3); } else { img(c, -12); lose(c, 0.07); cr(c).deals = cr(c).deals.filter(() => random() < 0.5); } stress(c, 6); }, resultText: () => "You didn't back down. Whatever happens next, you chose it.", tone: "danger" },
       { label: "Go quiet for a while", effect: (c) => { cr(c).crisis = null; pause(c); img(c, -3); cr(c).burnout = clamp(cr(c).burnout - 20); }, resultText: () => "You paused everything. It's a statement, in its own way." },
       { label: "Lean on your manager (if you have one)", effect: (c) => { cr(c).crisis = null; if (hasTeam(c, "manager")) { img(c, 1); c.money -= spend(c, 1000); } else { img(c, -5); } }, resultText: (c) => (hasTeam(c, "manager") ? "Your manager wrote the statement, made three phone calls and buried the story." : "You don't have a manager. You panicked and posted nothing.") },
     ],

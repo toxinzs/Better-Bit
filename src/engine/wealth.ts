@@ -6,6 +6,7 @@ import { cityOf, cityCost, livingIndex, noteIncome, inflation } from "./where";
 import { getRegion } from "../data/regions";
 import { sellHome } from "./assets";
 
+import { random } from "./rng";
 const money = (n: number) => `$${Math.round(n).toLocaleString()}`;
 
 // ------------------------------------------------------------------ savings
@@ -69,8 +70,8 @@ export function tickRentals(c: Character, world: WorldState): void {
   const mood = hasActiveCondition(world, "boom") ? 0.03 : hasActiveCondition(world, "recession") ? -0.05 : 0;
   let net = 0;
   for (const r of list) {
-    r.value = Math.round(r.value * (1 + 0.03 + mood + (Math.random() * 0.1 - 0.05)));
-    const vacant = Math.random() < 0.12;
+    r.value = Math.round(r.value * (1 + 0.03 + mood + (random() * 0.1 - 0.05)));
+    const vacant = random() < 0.12;
     r.vacantYears = vacant ? (r.vacantYears ?? 0) + 1 : 0;
     const gross = vacant ? 0 : Math.round(r.value * (r.rent / Math.max(1, r.value / 1.03)));
     const upkeep = Math.round(r.value * 0.012);

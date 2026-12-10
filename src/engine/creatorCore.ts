@@ -4,6 +4,7 @@ import { livingIndex, inflation } from "./where";
 import { getRegion } from "../data/regions";
 import { clamp } from "./util";
 
+import { random } from "./rng";
 // The shared ground of the fame system: the state guard, the numbers every
 // other creator module reads (quality, reach, fame, image) and the world's
 // yearly mood. No game rules that change things live here - see creator.ts.
@@ -86,8 +87,8 @@ export function ensureWorldSocial(world: WorldState): WorldSocial {
   if (w.stars.length === 0) {
     for (const p of PLATFORMS) {
       for (let i = 0; i < 3; i++) {
-        const nk = NICHES[Math.floor(Math.random() * NICHES.length)];
-        const top = (nk.ceiling * p.scale * 0.4) * (0.5 + Math.random() * 0.5);
+        const nk = NICHES[Math.floor(random() * NICHES.length)];
+        const top = (nk.ceiling * p.scale * 0.4) * (0.5 + random() * 0.5);
         w.stars.push({ name: starName(), platform: p.key, niche: nk.key, followers: Math.round(Math.max(20000, top * (0.25 + 0.75 / (i + 1)))) });
       }
     }

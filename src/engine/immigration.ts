@@ -13,6 +13,7 @@ import { relocate, rentFor, depositFor, moveCost } from "./location";
 import { sellHome } from "./assets";
 import { RENT_OPTIONS } from "../data/housing";
 
+import { random } from "./rng";
 const money = (n: number) => `$${Math.round(n).toLocaleString()}`;
 
 // ------------------------------------------------------------------ backfill
@@ -319,7 +320,7 @@ export function studyLanguage(c: Character, lang: LanguageKey): boolean {
   const before = langLevel(c, lang);
   if (before >= 95) return false;
   c.money -= cost;
-  const gain = Math.round(10 + ((c.stats.smarts - 50) / 8) + ((c.talents?.verbal ?? 50) - 50) / 10 + Math.random() * 4);
+  const gain = Math.round(10 + ((c.stats.smarts - 50) / 8) + ((c.talents?.verbal ?? 50) - 50) / 10 + random() * 4);
   c.languages = { ...(c.languages ?? {}), [lang]: Math.min(95, before + Math.max(6, gain)) };
   c.langStudyAge = c.age;
   changeStat(c, "smarts", 1, `Learning ${LANGUAGE_LABEL[lang]}`);
@@ -365,7 +366,7 @@ export function naturalize(c: Character): boolean {
   if (!chk.ok) return false;
   const dest = c.originRegion!;
   const d = country(dest);
-  if (Math.random() > chk.chance) {
+  if (random() > chk.chance) {
     c.yearLog.push(`You sat the ${d.demonym} citizenship test and didn't pass. You can try again next year.`);
     changeStat(c, "happiness", -3, "Failing the citizenship test");
     return true;
@@ -413,7 +414,7 @@ export function takeTrip(c: Character, dest: RegionKey): boolean {
   if (!chk.visaFree) {
     c.money -= chk.visaFee;
     const p = c.criminalRecord ? 0.45 : 0.86;
-    if (Math.random() > p) {
+    if (random() > p) {
       c.yearLog.push(`Your tourist visa for ${getRegion(dest).label} was refused. -${money(chk.visaFee)}`);
       changeStat(c, "happiness", -3, "Visa refused");
       return true;
@@ -444,7 +445,7 @@ export function tickAbroad(c: Character, world: WorldState): void {
   if (app && c.age >= app.decides) {
     const chk = routeCheck({ ...c, visaApp: null } as Character, app.dest, app.route);
     const funds = app.route === "residence" || app.route === "family" ? 0 : chk.funds;
-    if (Math.random() < chk.chance) {
+    if (random() < chk.chance) {
       if (funds > 0 && c.money < funds * 0.8) {
         c.yearLog.push(`Your ${ROUTE_LABEL[app.route].toLowerCase()} for ${getRegion(app.dest).label} was approved, but you couldn't afford to go. It lapsed.`);
         c.visaApp = null;

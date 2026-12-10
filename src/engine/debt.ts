@@ -7,6 +7,7 @@ import { changeStat } from "./stats";
 import { afterSellHome } from "./location";
 import { remember } from "./memory";
 import { money, tell } from "./personMemory";
+import { random, nowMs } from "./rng";
 
 // Debt with teeth (v2.17). Rates follow your credit score. A payment you can't cover is MISSED, not
 // quietly overdrawn: it costs a late fee and credit points, then collections call, then the debt goes
@@ -24,7 +25,7 @@ const GARNISH_PCT = 0.25;
 let idCounter = 0;
 function newLoanId(prefix: string): string {
   idCounter += 1;
-  return `${prefix}-${Date.now()}-${idCounter}`;
+  return `${prefix}-${nowMs()}-${idCounter}`;
 }
 
 export const inCounselling = (c: Character): boolean => !!c.counselling && c.counselling.until > c.age;
@@ -393,7 +394,7 @@ registerDecision("dCollect", (c, _w, d) => {
         const l = live(cc);
         const h = cc.relationships.find((r) => r.id === helper.id);
         if (!l || !h) return void done(cc);
-        const ok = Math.random() < 0.45 + (h.level - 50) / 150;
+        const ok = random() < 0.45 + (h.level - 50) / 150;
         if (ok) {
           h.ledger = (h.ledger ?? 0) - due;
           l.balance = Math.max(0, l.balance - due);
@@ -455,7 +456,7 @@ registerDecision("dForeclose", (c, _w, d) => {
       effect: (cc) => {
         const hh = cc.home;
         if (!hh) return void done(cc);
-        if (Math.random() < 0.7) {
+        if (random() < 0.7) {
           hh.yearlyPayment = mod;
           hh.mortgageBalance = Math.round(hh.mortgageBalance * 1.03);
           hh.missed = 0;

@@ -6,11 +6,12 @@ import { biggest, channelOf, costScale, engagementOf, ensureSocial, money, recor
 import { addFollowers, friendOf, leak, makePartner, runCollab } from "./creatorPlay";
 import { noteIncome } from "./where";
 
+import { random } from "./rng";
 // Everything that lands in your inbox: brand deals, collab requests, fans, haters, the platform, press,
 // scams and people who suddenly want something. Items are plain data so they survive a save.
 
 let n = 0;
-const iid = (c: Character) => `i${c.age}-${n++}-${Math.random().toString(36).slice(2, 6)}`;
+const iid = (c: Character) => `i${c.age}-${n++}-${random().toString(36).slice(2, 6)}`;
 
 const MAX_INBOX = 10;
 
@@ -33,7 +34,7 @@ export function dealPay(c: Character, ch: Channel, brand: BrandDef, kind: DealKi
   const eng = clamp(engagementOf(c, ch) / 0.05, 0.6, 1.6);
   const base = ch.followers * p.sponsor * nd.brand * st.brand * brand.pay * (ch.verified ? 1.15 : 1) * (1 - (ch.fake / 100) * 0.9) * eng * revScale(c);
   const mgr = c.social?.team.manager ? 1.12 : 1;
-  return Math.max(Math.round(60 * revScale(c)), Math.round(base * KIND_MULT[kind] * mgr * (0.85 + Math.random() * 0.3)));
+  return Math.max(Math.round(60 * revScale(c)), Math.round(base * KIND_MULT[kind] * mgr * (0.85 + random() * 0.3)));
 }
 
 export function makeBrandOffer(c: Character, ch: Channel): InboxItem | null {
@@ -42,12 +43,12 @@ export function makeBrandOffer(c: Character, ch: Channel): InboxItem | null {
   if (pool.length === 0) return null;
   // shady brands are more eager when you're small or already on shaky ground
   const sketchyOdds = 0.16 + (c.social!.image < 0 ? 0.12 : 0);
-  const choices = pool.filter((b) => (b.sketchy ? Math.random() < sketchyOdds : true));
-  const brand = choices[Math.floor(Math.random() * choices.length)] ?? pool[0];
+  const choices = pool.filter((b) => (b.sketchy ? random() < sketchyOdds : true));
+  const brand = choices[Math.floor(random() * choices.length)] ?? pool[0];
   const kinds: DealKind[] = ch.followers >= 25000 ? ["post", "series", "ambassador"] : ch.followers >= 5000 ? ["post", "series"] : ["post"];
-  const kind = kinds[Math.floor(Math.random() * kinds.length)];
+  const kind = kinds[Math.floor(random() * kinds.length)];
   const pay = dealPay(c, ch, brand, kind);
-  const yearsLeft = kind === "ambassador" ? 2 + Math.floor(Math.random() * 2) : 1;
+  const yearsLeft = kind === "ambassador" ? 2 + Math.floor(random() * 2) : 1;
   const clause = kind === "ambassador" ? "Exclusive: you can't work with rival brands while it lasts." : kind === "series" ? "You'll need to keep posting regularly while it runs." : undefined;
   const deal: Deal = { id: iid(c), brand: brand.key, kind, platform: ch.platform, pay, yearsLeft, started: c.age, clause, sketchy: !!brand.sketchy, upfront: kind === "post" };
   const per = kind === "ambassador" ? `${money(pay)} a year for ${yearsLeft} years` : money(pay);
@@ -104,7 +105,7 @@ export function tickInbox(c: Character, world: WorldState): void {
     const p = platformDef(ch.platform);
     if (ch.followers >= Math.max(1000, p.monetise / 2) && brandCount < 3) {
       const chance = clamp(0.07 + Math.log10(ch.followers / 1000 + 1) * 0.13 + s.image / 300 + (s.team.manager ? 0.15 : 0) + s.fame / 400, 0.04, 0.72) * (ch.fake > 40 ? 0.3 : 1);
-      if (Math.random() < chance) {
+      if (random() < chance) {
         const o = makeBrandOffer(c, ch);
         if (o) {
           push(c, o);
@@ -113,7 +114,7 @@ export function tickInbox(c: Character, world: WorldState): void {
       }
     }
     // the platform notices you
-    if (ch.followers >= p.verify && !ch.verified && !isBannedCh(c, ch) && Math.random() < 0.5 && !s.inbox.some((i) => i.kind === "platform" && i.platform === ch.platform)) {
+    if (ch.followers >= p.verify && !ch.verified && !isBannedCh(c, ch) && random() < 0.5 && !s.inbox.some((i) => i.kind === "platform" && i.platform === ch.platform)) {
       push(c, {
         kind: "platform", from: p.label, platform: ch.platform, subject: `${p.label} is offering you a verified badge`,
         body: `Your ${p.label} has grown enough to qualify for verification. A tick next to your name means fewer fakes, better deals and a bit more reach.`,
@@ -121,8 +122,8 @@ export function tickInbox(c: Character, world: WorldState): void {
       });
     }
   }
-  if (top.followers >= 300 && Math.random() < 0.2) {
-    const partner = makePartner(top, top.followers > 20000 && Math.random() < 0.3);
+  if (top.followers >= 300 && random() < 0.2) {
+    const partner = makePartner(top, top.followers > 20000 && random() < 0.3);
     push(c, {
       kind: "collab", from: partner.name, platform: top.platform, subject: `${partner.name} wants to collab`,
       body: `${partner.name} makes ${nicheDef(top.niche).label.toLowerCase()} content on ${platformDef(top.platform).label} with ${fmt(partner.followers)} ${platformDef(top.platform).people}. They'd like to make something with you.`,
@@ -130,56 +131,56 @@ export function tickInbox(c: Character, world: WorldState): void {
       data: { name: partner.name, followers: partner.followers },
     });
   }
-  if (top.followers >= 100 && Math.random() < Math.min(0.7, 0.15 + Math.log10(top.followers) / 12)) {
-    const meet = top.followers >= 5000 && Math.random() < 0.15;
+  if (top.followers >= 100 && random() < Math.min(0.7, 0.15 + Math.log10(top.followers) / 12)) {
+    const meet = top.followers >= 5000 && random() < 0.15;
     push(c, {
       kind: "fan", from: `@${randomHandle()}`, platform: top.platform, subject: meet ? "A fan wants to meet you" : "A message from a fan",
-      body: meet ? "A fan who's been with you from the start asks if they could say hello in person, just for five minutes." : FAN_MESSAGES[Math.floor(Math.random() * FAN_MESSAGES.length)],
+      body: meet ? "A fan who's been with you from the start asks if they could say hello in person, just for five minutes." : FAN_MESSAGES[Math.floor(random() * FAN_MESSAGES.length)],
       options: meet ? [{ key: "meet", label: "Meet them" }, { key: "decline", label: "Politely decline" }] : [{ key: "reply", label: "Reply kindly" }, { key: "ignore", label: "Leave it" }],
       data: { meet },
     });
   }
   const hateChance = clamp(0.05 + s.fame / 220 - s.image / 300 + styleDef(top.style).risk * 0.5, 0, 0.7) * (s.team.assistant ? 0.4 : 1);
-  if (top.followers >= 100 && Math.random() < hateChance) {
+  if (top.followers >= 100 && random() < hateChance) {
     push(c, {
       kind: "hate", from: `@${randomHandle()}`, platform: top.platform, subject: "A nasty message",
-      body: HATE_MESSAGES[Math.floor(Math.random() * HATE_MESSAGES.length)],
+      body: HATE_MESSAGES[Math.floor(random() * HATE_MESSAGES.length)],
       options: [{ key: "ignore", label: "Ignore it" }, { key: "reply", label: "Reply" }, { key: "block", label: "Block them" }, { key: "report", label: "Report" }],
     });
   }
-  if (s.fame >= 30 && Math.random() < 0.15 + s.fame / 500) {
+  if (s.fame >= 30 && random() < 0.15 + s.fame / 500) {
     push(c, {
       kind: "press", from: "A journalist", subject: "A journalist would like to talk",
-      body: `A journalist writes that ${PRESS_LINES[Math.floor(Math.random() * PRESS_LINES.length)]}, and they'd like you for it.`,
+      body: `A journalist writes that ${PRESS_LINES[Math.floor(random() * PRESS_LINES.length)]}, and they'd like you for it.`,
       options: [{ key: "accept", label: "Do the interview" }, { key: "decline", label: "Decline" }],
     });
   }
-  if (top.followers >= 30000 && !s.team.manager && Math.random() < 0.2) {
+  if (top.followers >= 30000 && !s.team.manager && random() < 0.2) {
     push(c, {
       kind: "agency", from: "A talent manager", subject: "A manager wants to represent you",
       body: "An experienced manager offers to handle deals, contracts and the chaos. They take 15% of what you earn, but brands pay more when there's an agent in the room, and they'll steer you away from trouble.",
       options: [{ key: "accept", label: "Sign with them" }, { key: "decline", label: "No thanks" }],
     });
   }
-  if (top.followers >= 300 && Math.random() < 0.12) {
+  if (top.followers >= 300 && random() < 0.12) {
     push(c, {
       kind: "scam", from: `@${randomHandle()}`, subject: "An exclusive opportunity",
-      body: SCAM_MESSAGES[Math.floor(Math.random() * SCAM_MESSAGES.length)],
+      body: SCAM_MESSAGES[Math.floor(random() * SCAM_MESSAGES.length)],
       options: [{ key: "pay", label: "Pay the fee" }, { key: "report", label: "Report it" }, { key: "ignore", label: "Delete it" }],
     });
   }
   const fr = friendOf(c);
-  if (fr && top.followers >= 200 && Math.random() < 0.1) {
+  if (fr && top.followers >= 200 && random() < 0.1) {
     push(c, {
       kind: "friend", from: fr.name, platform: top.platform, subject: `${fr.name} needs a favour`,
-      body: `${fr.name} ${FRIEND_ASKS[Math.floor(Math.random() * FRIEND_ASKS.length)]}.`,
+      body: `${fr.name} ${FRIEND_ASKS[Math.floor(random() * FRIEND_ASKS.length)]}.`,
       options: [{ key: "help", label: "Help them out" }, { key: "decline", label: "Not right now" }],
       data: { rel: fr.id },
     });
   }
   const kin = c.relationships.filter((r) => ["mother", "father", "sibling"].includes(r.type) && r.alive);
-  if (s.lastEarned > 0 && s.fame >= 25 && kin.length && Math.random() < 0.13) {
-    const r = kin[Math.floor(Math.random() * kin.length)];
+  if (s.lastEarned > 0 && s.fame >= 25 && kin.length && random() < 0.13) {
+    const r = kin[Math.floor(random() * kin.length)];
     const ask = Math.max(100, Math.round(Math.max(s.lastEarned * 0.06, 200 * revScale(c)) / 50) * 50);
     push(c, {
       kind: "family", from: r.name, subject: `${r.name} asks for money`,
@@ -211,9 +212,9 @@ export function answerInbox(c: Character, world: WorldState, id: string, key: st
       if (key === "negotiate") {
         if (item.data?.negotiated) return false;
         const skill = 0.42 + (s.team.manager ? 0.22 : 0) + (c.talents?.business ?? 50) / 400 + s.fame / 400;
-        const r = Math.random();
+        const r = random();
         if (r < skill) {
-          d.pay = Math.round(d.pay * (1.2 + Math.random() * 0.3));
+          d.pay = Math.round(d.pay * (1.2 + random() * 0.3));
           item.data = { ...(item.data ?? {}), negotiated: true };
           item.body = `${brandDef(d.brand)?.name} agreed to a better offer: ${money(d.pay)}${d.kind === "ambassador" ? " a year" : ""}. Take it?`;
           item.options = [{ key: "accept", label: "Accept" }, { key: "decline", label: "Decline" }];
@@ -257,17 +258,17 @@ export function answerInbox(c: Character, world: WorldState, id: string, key: st
     }
     case "hate": {
       if (key === "ignore") {
-        if (Math.random() < 0.35) changeStat(c, "happiness", -1, "Online nastiness");
+        if (random() < 0.35) changeStat(c, "happiness", -1, "Online nastiness");
         return done();
       }
       if (key === "block") return done();
       if (key === "report") {
-        if (Math.random() < 0.4) c.yearLog.push("The platform removed the account that was harassing you.");
+        if (random() < 0.4) c.yearLog.push("The platform removed the account that was harassing you.");
         else c.yearLog.push("You reported them. Nothing happened.");
         return done();
       }
       // replying feeds it
-      if (Math.random() < 0.55) {
+      if (random() < 0.55) {
         s.image = clamp(s.image - 3, -100, 100);
         changeStat(c, "happiness", -3, "Arguing online");
         c.stress = clamp((c.stress ?? 25) + 4);
@@ -288,7 +289,7 @@ export function answerInbox(c: Character, world: WorldState, id: string, key: st
     case "press": {
       if (key === "decline") return done();
       const charm = ((c.talents?.social ?? 50) + (c.talents?.verbal ?? 50)) / 2 + ((c.personality?.e ?? 50) - 50) * 0.3 + (c.stats.smarts - 50) * 0.2;
-      const good = Math.random() < clamp(0.35 + (charm - 40) / 120 + s.image / 300, 0.15, 0.9);
+      const good = random() < clamp(0.35 + (charm - 40) / 120 + s.image / 300, 0.15, 0.9);
       const top = biggest(c);
       if (good) {
         s.image = clamp(s.image + 6, -100, 100);
@@ -313,7 +314,7 @@ export function answerInbox(c: Character, world: WorldState, id: string, key: st
     }
     case "scam": {
       if (key === "pay") {
-        const lose = Math.round((150 + Math.random() * 700) * costScale(c));
+        const lose = Math.round((150 + random() * 700) * costScale(c));
         c.money -= lose;
         c.yearLog.push(`It was a scam. You lost ${money(lose)} and never heard from them again.`);
         changeStat(c, "happiness", -3, "Being scammed");

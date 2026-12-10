@@ -1,4 +1,5 @@
 import { Character, LifeEvent } from "../types";
+import { nowMs } from "./rng";
 
 // A voluntary end-of-life choice - real, adult content the same way jail
 // and pregnancy-termination are: stated plainly, never depicted. Always
@@ -12,7 +13,7 @@ export function surrender(c: Character): LifeEvent | null {
 
 function buildSurrenderConfirmEvent(): LifeEvent {
   return {
-    id: `surrender-confirm-${Date.now()}`,
+    id: `surrender-confirm-${nowMs()}`,
     minAge: 0,
     maxAge: 200,
     text: () => "Are you sure you want to end things here? This can't be undone.",

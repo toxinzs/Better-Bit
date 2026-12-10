@@ -74,6 +74,7 @@ import {
 } from "./activities";
 import { onEnterSchoolStage } from "./school";
 
+import { random } from "./rng";
 export { getLifeStage } from "./lifeStage";
 export type { LifeStage } from "./lifeStage";
 export { createInitialWorldState, effectiveSalary, hasActiveCondition, regionJobMultiplier } from "./worldState";
@@ -325,7 +326,7 @@ export function ageUp(c: Character, world: WorldState, opts: { skipRandomEvents?
   c.stats.looks = clamp(c.stats.looks + randomInt(-1, 1));
   if (c.age >= 6 && c.age <= 22) {
     // learning slows as you get good at it
-    c.stats.smarts = clamp(c.stats.smarts + (c.stats.smarts > 72 ? randomInt(0, 1) * (Math.random() < 0.5 ? 1 : 0) : randomInt(0, 1)));
+    c.stats.smarts = clamp(c.stats.smarts + (c.stats.smarts > 72 ? randomInt(0, 1) * (random() < 0.5 ? 1 : 0) : randomInt(0, 1)));
   }
   if (c.age >= 55) {
     // ageing itself is gentle until the seventies; illnesses (engine/health.ts) do the real damage
@@ -340,7 +341,7 @@ export function ageUp(c: Character, world: WorldState, opts: { skipRandomEvents?
 
   if (c.inJail) {
     c.stats.happiness = clamp(c.stats.happiness - randomInt(3, 8));
-    if (Math.random() < 0.1) {
+    if (random() < 0.1) {
       c.stats.health = clamp(c.stats.health - randomInt(5, 15));
       c.yearLog.push("A fight broke out on your block.");
     }
@@ -437,8 +438,8 @@ export function ageUp(c: Character, world: WorldState, opts: { skipRandomEvents?
   tickAchievements(c, world);
 
   // death roll: very low health raises the odds sharply but never guarantees death on its own
-  const dieFromHealth = c.stats.health <= 0 && Math.random() < 0.4;
-  const dieFromAge = Math.random() < Math.min(0.95, deathChance(c.age, c.stats.health) * conditionMortality(c));
+  const dieFromHealth = c.stats.health <= 0 && random() < 0.4;
+  const dieFromAge = random() < Math.min(0.95, deathChance(c.age, c.stats.health) * conditionMortality(c));
   if (dieFromHealth || dieFromAge) {
     c.alive = false;
     c.causeOfDeath = dieFromHealth ? "declining health" : causeFromConditions(c) ?? "natural causes";
@@ -484,14 +485,14 @@ export function ageUp(c: Character, world: WorldState, opts: { skipRandomEvents?
 
     const due = choicePool.filter((e) => e.id.startsWith("ripple-"));
     const decision = nextDecisionEvent(c, world);
-    const quiet = !decision && !c.social?.crisis && due.length === 0 && Math.random() < (c.quietLastYear ? QUIET_AFTER_QUIET_CHANCE : QUIET_YEAR_CHANCE);
+    const quiet = !decision && !c.social?.crisis && due.length === 0 && random() < (c.quietLastYear ? QUIET_AFTER_QUIET_CHANCE : QUIET_YEAR_CHANCE);
     c.quietLastYear = quiet;
     if (decision) {
       pendingEvent = decision;
     } else if (quiet) {
       const lines = QUIET_LINES[getLifeStage(c.age)] ?? QUIET_LINES.adult;
       c.yearLog.push(lines[randomInt(0, lines.length - 1)]);
-    } else if (due.length > 0 && Math.random() < 0.45) {
+    } else if (due.length > 0 && random() < 0.45) {
       // something you did years ago comes back: these get a nudge ahead of the ordinary draw, and
       // they interrupt a fast-forward, since they're the payoff for earlier choices
       pendingEvent = pickWeighted(due);

@@ -5,6 +5,7 @@ import { gainFitness } from "../../engine/health";
 import { CLASSES } from "../../data/traits";
 import { mother, father, sibling } from "./helpers";
 
+import { random } from "../../engine/rng";
 // Growing up, from the first steps to the last year of primary school: the
 // small milestones (ages 0-4, where things happen *to* you), then the choices
 // a child actually gets to make - birthdays, camps, screen time, family trips.
@@ -85,7 +86,7 @@ export const CHILDHOOD_EXTRA_EVENTS: LifeEvent[] = [
     weight: 1.2,
     text: () => "You discovered you could climb onto the kitchen counter.",
     choices: [
-      { label: "Climb higher", effect: (c) => { if (Math.random() < 0.35) { changeStat(c, "health", -5, "A tumble"); } else changeStat(c, "happiness", 3, "Being brave"); }, resultText: () => "You definitely went higher." },
+      { label: "Climb higher", effect: (c) => { if (random() < 0.35) { changeStat(c, "health", -5, "A tumble"); } else changeStat(c, "happiness", 3, "Being brave"); }, resultText: () => "You definitely went higher." },
       { label: "Stay on the floor", effect: (c) => { bump(c, "both", 1); } },
     ],
   },
@@ -152,9 +153,9 @@ export const CHILDHOOD_EXTRA_EVENTS: LifeEvent[] = [
     weight: 1.6,
     text: (c) => `${first(parent(c))} has put a limit on your screen time. You disagree strongly.`,
     choices: [
-      { label: "Sneak extra time", effect: (c) => { if (Math.random() < 0.5) { bump(c, "both", -6); c.conduct = clamp((c.conduct ?? 80) - 4); c.yearLog.push("You got caught with the tablet under the covers."); } else changeStat(c, "happiness", 4, "Extra screen time"); changeStat(c, "smarts", -1, "Too much screen time"); }, resultText: () => "The glow of a screen at 1 a.m. is a thrill." },
+      { label: "Sneak extra time", effect: (c) => { if (random() < 0.5) { bump(c, "both", -6); c.conduct = clamp((c.conduct ?? 80) - 4); c.yearLog.push("You got caught with the tablet under the covers."); } else changeStat(c, "happiness", 4, "Extra screen time"); changeStat(c, "smarts", -1, "Too much screen time"); }, resultText: () => "The glow of a screen at 1 a.m. is a thrill." },
       { label: "Follow the rules", effect: (c) => { bump(c, "both", 3); gainFitness(c, 4); changeStat(c, "smarts", 1, "Reading instead"); }, resultText: () => "You read a book. Somehow it was fine." },
-      { label: "Negotiate a deal", effect: (c) => { const win = Math.random() < 0.4 + ((c.talents?.verbal ?? 50) - 50) / 200; if (win) { bump(c, "both", 2); changeStat(c, "happiness", 3, "Winning the negotiation"); } else changeStat(c, "happiness", -1, "Losing the negotiation"); }, resultText: () => "You made an argument. They listened, at least." },
+      { label: "Negotiate a deal", effect: (c) => { const win = random() < 0.4 + ((c.talents?.verbal ?? 50) - 50) / 200; if (win) { bump(c, "both", 2); changeStat(c, "happiness", 3, "Winning the negotiation"); } else changeStat(c, "happiness", -1, "Losing the negotiation"); }, resultText: () => "You made an argument. They listened, at least." },
     ],
   },
   {
@@ -166,7 +167,7 @@ export const CHILDHOOD_EXTRA_EVENTS: LifeEvent[] = [
     text: () => "It's a hot day. You and a friend set up a lemonade stand on the pavement.",
     choices: [
       { label: "Charge a fair price", effect: (c) => { const earn = Math.round(randomInt(8, 28) * (0.7 + (c.talents?.business ?? 50) / 100)); c.money += earn; changeStat(c, "happiness", 3, "Your first business"); c.yearLog.push(`You made $${earn}.`); }, resultText: () => "The neighbours were generous." },
-      { label: "Charge way too much", effect: (c) => { const good = (c.talents?.business ?? 50) > 65 && Math.random() < 0.5; const earn = good ? randomInt(30, 60) : randomInt(0, 6); c.money += earn; c.yearLog.push(good ? `Somehow it worked - $${earn}.` : `Nobody paid that much. You made $${earn}.`); }, resultText: () => "A bold pricing strategy." },
+      { label: "Charge way too much", effect: (c) => { const good = (c.talents?.business ?? 50) > 65 && random() < 0.5; const earn = good ? randomInt(30, 60) : randomInt(0, 6); c.money += earn; c.yearLog.push(good ? `Somehow it worked - $${earn}.` : `Nobody paid that much. You made $${earn}.`); }, resultText: () => "A bold pricing strategy." },
       { label: "Give it away", effect: (c) => { for (const r of c.relationships) if (r.alive && r.type === "friend") r.level = clamp(r.level + 5); changeStat(c, "happiness", 4, "Being generous"); }, resultText: () => "You made a lot of friends and no money." },
     ],
   },
@@ -227,7 +228,7 @@ export const CHILDHOOD_EXTRA_EVENTS: LifeEvent[] = [
     weight: 1.5,
     text: () => "It's sports day. Parents are lining the field.",
     choices: [
-      { label: "Give it everything", effect: (c) => { const p = 0.3 + ((c.talents?.athletic ?? 50) - 50) / 150 + (c.fitness ?? 50) / 400; if (Math.random() < p) { changeStat(c, "happiness", 6, "Winning a race"); c.popularity = clamp((c.popularity ?? 50) + 4); c.yearLog.push("You won your race!"); } else { changeStat(c, "happiness", 1, "Trying your best"); } gainFitness(c, 3); }, resultText: () => "Muddy, breathless and proud." },
+      { label: "Give it everything", effect: (c) => { const p = 0.3 + ((c.talents?.athletic ?? 50) - 50) / 150 + (c.fitness ?? 50) / 400; if (random() < p) { changeStat(c, "happiness", 6, "Winning a race"); c.popularity = clamp((c.popularity ?? 50) + 4); c.yearLog.push("You won your race!"); } else { changeStat(c, "happiness", 1, "Trying your best"); } gainFitness(c, 3); }, resultText: () => "Muddy, breathless and proud." },
       { label: "Fake a stomach ache", effect: (c) => { changeStat(c, "happiness", -1, "Skipping sports day"); c.conduct = clamp((c.conduct ?? 80) - 2); }, resultText: () => "You spent it on a bench in the nurse's office." },
     ],
   },
@@ -251,7 +252,7 @@ export const CHILDHOOD_EXTRA_EVENTS: LifeEvent[] = [
     condition: (c) => (c.talents?.academic ?? 50) > 55,
     text: () => "The school is running a maths and spelling contest. Your teacher thinks you should enter.",
     choices: [
-      { label: "Enter and practise", effect: (c) => { const win = Math.random() < 0.3 + c.stats.smarts / 200; changeStat(c, "smarts", 2, "Competition practice"); if (win) { changeStat(c, "happiness", 6, "Winning the contest"); c.popularity = clamp((c.popularity ?? 50) + 3); c.yearLog.push("You came first in the contest."); } else changeStat(c, "happiness", 1, "Trying your best"); c.stress = clamp((c.stress ?? 25) + 4); }, resultText: () => "Hours of flash cards. It felt worth it." },
+      { label: "Enter and practise", effect: (c) => { const win = random() < 0.3 + c.stats.smarts / 200; changeStat(c, "smarts", 2, "Competition practice"); if (win) { changeStat(c, "happiness", 6, "Winning the contest"); c.popularity = clamp((c.popularity ?? 50) + 3); c.yearLog.push("You came first in the contest."); } else changeStat(c, "happiness", 1, "Trying your best"); c.stress = clamp((c.stress ?? 25) + 4); }, resultText: () => "Hours of flash cards. It felt worth it." },
       { label: "Pass", effect: () => {}, resultText: () => "Not this time." },
     ],
   },
@@ -262,7 +263,7 @@ export const CHILDHOOD_EXTRA_EVENTS: LifeEvent[] = [
     weight: 1.3,
     text: () => "The class is putting on a show and you've been given a speaking part.",
     choices: [
-      { label: "Throw yourself into it", effect: (c) => { const s = (c.skills ??= {}); s.acting = clamp((s.acting ?? 0) + randomInt(3, 7)); const ok = Math.random() < 0.7 + ((c.talents?.verbal ?? 50) - 50) / 250; changeStat(c, "happiness", ok ? 5 : -2, ok ? "A great performance" : "Stage fright"); }, resultText: () => "The lights came up and the words came out." },
+      { label: "Throw yourself into it", effect: (c) => { const s = (c.skills ??= {}); s.acting = clamp((s.acting ?? 0) + randomInt(3, 7)); const ok = random() < 0.7 + ((c.talents?.verbal ?? 50) - 50) / 250; changeStat(c, "happiness", ok ? 5 : -2, ok ? "A great performance" : "Stage fright"); }, resultText: () => "The lights came up and the words came out." },
       { label: "Beg to be a tree", effect: (c) => { changeStat(c, "happiness", 1, "Being a great tree"); }, resultText: () => "You were an excellent tree." },
     ],
   },

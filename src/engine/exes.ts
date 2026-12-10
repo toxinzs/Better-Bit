@@ -10,6 +10,7 @@ import { romanceAllowed } from "./romanceRules";
 import { clamp, randomInt } from "./util";
 import { easeStress, hasCondition } from "./health";
 
+import { random } from "./rng";
 // Exes, obsession and restraining orders. Two hidden numbers drive it:
 //  - YOUR sanity (Character.sanity, default 75; "craziness" = 100 - sanity):
 //    stalking and spiralling wear it down, therapy rebuilds it, and the lower
@@ -99,7 +100,7 @@ export function violationArrest(c: Character, r: Relationship): LifeEvent {
 export function exText(c: Character, r: Relationship, dampen: number): string {
   const n = first(r);
   pushMessage(r, { text: randomLine(EX_TEXT_OPENERS), fromPlayer: true, age: c.age });
-  const warm = Math.random() < 0.4 + r.level / 200 - (r.harass ?? 0) * 0.04;
+  const warm = random() < 0.4 + r.level / 200 - (r.harass ?? 0) * 0.04;
   pushMessage(r, { text: randomLine(warm ? EX_TEXT_REPLIES_WARM : EX_TEXT_REPLIES_COLD), fromPlayer: false, age: c.age });
   const delta = warm ? Math.max(1, Math.round(5 * dampen)) : -3;
   r.level = clamp(r.level + delta);
@@ -110,7 +111,7 @@ export function exText(c: Character, r: Relationship, dampen: number): string {
 
 export function exCall(c: Character, r: Relationship, dampen: number): string {
   const n = first(r);
-  const good = Math.random() < 0.35 + r.level / 150 - (r.harass ?? 0) * 0.04;
+  const good = random() < 0.35 + r.level / 150 - (r.harass ?? 0) * 0.04;
   const line = randomLine(good ? EX_CALL_GOOD : EX_CALL_BAD);
   pushMessage(r, { text: `📞 ${line}`, fromPlayer: false, age: c.age });
   const delta = good ? Math.max(1, Math.round(9 * dampen)) : -7;
@@ -125,7 +126,7 @@ export function exCall(c: Character, r: Relationship, dampen: number): string {
 export function askBack(c: Character, r: Relationship): string {
   const n = first(r);
   const p = clamp(0.08 + r.level / 160 + (r.favor ?? 50) / 300 - (r.harass ?? 0) * 0.05 - (r.incidents ?? 0) * 0.03, 0.02, 0.8);
-  if (Math.random() < p) {
+  if (random() < p) {
     r.type = "partner";
     r.level = clamp(Math.max(r.level, 55));
     r.dates = 0;
@@ -247,7 +248,7 @@ export function buildStalkEvent(c: Character, r: Relationship): LifeEvent {
         effect: go((cc, rr) => {
           adjustSanity(cc, -2);
           bumpHarass(rr, 2);
-          if (Math.random() < 0.3) {
+          if (random() < 0.3) {
             rr.level = clamp(rr.level - 8);
             rr.incidents = (rr.incidents ?? 0) + 1;
             return `You drove past ${n}'s place twice. On the second pass, ${n}'s curtain twitched. You think you were seen. (-8 bond)`;
@@ -264,7 +265,7 @@ export function buildStalkEvent(c: Character, r: Relationship): LifeEvent {
           adjustSanity(cc, -3);
           bumpHarass(rr, 3);
           rr.incidents = (rr.incidents ?? 0) + 1;
-          if (Math.random() < 0.25) {
+          if (random() < 0.25) {
             rr.level = clamp(rr.level - 15);
             return `You showed up at ${n}'s door. ${n} called the police, who told you to leave and not come back. (-15 bond)`;
           }
@@ -310,7 +311,7 @@ export function seeTherapist(c: Character): void {
   c.stats.happiness = clamp(c.stats.happiness + 3);
   easeStress(c, 18);
   for (const key of ["depression", "anxiety"]) {
-    if (hasCondition(c, key) && Math.random() < 0.35) {
+    if (hasCondition(c, key) && random() < 0.35) {
       c.conditions = (c.conditions ?? []).filter((x) => x.key !== key);
       c.yearLog.push(`Therapy is working - you've come out the other side of ${key}.`);
     }
@@ -349,27 +350,27 @@ export function tickExes(c: Character): void {
     if (!r.order && (r.harass ?? 0) > 0) {
       const threat = (r.harass ?? 0) * (1 + Math.max(0, 60 - sanity) / 60);
       const p = clamp((threat - 4) * 0.12, 0, 0.9);
-      if (Math.random() < p && !(c.decisions ?? []).some((d) => d.kind === "orderServed" && d.relId === r.id)) {
+      if (random() < p && !(c.decisions ?? []).some((d) => d.kind === "orderServed" && d.relId === r.id)) {
         queueDecision(c, { kind: "orderServed", relId: r.id });
       }
     }
 
     // a volatile ex, still bitter, may start on YOU
-    if (!r.order && r.level < 40 && craziness(r) > 65 && Math.random() < 0.1 + (craziness(r) - 65) / 300) {
+    if (!r.order && r.level < 40 && craziness(r) > 65 && random() < 0.1 + (craziness(r) - 65) / 300) {
       if (!(c.decisions ?? []).some((d) => d.kind === "exHarassment" && d.relId === r.id)) {
         queueDecision(c, { kind: "exHarassment", relId: r.id });
       }
     }
 
     // an order you hold is not always respected
-    if (r.order?.by === "you" && craziness(r) > 65 && Math.random() < 0.2) {
+    if (r.order?.by === "you" && craziness(r) > 65 && random() < 0.2) {
       c.yearLog.push(`${first(r)} violated the restraining order and was arrested.`);
       r.level = clamp(r.level - 5);
     }
 
     // the heat cools if you leave them alone
     r.harass = Math.floor((r.harass ?? 0) * 0.5);
-    if (r.incidents) r.incidents = Math.max(0, r.incidents - (Math.random() < 0.4 ? 1 : 0));
+    if (r.incidents) r.incidents = Math.max(0, r.incidents - (random() < 0.4 ? 1 : 0));
   }
 }
 
@@ -396,7 +397,7 @@ registerDecision("orderServed", (c, _world, d) => {
       const rr = rel(cc, d.relId) ?? r;
       cc.money = Math.max(0, cc.money - cost);
       const chance = clamp(win - (rr.incidents ?? 0) * 0.05 - Math.max(0, 50 - (cc.sanity ?? 75)) / 400, 0.1, 0.85);
-      if (Math.random() < chance) {
+      if (random() < chance) {
         rr.level = clamp(rr.level - 2);
         rr.harass = 0;
         cc.stats.happiness = clamp(cc.stats.happiness + 3);
@@ -440,7 +441,7 @@ registerDecision("orderServed", (c, _world, d) => {
         disabled: r.level < 15,
         effect: (cc) => {
           const rr = rel(cc, d.relId) ?? r;
-          if (Math.random() < 0.4) {
+          if (random() < 0.4) {
             rr.harass = 0;
             cc.stats.happiness = clamp(cc.stats.happiness + 2);
             result = `You wrote ${n} a sincere apology. ${n} withdrew the order. Don't waste the second chance.`;
@@ -498,7 +499,7 @@ registerDecision("exHarassment", (c, _world, d) => {
         label: "Ignore it and hope it stops",
         effect: (cc) => {
           const rr = rel(cc, d.relId) ?? r;
-          if (Math.random() < 0.4) result = `You gave ${n} nothing to work with, and eventually ${fillTokens("{he}", rr)} stopped.`;
+          if (random() < 0.4) result = `You gave ${n} nothing to work with, and eventually ${fillTokens("{he}", rr)} stopped.`;
           else escalate(cc, rr, `You ignored ${n}, but it didn't stop. If anything it got worse.`);
           done(cc);
         },
@@ -510,7 +511,7 @@ registerDecision("exHarassment", (c, _world, d) => {
           const rr = rel(cc, d.relId) ?? r;
           rr.blocked = true;
           cc.stats.happiness = clamp(cc.stats.happiness - 1);
-          if (Math.random() < 0.65) result = `You blocked ${n} on everything. The silence was a relief.`;
+          if (random() < 0.65) result = `You blocked ${n} on everything. The silence was a relief.`;
           else escalate(cc, rr, `You blocked ${n}, but ${fillTokens("{he}", rr)} found other ways to reach you.`);
           done(cc);
         },
@@ -520,10 +521,10 @@ registerDecision("exHarassment", (c, _world, d) => {
         label: "Confront them",
         effect: (cc) => {
           const rr = rel(cc, d.relId) ?? r;
-          if (Math.random() < 0.4) {
+          if (random() < 0.4) {
             rr.level = clamp(rr.level + 3);
             result = `You told ${n} clearly to stop. It landed. ${n} apologised and backed off.`;
-          } else if (Math.random() < 0.15) {
+          } else if (random() < 0.15) {
             escalate(cc, rr, `You confronted ${n} and it turned ugly. You left with a bruise and a police report.`, 10);
           } else {
             escalate(cc, rr, `You confronted ${n}, and it only fed the fire.`);
@@ -541,7 +542,7 @@ registerDecision("exHarassment", (c, _world, d) => {
           const rr = rel(cc, d.relId) ?? r;
           cc.money = Math.max(0, cc.money - cost);
           const p = clamp(0.4 + (rr.incidents ?? 0) * 0.1, 0.3, 0.9);
-          if (Math.random() < p) {
+          if (random() < p) {
             rr.order = { by: "you", untilAge: cc.age + 3 };
             rr.harass = 0;
             cc.stats.happiness = clamp(cc.stats.happiness + 3);

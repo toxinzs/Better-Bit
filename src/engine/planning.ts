@@ -13,6 +13,7 @@ import { afterSellHome } from "./location";
 import { WELFARE } from "../data/economy";
 import { ageOf } from "./people";
 
+import { random } from "./rng";
 // The long game (v2.20): tax season is a decision, retirement has a real plan and a real way to go wrong.
 
 const li = (c: Character) => livingIndex(c.originRegion);
@@ -38,7 +39,7 @@ export function tickTaxSeason(c: Character): void {
   // an audit from last year's creative filing comes calling
   const a = c.audit;
   if (a && a.age < c.age) {
-    if (Math.random() < 0.28 && !(c.decisions ?? []).some((d) => d.kind === "txAudit")) queueDecision(c, { kind: "txAudit", data: { refund: a.refund } });
+    if (random() < 0.28 && !(c.decisions ?? []).some((d) => d.kind === "txAudit")) queueDecision(c, { kind: "txAudit", data: { refund: a.refund } });
     c.audit = undefined; // either it was missed or it's now being dealt with
   }
   const paid = taxPaidThisYear(c);
@@ -78,7 +79,7 @@ registerDecision("txFile", (c, _w, d) => {
       label: `Itemise it yourself (up to ${money(o.itemise)} back)`, sublabel: smart ? "You're sharp enough to manage it" : "Fiddly. Easy to get wrong",
       effect: (cc) => {
         cc.taxStyle = { k: "itemise", age: cc.age, paid };
-        const ok = Math.random() < (smart ? 0.85 : 0.55);
+        const ok = random() < (smart ? 0.85 : 0.55);
         if (ok) { cc.money += o.itemise; result = `Receipts, spreadsheets, a long weekend. ${money(o.itemise)} back.`; }
         else { const r = Math.round(o.itemise * 0.25); cc.money += r; result = `You missed half the claims and a form. Only ${money(r)} back.`; }
         done(cc);
@@ -122,7 +123,7 @@ registerDecision("txAudit", (c, _w, d) => {
       label: `Fight it with a tax lawyer (${money(lawyer)})`, sublabel: "A coin flip. If you lose it's worse", disabled: c.money < lawyer,
       effect: (cc) => {
         cc.money -= lawyer;
-        if (Math.random() < 0.4) result = "Your lawyer found a technicality and the case was dropped. You'll never be sure whether you were lucky or good.";
+        if (random() < 0.4) result = "Your lawyer found a technicality and the case was dropped. You'll never be sure whether you were lucky or good.";
         else {
           cc.money -= pay * 2;
           cc.criminalRecord = refund > 12000 * li(cc) ? true : cc.criminalRecord;
@@ -182,7 +183,7 @@ export function tickRetirementLife(c: Character, world: WorldState): void {
   // time to decide
   const ra = retireAge(c);
   const tired = c.stats.health < 35 && c.age >= 58;
-  if (!busy && c.job && !c.retired && (c.age >= ra - 3 && c.age <= ra + 6 || tired) && c.retireNudge !== c.age && Math.random() < 0.35) {
+  if (!busy && c.job && !c.retired && (c.age >= ra - 3 && c.age <= ra + 6 || tired) && c.retireNudge !== c.age && random() < 0.35) {
     c.retireNudge = c.age;
     queueDecision(c, { kind: "rtNudge", data: { tired } });
     return;

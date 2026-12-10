@@ -8,6 +8,7 @@ import { canRent, moveBackHome, rentFor, rentPlace } from "./location";
 import { RENT_OPTIONS, rentOption } from "../data/housing";
 import { money } from "./personMemory";
 
+import { random } from "./rng";
 // Why a place matters (v2.18). Space: a couple needs more room than a single person, kids more again,
 // and being cramped (or rattling around) shows in your mood. Owners get stability (no rent hikes or
 // eviction) and a tax break but pay for every leak and storm. Renters get landlords: rent hikes,
@@ -72,7 +73,7 @@ export function tickHousing(c: Character): void {
   const home = c.home;
 
   // a bodged repair comes back to bite
-  if (home && home.damage && Math.random() < 0.6) {
+  if (home && home.damage && random() < 0.6) {
     const bill = Math.round(home.value * 0.03);
     c.money -= bill;
     home.value = Math.round(home.value * 0.98);
@@ -96,15 +97,15 @@ export function tickHousing(c: Character): void {
     if (have < need) {
       changeStat(c, "happiness", -2, "Cramped at home");
       c.stress = clamp((c.stress ?? 25) + 3);
-      if (Math.random() < 0.3) c.yearLog.push("There isn't enough room for everyone. Tempers fray over the smallest things.");
+      if (random() < 0.3) c.yearLog.push("There isn't enough room for everyone. Tempers fray over the smallest things.");
     } else if (have >= need + 2) changeStat(c, "happiness", 1, "Room to breathe");
   }
 
   // things that happen to a place
   if ((c.decisions ?? []).some((d) => d.kind === "hLeak" || d.kind === "hRent")) return;
   if (res.housing === "own" && home) {
-    if (Math.random() < 0.1) queueDecision(c, { kind: "hLeak", data: { v: Math.random() < 0.65 ? "leak" : "storm" } });
-  } else if (res.housing === "rent" && res.rent && Math.random() < 0.12) {
+    if (random() < 0.1) queueDecision(c, { kind: "hLeak", data: { v: random() < 0.65 ? "leak" : "storm" } });
+  } else if (res.housing === "rent" && res.rent && random() < 0.12) {
     queueDecision(c, { kind: "hRent" });
   }
 }
@@ -130,7 +131,7 @@ registerDecision("hLeak", (c, _w, d) => {
       label: `Patch it yourself (${money(patch)})`, sublabel: "Might not hold", disabled: c.money < patch,
       effect: (cc) => {
         cc.money -= patch;
-        if (cc.home) { if (Math.random() < 0.5) cc.home.damage = 1; }
+        if (cc.home) { if (random() < 0.5) cc.home.damage = 1; }
         result = "You watched a video and bought some sealant. It looks fine. For now.";
         done(cc);
       },
@@ -168,7 +169,7 @@ registerDecision("hRent", (c, _w, d) => {
       label: "Negotiate", sublabel: "Maybe they'll meet you halfway",
       effect: (cc) => {
         if (!cc.residence) return void done(cc);
-        const ok = Math.random() < 0.55;
+        const ok = random() < 0.55;
         cc.residence.rent = ok ? Math.round(rent * 1.06) : hiked;
         result = ok ? `The landlord grumbled but settled on ${money(cc.residence.rent)}.` : `"Take it or leave it." You took it. ${money(hiked)} a year.`;
         done(cc);

@@ -18,6 +18,7 @@ import { hasDiploma } from "./education";
 import { degreePrep, degreeSalaryFactor, meetsMajorNeed } from "./degrees";
 import { clamp, randomInt } from "./util";
 
+import { random } from "./rng";
 // Finding, applying for and doing work: three separate kinds (part-time,
 // full-time, gigs), real listings with generated companies, legal working ages
 // by region, and an interview that scores how you answer.
@@ -140,11 +141,11 @@ function scoreAnswer(c: Character, a: Ans, iv: Interviewer): { s: number; note?:
   const flag = a[3];
   if (flag === "f") {
     const p = LANDS_BASE[iv.humour] + ((c.talents?.social ?? 50) - 50) / 300 + traitMod(c, "e") * 0.08;
-    if (Math.random() < p) return { s: Math.max(s, 1.5), note: "landed" };
+    if (random() < p) return { s: Math.max(s, 1.5), note: "landed" };
     return { s: -2.2, note: "flopped" };
   }
   if (flag === "l") {
-    if (Math.random() < 0.4) return { s: -4, note: "caught" };
+    if (random() < 0.4) return { s: -4, note: "caught" };
     return { s: Math.max(s, 1), note: "believed" };
   }
   return { s };
@@ -153,7 +154,7 @@ function scoreAnswer(c: Character, a: Ans, iv: Interviewer): { s: number; note?:
 const REACT_GOOD = ["nods slowly, clearly impressed.", "smiles and jots something down.", "leans forward. \"Now that's a good answer.\"", "seems genuinely pleased."];
 const REACT_OK = ["gives a polite nod.", "says \"Mm-hm\" and moves on.", "makes a small note.", "nods without expression."];
 const REACT_BAD = ["pauses for a long moment.", "smile tightens a little.", "glances at the clock.", "writes something short and unreadable.", "coughs politely and shuffles the papers."];
-const pickOne = <T,>(xs: T[]): T => xs[Math.floor(Math.random() * xs.length)];
+const pickOne = <T,>(xs: T[]): T => xs[Math.floor(random() * xs.length)];
 
 function reaction(iv: Interviewer, s: number, note?: string): string {
   const first = iv.name.split(" ")[0];
@@ -191,7 +192,7 @@ function pickQuestions(c: Character, job: Job, difficulty: number): Question[] {
     : [["genuine", 38], ["situational", 28], ["curveball", 20], ["bs", 14]];
   while (chosen.length < n) {
     const total = weights.reduce((s, w) => s + w[1], 0);
-    let r = Math.random() * total;
+    let r = random() * total;
     let cat: Cat = "genuine";
     for (const [k, w] of weights) {
       r -= w;
@@ -232,7 +233,7 @@ function feedbackFor(run: Run, prep: number, c: Character): string {
   const lines: string[] = [];
   if (worst && worst.s <= -1.5) lines.push("Your answer to one of the questions didn't sit well with them.");
   if (prep < -0.5) lines.push("Another candidate simply had more experience.");
-  if (c.stats.looks < 40 && Math.random() < 0.3) lines.push("They wanted someone who made a stronger first impression.");
+  if (c.stats.looks < 40 && random() < 0.3) lines.push("They wanted someone who made a stronger first impression.");
   if (lines.length === 0) lines.push("It was close - somebody else edged you out.");
   return lines[0];
 }
@@ -285,10 +286,10 @@ function offerEvent(c: Character, world: WorldState, listing: Listing, margin: n
               effect: (cc: Character) => {
                 onDone(cc);
                 const p = clamp(0.28 + margin / 14 + traitMod(cc, "e") * 0.05, 0.1, 0.8);
-                if (Math.random() < p) {
-                  const bump = 1 + (8 + Math.floor(Math.random() * 11)) / 100;
+                if (random() < p) {
+                  const bump = 1 + (8 + Math.floor(random() * 11)) / 100;
                   acceptJob(cc, listing, Math.round(base * bump), Math.round(gross * bump));
-                } else if (Math.random() < 0.2) {
+                } else if (random() < 0.2) {
                   cc.yearLog.push(`You pushed too hard: ${co.name} withdrew the offer.`);
                 } else {
                   cc.yearLog.push("They wouldn't move on the pay, so you took the original offer.");
@@ -325,7 +326,7 @@ export function startApplication(c: Character, world: WorldState, listing: Listi
 
   const result = (): LifeEvent => {
     const prep = preparedness(c, listing.job);
-    const luck = (Math.random() + Math.random() - 1) * 1.6;
+    const luck = (random() + random() - 1) * 1.6;
     const S = prep + run.total + luck;
     // the bar rises with the difficulty of the job and scales with how many questions were asked
     const T = (2.2 + listing.difficulty / 8) * (questions.length / 4);
@@ -334,7 +335,7 @@ export function startApplication(c: Character, world: WorldState, listing: Listi
     if (margin >= 1) return offerEvent(c, world, listing, margin, () => {});
     if (margin >= -1.5) {
       // "we'll be in touch": the answer arrives next year
-      const ok = Math.random() < 0.4;
+      const ok = random() < 0.4;
       return {
         id: `interview-wait-${listing.key}`,
         minAge: 0,
@@ -373,7 +374,7 @@ export function startApplication(c: Character, world: WorldState, listing: Listi
 
   const ask = (i: number): LifeEvent => {
     const q = questions[i];
-    const answers = q.answers.slice().sort(() => Math.random() - 0.5);
+    const answers = q.answers.slice().sort(() => random() - 0.5);
     let reactLine = "";
     return {
       id: `interview-${listing.key}-${i}`,
@@ -487,7 +488,7 @@ export function doGig(c: Character, key: string): void {
   const talent = c.talents?.[gig.talent] ?? 50;
   const talentFactor = 0.7 + (talent / 100) * 0.7;
   const repFactor = 0.8 + rep / 250;
-  const success = Math.random() < clamp(0.86 + (talent - 50) / 300 + rep / 500, 0.5, 0.97);
+  const success = random() < clamp(0.86 + (talent - 50) / 300 + rep / 500, 0.5, 0.97);
   const label = gig.label.toLowerCase();
   if (!success) {
     c.gigRep = clamp(rep - 3);
@@ -504,7 +505,7 @@ export function doGig(c: Character, key: string): void {
   if (gig.key === "chores") for (const r of c.relationships) if (r.alive && (r.type === "mother" || r.type === "father")) r.level = clamp(r.level + 2);
   changeStat(c, "happiness", 1, "Earning your own money");
   c.yearLog.push(pay >= 0 ? `You did some ${label} and made ${money(pay)}.` : `You tried ${label} but lost ${money(-pay)}.`);
-  if (gig.risk && Math.random() < gig.risk.chance) {
+  if (gig.risk && random() < gig.risk.chance) {
     const cost = Math.round(randomInt(gig.risk.cost[0], gig.risk.cost[1]) * region);
     c.money = Math.max(0, c.money - cost);
     c.yearLog.push(`${gig.risk.text} (-${money(cost)})`);
@@ -532,7 +533,7 @@ export function tickWork(c: Character, world: WorldState): void {
     c.yearLog.push(`Your part-time job${c.partTime.company ? ` at ${c.partTime.company.name}` : ""} paid you ${money(gross - tax)}.`);
     // work and school pull against each other
     const inSchool = c.age >= 6 && c.age <= 22 && !c.job;
-    if (inSchool && (c.partTime.hours ?? 0) >= 15 && Math.random() < 0.35) changeStat(c, "smarts", -1, "Less time for school");
+    if (inSchool && (c.partTime.hours ?? 0) >= 15 && random() < 0.35) changeStat(c, "smarts", -1, "Less time for school");
     changeStat(c, "happiness", 1, "Your own money");
   }
 }

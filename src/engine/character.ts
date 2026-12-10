@@ -3,6 +3,7 @@ import { appearanceFromSeed } from "../data/appearance";
 import { CLASSES, CLASS_ORDER, CLASS_WEIGHTS, QUIRKS } from "../data/traits";
 import { clamp, randomInt } from "./util";
 
+import { random } from "./rng";
 // Who you are. Rolled once at birth (creation screen), read all life long by
 // the yearly tick (tickCharacter) and by school/jobs/lessons.
 
@@ -20,11 +21,11 @@ function seededRng(seed: number): () => number {
 // a roughly bell-shaped 0-100 roll (most people are in the middle)
 const bell = (rng: () => number, lo = 12, hi = 88) => Math.round(lo + ((rng() + rng() + rng()) / 3) * (hi - lo));
 
-export function rollPersonality(rng: () => number = Math.random): Personality {
+export function rollPersonality(rng: () => number = random): Personality {
   return { o: bell(rng), c: bell(rng), e: bell(rng), a: bell(rng), n: bell(rng) };
 }
 
-export function rollTalents(rng: () => number = Math.random): Talents {
+export function rollTalents(rng: () => number = random): Talents {
   const keys: TalentKey[] = ["academic", "artistic", "athletic", "musical", "social", "technical", "business", "verbal"];
   const t = {} as Talents;
   for (const k of keys) t[k] = bell(rng, 14, 86);
@@ -34,7 +35,7 @@ export function rollTalents(rng: () => number = Math.random): Talents {
   return t;
 }
 
-export function rollQuirks(rng: () => number = Math.random): string[] {
+export function rollQuirks(rng: () => number = random): string[] {
   const pool = QUIRKS.map((q) => q.key);
   const a = pool.splice(Math.floor(rng() * pool.length), 1)[0];
   // some pairs cancel each other out - never roll both
@@ -44,7 +45,7 @@ export function rollQuirks(rng: () => number = Math.random): string[] {
   return [a, b];
 }
 
-export function rollClass(region: string | undefined, rng: () => number = Math.random): WealthClass {
+export function rollClass(region: string | undefined, rng: () => number = random): WealthClass {
   const w = CLASS_WEIGHTS[region ?? "us"] ?? CLASS_WEIGHTS.us;
   const total = w.reduce((s, x) => s + x, 0);
   let r = rng() * total;
@@ -55,7 +56,7 @@ export function rollClass(region: string | undefined, rng: () => number = Math.r
   return "middle";
 }
 
-export function classFamilyBlurb(cls: WealthClass, rng: () => number = Math.random): string {
+export function classFamilyBlurb(cls: WealthClass, rng: () => number = random): string {
   const v = CLASSES[cls].values;
   return v[Math.floor(rng() * v.length)];
 }
@@ -137,37 +138,37 @@ export function tickCharacter(c: Character): void {
 
   // people mellow with age: more conscientious and steadier through adulthood
   if (c.age >= 18 && c.age <= 50) {
-    p.c = clamp(p.c + (Math.random() < 0.4 ? 1 : 0));
-    p.n = clamp(p.n - (Math.random() < 0.3 ? 1 : 0));
+    p.c = clamp(p.c + (random() < 0.4 ? 1 : 0));
+    p.n = clamp(p.n - (random() < 0.3 ? 1 : 0));
   }
 
   // neuroticism: a worrier's happiness sags and sanity is shakier
   c.stats.happiness = clamp(c.stats.happiness + Math.round(-traitMod(c, "n") * 1.6));
-  if (p.n >= 70 && Math.random() < 0.4) c.sanity = clamp((c.sanity ?? 75) - 1);
-  if (p.n <= 30 && Math.random() < 0.3) c.sanity = clamp((c.sanity ?? 75) + 1);
+  if (p.n >= 70 && random() < 0.4) c.sanity = clamp((c.sanity ?? 75) - 1);
+  if (p.n <= 30 && random() < 0.3) c.sanity = clamp((c.sanity ?? 75) + 1);
 
   // conscientiousness + academic talent: the students who put the work in
   if (inSchool) {
     const effort = (0.12 + traitMod(c, "c") * 0.28 + ((c.talents?.academic ?? 50) - 50) / 250) * (1 - Math.max(0, c.stats.smarts - 60) / 70);
-    if (Math.random() < effort) c.stats.smarts = clamp(c.stats.smarts + 1);
-    else if (effort < -0.05 && Math.random() < -effort) c.stats.smarts = clamp(c.stats.smarts - 1);
+    if (random() < effort) c.stats.smarts = clamp(c.stats.smarts + 1);
+    else if (effort < -0.05 && random() < -effort) c.stats.smarts = clamp(c.stats.smarts - 1);
   }
   // openness keeps a mind growing well past school
-  if (!inSchool && c.age <= 65 && p.o >= 65 && Math.random() < 0.25) c.stats.smarts = clamp(c.stats.smarts + 1);
+  if (!inSchool && c.age <= 65 && p.o >= 65 && random() < 0.25) c.stats.smarts = clamp(c.stats.smarts + 1);
 
   // athletic talent: a body that recovers
-  if ((c.talents?.athletic ?? 50) >= 70 && Math.random() < 0.35) c.stats.health = clamp(c.stats.health + 1);
+  if ((c.talents?.athletic ?? 50) >= 70 && random() < 0.35) c.stats.health = clamp(c.stats.health + 1);
 
   // extraversion and agreeableness set how bonds age when you don't tend them
   for (const r of c.relationships) {
     if (!r.alive || r.status === "estranged") continue;
     if ((r.type === "friend" || r.type === "classmate") && r.level < 92) {
-      if (p.e >= 65 && Math.random() < 0.5) r.level = clamp(r.level + 1);
-      else if (p.e <= 30 && Math.random() < 0.5) r.level = clamp(r.level - 1);
+      if (p.e >= 65 && random() < 0.5) r.level = clamp(r.level + 1);
+      else if (p.e <= 30 && random() < 0.5) r.level = clamp(r.level - 1);
     }
     if ((r.type === "mother" || r.type === "father" || r.type === "sibling" || r.type === "partner") && r.level < 92) {
-      if (p.a >= 65 && Math.random() < 0.4) r.level = clamp(r.level + 1);
-      else if (p.a <= 30 && Math.random() < 0.4) r.level = clamp(r.level - 1);
+      if (p.a >= 65 && random() < 0.4) r.level = clamp(r.level + 1);
+      else if (p.a <= 30 && random() < 0.4) r.level = clamp(r.level - 1);
     }
   }
 
@@ -178,32 +179,32 @@ function quirkTick(c: Character, inSchool: boolean): void {
   for (const q of c.quirks ?? []) {
     switch (q) {
       case "perfectionist":
-        if (inSchool && Math.random() < 0.4) c.stats.smarts = clamp(c.stats.smarts + 1);
-        if (Math.random() < 0.3) c.stats.happiness = clamp(c.stats.happiness - 1);
+        if (inSchool && random() < 0.4) c.stats.smarts = clamp(c.stats.smarts + 1);
+        if (random() < 0.3) c.stats.happiness = clamp(c.stats.happiness - 1);
         break;
       case "risk-taker":
-        if (c.age >= 10 && Math.random() < 0.12) {
+        if (c.age >= 10 && random() < 0.12) {
           c.stats.health = clamp(c.stats.health - randomInt(3, 9));
           c.yearLog.push("A risk you took didn't pay off - you picked up a few bruises.");
-        } else if (Math.random() < 0.3) c.stats.happiness = clamp(c.stats.happiness + 1);
+        } else if (random() < 0.3) c.stats.happiness = clamp(c.stats.happiness + 1);
         break;
       case "bookworm":
-        if (c.age >= 6 && c.age <= 70 && Math.random() < 0.45) c.stats.smarts = clamp(c.stats.smarts + 1);
+        if (c.age >= 6 && c.age <= 70 && random() < 0.45) c.stats.smarts = clamp(c.stats.smarts + 1);
         break;
       case "social-butterfly":
-        for (const r of c.relationships) if (r.alive && r.type === "friend" && r.level < 90 && Math.random() < 0.5) r.level = clamp(r.level + 1);
+        for (const r of c.relationships) if (r.alive && r.type === "friend" && r.level < 90 && random() < 0.5) r.level = clamp(r.level + 1);
         break;
       case "night-owl":
-        if (Math.random() < 0.3) c.stats.health = clamp(c.stats.health - 1);
+        if (random() < 0.3) c.stats.health = clamp(c.stats.health - 1);
         break;
       case "early-bird":
-        if (Math.random() < 0.3) c.stats.health = clamp(c.stats.health + 1);
+        if (random() < 0.3) c.stats.health = clamp(c.stats.health + 1);
         break;
       case "big-hearted":
-        for (const r of c.relationships) if (r.alive && r.level < 90 && Math.random() < 0.15) r.level = clamp(r.level + 1);
+        for (const r of c.relationships) if (r.alive && r.level < 90 && random() < 0.15) r.level = clamp(r.level + 1);
         break;
       case "worrier":
-        if (Math.random() < 0.4) c.sanity = clamp((c.sanity ?? 75) - 1);
+        if (random() < 0.4) c.sanity = clamp((c.sanity ?? 75) - 1);
         break;
       case "thrifty":
         if (c.money > 500) c.money += Math.min(300, Math.round(c.money * 0.01));
@@ -212,11 +213,11 @@ function quirkTick(c: Character, inSchool: boolean): void {
         if (c.money > 500) c.money -= Math.min(300, Math.round(c.money * 0.01));
         break;
       case "fitness-nut":
-        if (Math.random() < 0.4) c.stats.health = clamp(c.stats.health + 1);
-        if (Math.random() < 0.2) c.stats.looks = clamp(c.stats.looks + 1);
+        if (random() < 0.4) c.stats.health = clamp(c.stats.health + 1);
+        if (random() < 0.2) c.stats.looks = clamp(c.stats.looks + 1);
         break;
       case "hot-headed":
-        if (Math.random() < 0.15) c.sanity = clamp((c.sanity ?? 75) - 2);
+        if (random() < 0.15) c.sanity = clamp((c.sanity ?? 75) - 2);
         break;
     }
   }

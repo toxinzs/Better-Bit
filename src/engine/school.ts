@@ -4,6 +4,7 @@ import { SKILL_TALENT, talentMult } from "./character";
 import { randomLastName } from "../data/names";
 import { addPerson, randomGender, uid } from "./people";
 import { awardDiploma, enterSchool, misbehave, registerRosterReset } from "./education";
+import { random } from "./rng";
 export { joinClub } from "./education";
 
 // ---------- generic "remember what happened" flags ----------
@@ -129,7 +130,7 @@ export function facultyAction(c: Character, relationshipId: string, kind: "sucku
 
   if (kind === "suckup") {
     teacher.level = clamp(teacher.level + 10);
-    const worked = Math.random() < 0.25;
+    const worked = random() < 0.25;
     if (worked) {
       bumpGpa(c, 0.1);
       c.yearLog.push(`You buttered up ${teacher.name}. It actually helped your grade.`);
@@ -141,7 +142,7 @@ export function facultyAction(c: Character, relationshipId: string, kind: "sucku
 
   if (kind === "insult") {
     teacher.level = clamp(teacher.level - 25);
-    const consequence = Math.random() < 0.3;
+    const consequence = random() < 0.3;
     if (consequence) {
       c.stats.happiness = clamp(c.stats.happiness - 5);
       c.yearLog.push(`You told off ${teacher.name}. You got sent to the office for it.`);
@@ -173,7 +174,7 @@ export function facultyAction(c: Character, relationshipId: string, kind: "sucku
 
 export function throwParty(c: Character): void {
   if (c.age < 13) return;
-  const busted = Math.random() < 0.35;
+  const busted = random() < 0.35;
   if (busted) {
     c.stats.happiness = clamp(c.stats.happiness - 8);
     const parent = c.relationships.find((r) => (r.type === "mother" || r.type === "father") && r.alive);
@@ -191,7 +192,7 @@ export function throwParty(c: Character): void {
 
 export function skipClass(c: Character): void {
   if (c.age < 13) return;
-  const caught = Math.random() < 0.3;
+  const caught = random() < 0.3;
   if (caught) {
     bumpGpa(c, -0.1);
     c.stats.happiness = clamp(c.stats.happiness - 3);
@@ -216,7 +217,7 @@ export function seduceFaculty(c: Character, relationshipId: string): void {
   const faculty = c.relationships.find((r) => r.id === relationshipId && r.alive && r.type === "teacher");
   if (!faculty) return;
 
-  const wentWell = Math.random() < 0.5;
+  const wentWell = random() < 0.5;
   if (wentWell) {
     faculty.level = clamp(faculty.level + 20);
     bumpGpa(c, 0.15);

@@ -1,5 +1,6 @@
 import { Character, Memory, MemoryCat } from "../types";
 
+import { random } from "./rng";
 // What you did stays done. Turning points are written down as memories, and consequence events
 // (data/events/ripples.ts) look for them years later: the diploma you skipped, the money you
 // never paid back, the partner you cheated on. Memories come from two places: log lines the
@@ -7,7 +8,7 @@ import { Character, Memory, MemoryCat } from "../types";
 // the character's state.
 
 let counter = 0;
-const mid = (c: Character) => `m${c.age}-${counter++}-${Math.random().toString(36).slice(2, 6)}`;
+const mid = (c: Character) => `m${c.age}-${counter++}-${random().toString(36).slice(2, 6)}`;
 
 export function remember(c: Character, kind: string, text: string, cat: MemoryCat, opts: { who?: string; cause?: string; echo?: boolean; unique?: boolean } = {}): Memory {
   const list = (c.memories ??= []);

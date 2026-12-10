@@ -5,6 +5,7 @@ import { randomInt } from "../../engine/util";
 import { quickApply, tradePickerEvent } from "../../engine/higher";
 import { askForRaise, salaryNow } from "../../engine/career";
 
+import { random } from "../../engine/rng";
 export const CAREER_EVENTS: LifeEvent[] = [
   // What comes after high school. Enrollment itself is the real thing in
   // engine/school.ts (a school, a major, housing); this event just makes the
@@ -104,7 +105,7 @@ export const CAREER_EVENTS: LifeEvent[] = [
         label: "Call it out in front of the team",
         effect: (c) => {
           c.stats.happiness = clamp(c.stats.happiness + 6);
-          if (c.job) c.job.rapport = clamp((c.job.rapport ?? 50) + (Math.random() < 0.5 ? 4 : -6));
+          if (c.job) c.job.rapport = clamp((c.job.rapport ?? 50) + (random() < 0.5 ? 4 : -6));
         },
       },
       {

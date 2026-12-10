@@ -2,6 +2,7 @@ import { LifeEvent } from "../../types";
 import { clamp } from "../../engine/util";
 import { hasActiveCondition } from "../../engine/worldState";
 
+import { random } from "../../engine/rng";
 export const MONEY_EVENTS: LifeEvent[] = [
   {
     id: "found-money",
@@ -69,7 +70,7 @@ export const MONEY_EVENTS: LifeEvent[] = [
       {
         label: "Buy one",
         effect: (c) => {
-          const win = Math.random();
+          const win = random();
           c.money = Math.max(0, c.money - 5);
           if (win > 0.98) {
             c.money += 25000;
@@ -103,7 +104,7 @@ export const MONEY_EVENTS: LifeEvent[] = [
       {
         label: "Ignore it and hope",
         effect: (c) => {
-          const worse = Math.random() > 0.5;
+          const worse = random() > 0.5;
           if (worse) c.money = Math.max(0, c.money - 1800);
         },
         resultText: (c) => "Sometimes that works out. Sometimes it really doesn't.",
@@ -155,7 +156,7 @@ export const MONEY_EVENTS: LifeEvent[] = [
         label: "Put in $500",
         effect: (c, world) => {
           const winChance = hasActiveCondition(world, "boom") ? 0.7 : hasActiveCondition(world, "recession") ? 0.3 : 0.5;
-          const win = Math.random() < winChance;
+          const win = random() < winChance;
           c.money += win ? 1200 : -500;
         },
         resultText: (c) => `Your money moved. Balance: $${c.money.toLocaleString()}`,

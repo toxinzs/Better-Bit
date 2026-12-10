@@ -8,6 +8,7 @@ import { getRegion } from "../data/regions";
 import { incomeTax, taxCredit } from "./taxes";
 import { salaryNow } from "./career";
 
+import { random } from "./rng";
 const money = (n: number) => `$${Math.round(n).toLocaleString()}`;
 const hasDegree = (c: Character) => c.hasCollegeDegree || (c.degrees ?? []).length > 0;
 
@@ -176,19 +177,19 @@ export function tickBusiness(c: Character, world: WorldState): void {
   b.sideline = !!c.job;
   const o = outlook(c, world, b);
   // luck: bigger swings for riskier ventures
-  const swing = 1 + (Math.random() + Math.random() - 1) * def.risk * 1.1;
+  const swing = 1 + (random() + random() - 1) * def.risk * 1.1;
   let revenue = Math.max(0, Math.round(o.revenue * swing));
-  if (def.moonshot && Math.random() < def.moonshot && b.level >= 1) {
-    revenue = Math.round(revenue * (3 + Math.random() * 4));
+  if (def.moonshot && random() < def.moonshot && b.level >= 1) {
+    revenue = Math.round(revenue * (3 + random() * 4));
     c.yearLog.push(`${b.name} had a breakout year: revenue leapt to ${money(revenue)}!`);
   }
-  const costs = Math.round((revenue / Math.max(1, o.revenue)) * (o.costs) * (0.85 + Math.random() * 0.3));
+  const costs = Math.round((revenue / Math.max(1, o.revenue)) * (o.costs) * (0.85 + random() * 0.3));
   const profit = revenue - costs - o.wages;
   b.lastRevenue = revenue;
   b.lastProfit = profit;
   b.totalProfit += profit;
   // reputation follows how the year went
-  b.rep = clamp(b.rep + (profit > 0 ? 2 : -3) + (Math.random() - 0.5) * 4 - (b.employees > capacity(b) ? 4 : 0));
+  b.rep = clamp(b.rep + (profit > 0 ? 2 : -3) + (random() - 0.5) * 4 - (b.employees > capacity(b) ? 4 : 0));
   c.stress = clamp((c.stress ?? 25) + (b.sideline ? 5 : 3));
   if (profit >= 0) {
     const base = c.job ? salaryNow(c, world) : 0;

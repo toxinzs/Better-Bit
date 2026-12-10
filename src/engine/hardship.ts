@@ -11,6 +11,7 @@ export { tapFund } from "./finance";
 import { money } from "./personMemory";
 import { remember } from "./memory";
 
+import { random, nowMs } from "./rng";
 // Money that matters (v2.19). Every adult carries a "money worries" meter that follows how thin their
 // cushion is (not how rich they are): months of costs in the bank, debt against income, being out of
 // work, a missed rent. It pulls on mood, health, work and relationships. A rainy-day fund is the
@@ -131,22 +132,22 @@ export function tickHardship(c: Character, world: WorldState): void {
     c.stress = clamp((c.stress ?? 25) - 2);
   }
   if (now >= 65 && c.job && (c.job.perf ?? 60) > 35) c.job.perf = (c.job.perf ?? 60) - 3;
-  if (now >= 70 && Math.random() < 0.35) {
+  if (now >= 70 && random() < 0.35) {
     const partner = c.relationships.find((r) => r.alive && r.type === "partner");
     if (partner) {
       partner.level = clamp(partner.level - randomInt(2, 6));
       c.yearLog.push(`Money is the thing you and ${partner.name.split(" ")[0]} argue about now.`);
     }
   }
-  if (now >= 65 && Math.random() < 0.5) c.yearLog.push("Every envelope is a small panic. You do the sums at night.");
+  if (now >= 65 && random() < 0.5) c.yearLog.push("Every envelope is a small panic. You do the sums at night.");
   if (now >= 85) remember(c, "money_crisis", "A stretch where every bill felt like a threat.", "Money");
 
   // a surprise bill: one a year at most, and only for people living on their own
-  if (c.age >= 20 && c.shockAge !== c.age && !(c.decisions ?? []).some((d) => d.kind === "hdBill") && c.residence?.housing !== "family" && Math.random() < 0.2) {
+  if (c.age >= 20 && c.shockAge !== c.age && !(c.decisions ?? []).some((d) => d.kind === "hdBill") && c.residence?.housing !== "family" && random() < 0.2) {
     c.shockAge = c.age;
     const kinds = ["medical", "appliance", "theft", "fine", "dental"] as const;
     const v = kinds[randomInt(0, kinds.length - 1)];
-    const cost = Math.round(yearlyCosts(c) * (v === "medical" ? 0.22 : v === "dental" ? 0.1 : v === "appliance" ? 0.08 : v === "theft" ? 0.06 : 0.04) * (0.8 + Math.random() * 0.5));
+    const cost = Math.round(yearlyCosts(c) * (v === "medical" ? 0.22 : v === "dental" ? 0.1 : v === "appliance" ? 0.08 : v === "theft" ? 0.06 : 0.04) * (0.8 + random() * 0.5));
     queueDecision(c, { kind: "hdBill", data: { v, cost: Math.max(150, cost) } });
   }
 }
@@ -200,7 +201,7 @@ registerDecision("hdBill", (c, _w, d) => {
     choices.push({
       label: "Set up a payment plan", sublabel: `${money(Math.round(cost * 1.12))} over three years`, disabled: c.age < 18 || !!c.counselling && c.counselling.until > c.age,
       effect: (cc) => {
-        ensureFinance(cc).push({ id: `plan-${Date.now()}-${randomInt(0, 99999)}`, kind: "personal", name: v === "appliance" ? "Appliance plan" : "Medical payment plan", balance: Math.round(cost * 1.12), apr: 0.04, minPayment: Math.ceil((cost * 1.12) / 3) });
+        ensureFinance(cc).push({ id: `plan-${nowMs()}-${randomInt(0, 99999)}`, kind: "personal", name: v === "appliance" ? "Appliance plan" : "Medical payment plan", balance: Math.round(cost * 1.12), apr: 0.04, minPayment: Math.ceil((cost * 1.12) / 3) });
         result = "They put it on a plan. The debt just gets smaller more slowly.";
         done(cc);
       },

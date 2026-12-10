@@ -5,6 +5,7 @@ import { fillTokens } from "./conversations";
 import { randomFirstName } from "../data/names";
 import { clamp, randomInt } from "./util";
 
+import { random } from "./rng";
 // Adult intimacy, pregnancy and adoption. Everything in this file is gated on
 // BOTH people being 18+ (a hardcoded rule, never a regional setting) and
 // intimacy itself is fade-to-black text only.
@@ -131,7 +132,7 @@ export function makeLove(c: Character, r: Relationship, protection: Protection, 
   const n = first(r);
   // (an ex has already agreed by the time we get here - see the booty-call roll)
   const willing = clamp(0.55 + (r.favor ?? 50) / 220 + r.level / 300, 0.3, 0.97);
-  if (!ex && Math.random() > willing) {
+  if (!ex && random() > willing) {
     r.level = clamp(r.level + 1);
     return { line: fillTokens(DECLINE_LINES[randomInt(0, DECLINE_LINES.length - 1)], r) };
   }
@@ -145,7 +146,7 @@ export function makeLove(c: Character, r: Relationship, protection: Protection, 
     // with an ex it's complicated: you might be cheating, or it might rekindle
     const other = c.relationships.find((x) => x.alive && x.type === "partner" && x.id !== r.id);
     if (other) {
-      if (Math.random() < 0.3) {
+      if (random() < 0.3) {
         other.type = "ex";
         other.married = false;
         other.engaged = false;
@@ -155,7 +156,7 @@ export function makeLove(c: Character, r: Relationship, protection: Protection, 
       } else {
         line += " Nobody found out. This time.";
       }
-    } else if (Math.random() < 0.15) {
+    } else if (random() < 0.15) {
       r.type = "partner";
       r.level = clamp(Math.max(r.level, 60));
       r.harass = 0;
@@ -165,7 +166,7 @@ export function makeLove(c: Character, r: Relationship, protection: Protection, 
 
   const me = playerParty(c);
   const them = partnerParty(c, r);
-  if (canConceive(c, me, them) && Math.random() < conceptionChance(me, them, protection)) {
+  if (canConceive(c, me, them) && random() < conceptionChance(me, them, protection)) {
     const carrier: "player" | "partner" = me.bio === "female" ? "player" : "partner";
     return { line, next: buildPregnancyEvent(c, r, carrier, n) };
   }
@@ -180,7 +181,7 @@ type Plan = "keep" | "adopt" | "end";
 // shifts the odds, and so do how close you are and how they feel about you.
 function partnerDecides(r: Relationship, stance: "keep" | "support" | "adopt" | "notNow"): Plan {
   const close = r.level >= 55;
-  const roll = Math.random();
+  const roll = random();
   const shiftEnd = r.level < 45 ? 0.2 : 0;
   const table: Record<typeof stance, [number, number]> = {
     // [chance to keep, chance to place for adoption] - the remainder is ending it
@@ -321,7 +322,7 @@ export function tickPregnancy(c: Character): void {
 
   // a loss is rare but real
   const loss = p.carrier === "surrogate" ? 0.03 : 0.07 + (carrierAge >= 35 ? 0.08 : 0) + (p.carrier === "player" && c.stats.health < 40 ? 0.05 : 0);
-  if (Math.random() < loss) {
+  if (random() < loss) {
     c.stats.happiness = clamp(c.stats.happiness - 14);
     c.griefYears = Math.max(c.griefYears ?? 0, 1);
     if (other) other.level = clamp(other.level + 3);
@@ -333,7 +334,7 @@ export function tickPregnancy(c: Character): void {
     return;
   }
 
-  const gender = BOY_GIRL[Math.random() < 0.5 ? 0 : 1];
+  const gender = BOY_GIRL[random() < 0.5 ? 0 : 1];
   const baby = addPerson(c, {
     type: "child",
     age: 0,
@@ -481,7 +482,7 @@ export function tickAdoption(c: Character): void {
     if (!r.hidden && r.adoption.kind === "open") continue; // already in touch
     if (ageOf(c, r) < 18) continue;
     if ((c.decisions ?? []).some((d) => d.kind === "reunion" && d.relId === r.id)) continue;
-    if (Math.random() < 0.06) queueDecision(c, { kind: "reunion", relId: r.id });
+    if (random() < 0.06) queueDecision(c, { kind: "reunion", relId: r.id });
   }
 }
 

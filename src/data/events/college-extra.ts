@@ -6,6 +6,7 @@ import { gainInternship, addStudentLoan } from "../../engine/higher";
 import { setFlag } from "../../engine/school";
 import { majorDef } from "../majors";
 
+import { random } from "../../engine/rng";
 // Campus life: the moments that make a degree a place and a few years, not a
 // spreadsheet. All of them need you to be enrolled somewhere.
 
@@ -23,7 +24,7 @@ export const COLLEGE_EXTRA_EVENTS: LifeEvent[] = [
     condition: (c) => enrolled(c) && (c.higher?.level ?? "bachelor") !== "certificate",
     text: (c) => `The careers fair is on campus. Employers in ${majorDef(c.higher!.major)?.field ?? "your field"} are handing out lanyards and business cards.`,
     choices: [
-      { label: "Work the room", effect: (c) => { const ok = Math.random() < 0.35 + ((c.talents?.social ?? 50) - 50) / 200; if (ok) { gainInternship(c); c.yearLog.push("A contact from the fair turned into an internship."); } else changeStat(c, "happiness", 1, "Practice at networking"); }, resultText: () => "You shook a lot of hands." },
+      { label: "Work the room", effect: (c) => { const ok = random() < 0.35 + ((c.talents?.social ?? 50) - 50) / 200; if (ok) { gainInternship(c); c.yearLog.push("A contact from the fair turned into an internship."); } else changeStat(c, "happiness", 1, "Practice at networking"); }, resultText: () => "You shook a lot of hands." },
       { label: "Grab the free pens and go", effect: (c) => { changeStat(c, "happiness", 1, "Free pens"); }, resultText: () => "Fine pens, no plan." },
     ],
   },
@@ -48,8 +49,8 @@ export const COLLEGE_EXTRA_EVENTS: LifeEvent[] = [
     condition: (c) => enrolled(c) && (c.higher?.scholarship ?? 0) > 0 && (c.higher?.done ?? 0) >= 1,
     text: (c) => `Your scholarship is up for review. ${(c.higher?.gpa ?? 3) < 3 ? "Your grades are on the borderline." : "Your grades should carry you."}`,
     choices: [
-      { label: "Make your case", effect: (c) => { const h = c.higher!; const keep = h.gpa >= 3 || Math.random() < 0.4 + ((c.talents?.verbal ?? 50) - 50) / 250; if (!keep) { h.scholarship = Math.round(h.scholarship * 0.5); c.yearLog.push("They halved your scholarship."); } else changeStat(c, "happiness", 2, "Keeping your funding"); }, resultText: () => "You put on your best shirt and did your best." },
-      { label: "Hope for the best", effect: (c) => { const h = c.higher!; if (h.gpa < 3 && Math.random() < 0.5) { h.scholarship = Math.round(h.scholarship * 0.5); c.yearLog.push("Your scholarship was cut in half."); } }, resultText: () => "The letter came in the post." },
+      { label: "Make your case", effect: (c) => { const h = c.higher!; const keep = h.gpa >= 3 || random() < 0.4 + ((c.talents?.verbal ?? 50) - 50) / 250; if (!keep) { h.scholarship = Math.round(h.scholarship * 0.5); c.yearLog.push("They halved your scholarship."); } else changeStat(c, "happiness", 2, "Keeping your funding"); }, resultText: () => "You put on your best shirt and did your best." },
+      { label: "Hope for the best", effect: (c) => { const h = c.higher!; if (h.gpa < 3 && random() < 0.5) { h.scholarship = Math.round(h.scholarship * 0.5); c.yearLog.push("Your scholarship was cut in half."); } }, resultText: () => "The letter came in the post." },
     ],
   },
   {
@@ -100,7 +101,7 @@ export const COLLEGE_EXTRA_EVENTS: LifeEvent[] = [
     text: () => "Your final project is due in three weeks and you've barely started.",
     choices: [
       { label: "Live in the library", effect: (c) => { c.helpBonus = (c.helpBonus ?? 0) + 3; c.stress = clamp((c.stress ?? 25) + 10); changeStat(c, "health", -3, "Thesis crunch"); }, resultText: () => "You handed it in with seconds to spare." },
-      { label: "Ask for an extension", effect: (c) => { const t = teacher(c); const ok = Math.random() < 0.5; if (ok) { c.stress = clamp((c.stress ?? 25) + 3); } else { c.helpBonus = (c.helpBonus ?? 0) - 2; if (t) t.level = clamp(t.level - 5); } }, resultText: () => "You waited for the email." },
+      { label: "Ask for an extension", effect: (c) => { const t = teacher(c); const ok = random() < 0.5; if (ok) { c.stress = clamp((c.stress ?? 25) + 3); } else { c.helpBonus = (c.helpBonus ?? 0) - 2; if (t) t.level = clamp(t.level - 5); } }, resultText: () => "You waited for the email." },
       { label: "Write it in a weekend", tone: "danger", effect: (c) => { c.helpBonus = (c.helpBonus ?? 0) - 1; changeStat(c, "happiness", 2, "Not stressing"); }, resultText: () => "You've never typed so fast." },
     ],
   },
@@ -112,7 +113,7 @@ export const COLLEGE_EXTRA_EVENTS: LifeEvent[] = [
     condition: enrolled,
     text: () => "A friend offers you a copy of last year's exam paper.",
     choices: [
-      { label: "Take it", tone: "danger", effect: (c) => { const caught = Math.random() < 0.3; if (caught) { const h = c.higher!; h.gpa = Math.max(0, h.gpa - 0.4); c.gpa = h.gpa; changeStat(c, "happiness", -8, "Academic misconduct"); setFlag(c, "cheating-record"); c.yearLog.push("You were caught cheating and your grade was voided."); } else { c.helpBonus = (c.helpBonus ?? 0) + 3; } }, resultText: () => "You looked at it for a long time." },
+      { label: "Take it", tone: "danger", effect: (c) => { const caught = random() < 0.3; if (caught) { const h = c.higher!; h.gpa = Math.max(0, h.gpa - 0.4); c.gpa = h.gpa; changeStat(c, "happiness", -8, "Academic misconduct"); setFlag(c, "cheating-record"); c.yearLog.push("You were caught cheating and your grade was voided."); } else { c.helpBonus = (c.helpBonus ?? 0) + 3; } }, resultText: () => "You looked at it for a long time." },
       { label: "Hand it back", effect: (c) => { c.conduct = clamp((c.conduct ?? 80) + 2); }, resultText: () => "You felt a bit like a saint." },
     ],
   },

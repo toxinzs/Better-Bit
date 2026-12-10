@@ -9,6 +9,7 @@ import { addPerson } from "./people";
 import { ensureFinance } from "./finance";
 import { yearlyCosts } from "./hardship";
 
+import { random, nowMs } from "./rng";
 // Both ends of the ladder (v2.21): rich lives get people who want a piece of them, tempting tips and
 // scams, and security worries; poor lives get neighbours, programmes, and the sharks that circle.
 // At most one of these a year, so it adds texture without drowning the rest of the game.
@@ -30,7 +31,7 @@ export function tickBothEnds(c: Character): void {
   const wealthy = isWealthy(c);
   const poor = !wealthy && isStruggling(c);
   if (!wealthy && !poor) return;
-  if (Math.random() > (wealthy ? 0.22 : 0.28)) return;
+  if (random() > (wealthy ? 0.22 : 0.28)) return;
   const list = wealthy ? RICH : POOR;
   c.depthAge = c.age;
   queueDecision(c, { kind: list[randomInt(0, list.length - 1)] });
@@ -48,7 +49,7 @@ registerDecision("rlTip", (c, _w, d) => {
     {
       label: `Put in ${money(stake)}`, sublabel: "High risk, high reward", disabled: c.money < stake, tone: "danger",
       effect: (cc) => {
-        const r = Math.random();
+        const r = random();
         if (r < 0.5) { cc.money -= stake; result = `By March the company's website was gone and so was the man who'd pitched it. ${money(stake)} down the drain.`; }
         else if (r < 0.85) { const gain = Math.round(stake * 0.8); cc.money += gain; result = `It paid. ${money(gain)} up, and the dinner guest has been insufferable about it since.`; }
         else { const gain = Math.round(stake * 2); cc.money += gain; result = `It was real, and enormous. ${money(gain)} profit, and a lesson you'll mis-learn for years.`; }
@@ -60,7 +61,7 @@ registerDecision("rlTip", (c, _w, d) => {
       label: `Have your accountant check it (${money(fee)})`, sublabel: "Most 'can't lose' deals can", disabled: c.money < fee,
       effect: (cc) => {
         cc.money -= fee;
-        if (Math.random() < 0.7) result = "Your accountant read the paperwork once and laughed out loud. Money well spent.";
+        if (random() < 0.7) result = "Your accountant read the paperwork once and laughed out loud. Money well spent.";
         else { const gain = Math.round(stake * 0.6); cc.money += gain; result = `It checked out, and you went in on it properly. ${money(gain)} up.`; }
         done(cc);
       },
@@ -137,7 +138,7 @@ registerDecision("rlSecurity", (c, _w, d) => {
     {
       label: "Ignore it", sublabel: "Probably nothing", tone: "danger",
       effect: (cc) => {
-        if (Math.random() < 0.3) { const l = Math.round(Math.min(cc.money * 0.05, 90000 * li(cc))); cc.money -= l; changeStat(cc, "happiness", -5, "A break-in"); result = `It wasn't nothing. A break-in while you were away: ${money(l)} gone and the house doesn't feel like yours.`; }
+        if (random() < 0.3) { const l = Math.round(Math.min(cc.money * 0.05, 90000 * li(cc))); cc.money -= l; changeStat(cc, "happiness", -5, "A break-in"); result = `It wasn't nothing. A break-in while you were away: ${money(l)} gone and the house doesn't feel like yours.`; }
         else result = "Nothing happened. You told yourself you'd been right all along.";
         done(cc);
       },
@@ -225,7 +226,7 @@ registerDecision("pvShark", (c, _w, d) => {
   return eventFor(`pvshark-${d.id}`, `A man you half know says he can sort you out: ${money(sum)}, today, no forms, no credit check. "We'll agree a little interest." He smiles like a salesman.`, [
     {
       label: `Take the loan (${money(sum)})`, sublabel: "The interest is the catch", tone: "danger",
-      effect: (cc) => { cc.money += sum; ensureFinance(cc).push({ id: `shark-${Date.now()}`, kind: "personal", name: "Loan from a man you know", balance: sum, apr: 0.8, minPayment: Math.round(sum * 0.9) }); cc.worry = Math.max(0, (cc.worry ?? 0) - 6); result = "The notes were warm from his pocket. The interest started the same day."; done(cc); },
+      effect: (cc) => { cc.money += sum; ensureFinance(cc).push({ id: `shark-${nowMs()}`, kind: "personal", name: "Loan from a man you know", balance: sum, apr: 0.8, minPayment: Math.round(sum * 0.9) }); cc.worry = Math.max(0, (cc.worry ?? 0) - 6); result = "The notes were warm from his pocket. The interest started the same day."; done(cc); },
       resultText: () => result,
     },
     {

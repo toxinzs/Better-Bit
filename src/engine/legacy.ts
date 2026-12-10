@@ -12,6 +12,7 @@ import { CLASS_ORDER } from "../data/traits";
 import { randomFirstName } from "../data/names";
 import { ambitionDef } from "./ambitions";
 
+import { random } from "./rng";
 // Legacy (v2.22): when a life ends you can carry on as the next generation. The estate you left
 // becomes the heir's money, your temperament and talents echo down, and the family you built
 // (or wrecked) is the one they're born into.
@@ -97,7 +98,7 @@ export function continueFamilyLine(c: Character, heirId: string): Character | nu
   const prev = ancestorOf(c);
   const generation = (c.legacy?.generation ?? 1) + 1;
   const ancestors = lineOf(c);
-  const r = Math.random();
+  const r = random();
   const gender: Gender = r < 0.49 ? "female" : r < 0.98 ? "male" : "nonbinary";
   const surname = heir.rel.name.split(" ").slice(-1)[0] || c.lastName;
   const cls = classFor(c, heir);

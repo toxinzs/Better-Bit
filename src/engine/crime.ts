@@ -6,6 +6,7 @@ import { remember } from "./memory";
 import { startPrison } from "./prison";
 import { ug, addHeat, addRep, isLayingLow } from "./ugState";
 
+import { random, nowMs } from "./rng";
 const CONVICTED_CREDIT_HIT = 50;
 const ACQUITTED_HAPPINESS_BOOST = 10;
 const CRACKDOWN_CONVICTION_BONUS = 0.15;
@@ -89,11 +90,11 @@ export function commitCrime(c: Character, crimeId: string, world: WorldState): L
   if (block) { c.yearLog.push(block); return null; }
 
   const { chance } = crimeOdds(c, crime, world);
-  const success = Math.random() < chance;
+  const success = random() < chance;
 
   if (success) {
     let gain = crime.rewardMax > 0 ? randomInt(crime.rewardMin, crime.rewardMax) : 0;
-    if (crime.gain === "salary") gain = Math.round((c.job?.salary ?? 30000) * (0.15 + Math.random() * 0.3));
+    if (crime.gain === "salary") gain = Math.round((c.job?.salary ?? 30000) * (0.15 + random() * 0.3));
     c.money += gain;
     c.stats.happiness = clamp(c.stats.happiness + 3);
     recordCrime(c, crime, gain);
@@ -197,7 +198,7 @@ export function buildArrestEvent(crime: CrimeDef, character: Character, ctx: Arr
         resultText: () => "You were on a bus before the hearing started.",
       });
     }
-    return { id: `plea-${crime.id}-${Date.now()}`, minAge: 0, maxAge: 200, text: () => `The prosecutor's offer is on the table. ${guiltySentence > 0 ? `${guiltySentence} years if you plead; if you go to trial and lose, it could be ${fullSentence}.` : "A fine and a record if you plead."}`, choices };
+    return { id: `plea-${crime.id}-${nowMs()}`, minAge: 0, maxAge: 200, text: () => `The prosecutor's offer is on the table. ${guiltySentence > 0 ? `${guiltySentence} years if you plead; if you go to trial and lose, it could be ${fullSentence}.` : "A fine and a record if you plead."}`, choices };
   };
 
   const choices: EventChoice[] = [];
@@ -213,14 +214,14 @@ export function buildArrestEvent(crime: CrimeDef, character: Character, ctx: Arr
       label: "Wait in custody", sublabel: character.money < bail ? "You can't make bail" : "Save the money. Risk your job.",
       effect: (ch) => {
         ch.stats.happiness = clamp(ch.stats.happiness - 6);
-        if (ch.job && Math.random() < 0.35) { ch.yearLog.push("Weeks in custody cost you your job."); ch.job = null; }
+        if (ch.job && random() < 0.35) { ch.yearLog.push("Weeks in custody cost you your job."); ch.job = null; }
         return plea(false);
       },
       resultText: () => "You waited weeks in a holding cell with a metal bench. It did not go quickly.",
     });
   }
   return {
-    id: `arrest-${crime.id}-${Date.now()}`,
+    id: `arrest-${crime.id}-${nowMs()}`,
     minAge: 0,
     maxAge: 200,
     text: () => `You were arrested for ${crime.label.toLowerCase()}.${priors > 0 ? ` With ${priors} prior conviction${priors === 1 ? "" : "s"}, they treated it seriously.` : ""} ${juvenile ? "" : `Bail is set at $${bail.toLocaleString()}.`}`,
@@ -246,7 +247,7 @@ function buildTrialEvent(crime: CrimeDef, fullSentence: number, character: Chara
           0.05,
           0.95,
         );
-        convicted = Math.random() < convictionChance;
+        convicted = random() < convictionChance;
         if (convicted) convict(ch, crime, fullSentence, juvenile);
         else {
           ch.stats.happiness = clamp(ch.stats.happiness + ACQUITTED_HAPPINESS_BOOST);
@@ -263,7 +264,7 @@ function buildTrialEvent(crime: CrimeDef, fullSentence: number, character: Chara
   });
 
   return {
-    id: `trial-${crime.id}-${Date.now()}`,
+    id: `trial-${crime.id}-${nowMs()}`,
     minAge: 0,
     maxAge: 200,
     text: () => "The judge asks who will represent you.",
@@ -277,7 +278,7 @@ function buildTrialEvent(crime: CrimeDef, fullSentence: number, character: Chara
 export function tickAnkleMonitor(c: Character): void {
   if (!c.onAnkleMonitor) return;
 
-  if (Math.random() < 0.08) {
+  if (random() < 0.08) {
     c.stats.happiness = clamp(c.stats.happiness - 8);
     const extra = randomInt(1, 2);
     c.monitorYearsLeft = (c.monitorYearsLeft ?? 0) + extra;
@@ -324,7 +325,7 @@ export function petitionExpungement(c: Character): boolean {
   if (!canPetitionExpungement(c) || c.money < EXPUNGEMENT_FEE) return false;
   c.money -= EXPUNGEMENT_FEE;
   const chance = clamp(0.6 + (c.stats.smarts - 50) / 300, 0.3, 0.9);
-  const success = Math.random() < chance;
+  const success = random() < chance;
   if (success) {
     c.criminalRecord = false;
     c.recordCleanYears = 0;

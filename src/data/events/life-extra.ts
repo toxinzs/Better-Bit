@@ -7,6 +7,7 @@ import { partner, children, sibling } from "./helpers";
 import { activeHobbies } from "../../engine/hobbies";
 import { hobbyDef } from "../hobbies";
 
+import { random } from "../../engine/rng";
 // Family beyond the front door, the community around you, and the years when
 // life slows down.
 
@@ -20,13 +21,13 @@ export const FAMILY_EXTRA_EVENTS: LifeEvent[] = [
   { id: "in-laws-visit", minAge: 22, maxAge: 80, weight: 1.6, condition: married, text: (c) => `${pfirst(c)}'s parents are coming to stay for a week. The spare room has never been so clean.`,
     choices: [
       { label: "Be the perfect host", effect: (c) => { const p = partner(c); if (p) p.level = clamp(p.level + 4); c.stress = clamp((c.stress ?? 25) + 5); c.money -= Math.round(120 * s(c)); }, resultText: () => "By Thursday you were all laughing at the same jokes." },
-      { label: "Just be yourself", effect: (c) => { const p = partner(c); if (p) p.level = clamp(p.level + (Math.random() < 0.5 ? 2 : -3)); }, resultText: () => "Mostly fine. A comment about your cooking was made." },
+      { label: "Just be yourself", effect: (c) => { const p = partner(c); if (p) p.level = clamp(p.level + (random() < 0.5 ? 2 : -3)); }, resultText: () => "Mostly fine. A comment about your cooking was made." },
     ] },
   { id: "in-law-clash", minAge: 24, maxAge: 75, weight: 1.4, condition: married, text: (c) => `Your mother-in-law has opinions about how you and ${pfirst(c)} run your home, and she's sharing them.`,
     choices: [
       { label: "Ask your partner to talk to her", effect: (c) => { const p = partner(c); if (p) p.level = clamp(p.level - 3); }, resultText: () => "It's never a fun conversation to start." },
       { label: "Smile and nod", effect: (c) => { c.stress = clamp((c.stress ?? 25) + 4); }, resultText: () => "Your jaw hurts from smiling." },
-      { label: "Politely set a boundary", effect: (c) => { changeStat(c, "happiness", 3, "Standing your ground"); const p = partner(c); if (p) p.level = clamp(p.level + (Math.random() < 0.6 ? 2 : -2)); }, resultText: () => "You said it kindly, and firmly." },
+      { label: "Politely set a boundary", effect: (c) => { changeStat(c, "happiness", 3, "Standing your ground"); const p = partner(c); if (p) p.level = clamp(p.level + (random() < 0.6 ? 2 : -2)); }, resultText: () => "You said it kindly, and firmly." },
     ] },
   { id: "family-reunion", minAge: 12, maxAge: 90, weight: 1.6, text: () => "The extended family is getting together for the first time in years. Aunts, uncles, cousins you barely remember.",
     choices: [
@@ -118,7 +119,7 @@ export const COMMUNITY_EVENTS: LifeEvent[] = [
   { id: "jury-duty", minAge: 21, maxAge: 70, weight: 1, text: () => "A summons arrives: jury duty.",
     choices: [
       { label: "Serve", effect: (c) => { changeStat(c, "smarts", 1, "Civic duty"); c.stress = clamp((c.stress ?? 25) + 3); }, resultText: () => "Three days of testimony taught you more than you expected." },
-      { label: "Try to get out of it", effect: (c) => { if (Math.random() < 0.4) { c.money -= Math.round(200 * s(c)); } }, resultText: () => "You wrote a very convincing letter." },
+      { label: "Try to get out of it", effect: (c) => { if (random() < 0.4) { c.money -= Math.round(200 * s(c)); } }, resultText: () => "You wrote a very convincing letter." },
     ] },
   { id: "community-garden", minAge: 12, maxAge: 90, weight: 1.1, text: () => "A community garden is starting on the empty lot down the road.",
     choices: [
@@ -160,7 +161,7 @@ export const SENIOR_EXTRA_EVENTS: LifeEvent[] = [
     ] },
   { id: "driving-test-senior", minAge: 75, maxAge: 92, weight: 1.6, condition: (c) => !!c.car, text: () => "Your family are worried about your driving, and you've been asked to take a test.",
     choices: [
-      { label: "Take the test", effect: (c) => { if (Math.random() < 0.65) changeStat(c, "happiness", 3, "Passing"); else { c.car = null; changeStat(c, "happiness", -5, "Giving up the keys"); c.yearLog.push("You failed, and handed in the keys."); } }, resultText: () => "You sat behind the wheel like it was your first day." },
+      { label: "Take the test", effect: (c) => { if (random() < 0.65) changeStat(c, "happiness", 3, "Passing"); else { c.car = null; changeStat(c, "happiness", -5, "Giving up the keys"); c.yearLog.push("You failed, and handed in the keys."); } }, resultText: () => "You sat behind the wheel like it was your first day." },
       { label: "Give up the keys yourself", effect: (c) => { if (c.car) { c.money += Math.round(c.car.value * 0.6); c.car = null; } changeStat(c, "happiness", -2, "Losing independence"); }, resultText: () => "It was your decision, and it stung." },
     ] },
   { id: "old-hobby-joy", minAge: 60, maxAge: 95, weight: 1.6, condition: (c) => activeHobbies(c).length > 0, autoEffect: (c) => { changeStat(c, "happiness", 4, "Time for what you love"); }, text: (c) => `Retirement gave you time for ${hobbyDef(activeHobbies(c)[0] ?? "")?.label.toLowerCase() ?? "your hobby"}, and it's been the best part of the year.` },
@@ -175,7 +176,7 @@ export const TEEN_EXTRA_EVENTS: LifeEvent[] = [
     ] },
   { id: "learner-driver", minAge: 16, maxAge: 19, weight: 1.6, once: true, text: () => "You're finally old enough for driving lessons.",
     choices: [
-      { label: "Book them", effect: (c) => { c.money -= Math.round(600 * s(c)); if (Math.random() < 0.7) changeStat(c, "happiness", 5, "Passing your test"); else changeStat(c, "happiness", -2, "Failing your test"); }, resultText: () => "The instructor's foot hovered over the second brake the whole time." },
+      { label: "Book them", effect: (c) => { c.money -= Math.round(600 * s(c)); if (random() < 0.7) changeStat(c, "happiness", 5, "Passing your test"); else changeStat(c, "happiness", -2, "Failing your test"); }, resultText: () => "The instructor's foot hovered over the second brake the whole time." },
       { label: "Put it off", effect: () => {}, resultText: () => "There's always the bus." },
     ] },
   { id: "group-project-drama", minAge: 12, maxAge: 20, weight: 1.6, text: () => "In your group project, one person does nothing and takes credit for everything.",
@@ -193,17 +194,17 @@ export const TEEN_EXTRA_EVENTS: LifeEvent[] = [
     choices: [
       { label: "Ignore it", effect: (c) => { changeStat(c, "happiness", -3, "Online drama"); c.popularity = clamp((c.popularity ?? 50) - 3); }, resultText: () => "It blew over in a week. It felt like a year." },
       { label: "Report it", effect: (c) => { changeStat(c, "happiness", 1, "Standing up"); }, resultText: () => "The post was taken down." },
-      { label: "Post back", effect: (c) => { c.popularity = clamp((c.popularity ?? 50) + (Math.random() < 0.5 ? 4 : -6)); c.conduct = clamp((c.conduct ?? 80) - 3); }, resultText: () => "That escalated." },
+      { label: "Post back", effect: (c) => { c.popularity = clamp((c.popularity ?? 50) + (random() < 0.5 ? 4 : -6)); c.conduct = clamp((c.conduct ?? 80) - 3); }, resultText: () => "That escalated." },
     ] },
   { id: "crush-nerves", minAge: 12, maxAge: 17, weight: 1.6, text: () => "There's someone in your class whose smile makes your brain stop working.",
     choices: [
-      { label: "Say hello", effect: (c) => { changeStat(c, "happiness", Math.random() < 0.5 ? 4 : 0, "A brave hello"); }, resultText: () => "You said 'hi'. They said 'hi'. It was a start." },
+      { label: "Say hello", effect: (c) => { changeStat(c, "happiness", random() < 0.5 ? 4 : 0, "A brave hello"); }, resultText: () => "You said 'hi'. They said 'hi'. It was a start." },
       { label: "Admire from a distance", effect: (c) => { changeStat(c, "happiness", -1, "Wondering"); }, resultText: () => "You wrote their name in your notebook and scribbled it out." },
     ] },
   { id: "teen-first-job-pride", minAge: 15, maxAge: 19, weight: 1.4, condition: (c) => !!c.partTime, autoEffect: (c) => { changeStat(c, "happiness", 3, "Your first pay"); }, text: () => "Your first pay packet arrived. Looking at it, it didn't seem like much. Holding it, it felt like everything." },
   { id: "skipping-class", minAge: 13, maxAge: 18, weight: 1.4, text: () => "A group of friends are going to skip afternoon lessons and go to the park.",
     choices: [
-      { label: "Go with them", effect: (c) => { c.conduct = clamp((c.conduct ?? 80) - 5); changeStat(c, "happiness", 3, "A stolen afternoon"); if (Math.random() < 0.3) { c.suspensions = (c.suspensions ?? 0) + 1; c.yearLog.push("You were caught and given a detention."); } }, resultText: () => "The sun was out. The guilt arrived later." },
+      { label: "Go with them", effect: (c) => { c.conduct = clamp((c.conduct ?? 80) - 5); changeStat(c, "happiness", 3, "A stolen afternoon"); if (random() < 0.3) { c.suspensions = (c.suspensions ?? 0) + 1; c.yearLog.push("You were caught and given a detention."); } }, resultText: () => "The sun was out. The guilt arrived later." },
       { label: "Go to class", effect: (c) => { changeStat(c, "smarts", 1, "Staying put"); }, resultText: () => "You were the only one in the room who knew the answer." },
     ] },
 ];

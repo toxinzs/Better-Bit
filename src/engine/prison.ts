@@ -9,13 +9,14 @@ import { remember } from "./memory";
 import { ageOf } from "./people";
 import { ug, addRep, addHeat } from "./ugState";
 
+import { random } from "./rng";
 // Life inside (v2.23). A sentence used to be a counter. Now it's years of choices: who you stand
 // with, what you do with the time, who still shows up, and whether the parole board believes you.
 // Release isn't an ending either: the world you left has moved on.
 
 const li = (c: Character) => livingIndex(c.originRegion);
 const eventFor = (id: string, text: string, choices: EventChoice[]): LifeEvent => ({ id, minAge: 0, maxAge: 999, who: "", logText: () => "", text: () => text, choices });
-const rnd = (arr: string[]) => arr[Math.floor(Math.random() * arr.length)];
+const rnd = (arr: string[]) => arr[Math.floor(random() * arr.length)];
 
 export const KIND_LABEL: Record<PrisonKind, string> = { juvie: "Juvenile detention", county: "County jail", state: "State prison", max: "Maximum security" };
 
@@ -74,13 +75,13 @@ export function tickPrison(c: Character, _world: WorldState): void {
       if (!r.alive || r.status === "estranged" || r.status === "placed") continue;
       if (!["partner", "child", "mother", "father", "sibling"].includes(r.type)) continue;
       const chance = clamp((r.level - 20) / 100, 0.08, 0.75) * (p.kind === "max" ? 0.55 : 1);
-      if (Math.random() < chance) {
+      if (random() < chance) {
         r.level = clamp(r.level + 2);
         if (shown < 2) c.yearLog.push(`${r.name.split(" ")[0]} came to visit.`);
         shown++;
       } else if (r.type === "partner") {
         r.level = clamp(r.level - 9);
-        if (r.level < 22 && Math.random() < 0.45) {
+        if (r.level < 22 && random() < 0.45) {
           r.status = "estranged";
           r.married = false;
           c.yearLog.push(`${r.name.split(" ")[0]} wrote to say they can't wait any more. It was a kind letter, which made it worse.`);
@@ -94,7 +95,7 @@ export function tickPrison(c: Character, _world: WorldState): void {
     else if (c.relationships.some((r) => r.alive)) { changeStat(c, "happiness", -3, "Nobody came"); c.yearLog.push("Nobody came this year."); }
     if (p.gang === "member") addRep(c, 3);
     // good behaviour shaves time off
-    if (p.conduct >= 80 && p.programs.length > 0 && c.jailYearsLeft > 1 && Math.random() < 0.2) {
+    if (p.conduct >= 80 && p.programs.length > 0 && c.jailYearsLeft > 1 && random() < 0.2) {
       c.jailYearsLeft -= 1;
       c.yearLog.push("Good behaviour took a year off your sentence.");
     }
@@ -113,7 +114,7 @@ export function tickPrison(c: Character, _world: WorldState): void {
   // one thing happens inside each year
   if ((c.decisions ?? []).length > 0) return;
   if (eligible && p.deniedAge !== c.age) { queueDecision(c, { kind: "jlParole" }); return; }
-  const r = Math.random();
+  const r = random();
   const open = (Object.keys(PROGRAMS) as ProgramKey[]).filter((k) => !p.programs.includes(k));
   if (r < 0.34 && p.kind !== "county" && open.length > 0) queueDecision(c, { kind: "jlProgram" });
   else if (r < 0.58) queueDecision(c, { kind: "jlFight" });
@@ -134,7 +135,7 @@ export function releaseFromPrison(c: Character, how: "served" | "parole"): void 
   c.jailYearsLeft = undefined;
   c.jailYearsTotal = undefined;
   const juvenile = !!c.isJuvenileRecord;
-  if (juvenile && Math.random() < 0.5) {
+  if (juvenile && random() < 0.5) {
     c.onAnkleMonitor = true;
     c.monitorYearsLeft = randomInt(1, 2);
     c.yearLog.push("You were released from juvie, on an ankle monitor for now.");
@@ -143,7 +144,7 @@ export function releaseFromPrison(c: Character, how: "served" | "parole"): void 
   }
   const years = Math.max(2, Math.min(6, Math.round(served / 2) + 1));
   c.reentry = { until: c.age + (juvenile ? 1 : years), officer: !juvenile && (how === "parole" || served >= 3), barrier: served >= 5 ? 2 : 1 };
-  if (how === "parole" && !juvenile && Math.random() < 0.35 && !c.onAnkleMonitor) { c.onAnkleMonitor = true; c.monitorYearsLeft = 1; }
+  if (how === "parole" && !juvenile && random() < 0.35 && !c.onAnkleMonitor) { c.onAnkleMonitor = true; c.monitorYearsLeft = 1; }
   c.money += Math.round(150 * li(c));
   c.stats.happiness = clamp(c.stats.happiness + 6);
   c.stress = clamp((c.stress ?? 25) - 6);
@@ -169,7 +170,7 @@ export function tickReentry(c: Character): void {
   const r = c.reentry;
   if (!r) return;
   const u = ug(c);
-  if (r.officer && u.lastCrimeAge === c.age && Math.random() < 0.4) {
+  if (r.officer && u.lastCrimeAge === c.age && random() < 0.4) {
     const extra = randomInt(1, 3);
     c.reentry = undefined;
     c.yearLog.push("Your parole officer found out. It was a violation, and there wasn't a hearing worth the name.");
@@ -206,7 +207,7 @@ registerDecision("jlGang", (c, _w, d) => {
       },
       {
         label: "Face it", sublabel: "Hope they're all talk", tone: "danger",
-        effect: (cc) => { const hit = Math.random() < 0.55; if (hit) { changeStat(cc, "health", -28, "Attacked inside"); cc.prison && (cc.prison.rep = 0); result = "It was fast and it was in the shower block. You woke up in the infirmary with a lot of stitches and a very clear picture of how it's going to be."; } else { result = "They watched you for a week and then decided you weren't worth the extra time on their own sentences. You don't relax anyway."; } done(cc); },
+        effect: (cc) => { const hit = random() < 0.55; if (hit) { changeStat(cc, "health", -28, "Attacked inside"); cc.prison && (cc.prison.rep = 0); result = "It was fast and it was in the shower block. You woke up in the infirmary with a lot of stitches and a very clear picture of how it's going to be."; } else { result = "They watched you for a week and then decided you weren't worth the extra time on their own sentences. You don't relax anyway."; } done(cc); },
         resultText: () => result,
       },
     ]);
@@ -242,7 +243,7 @@ registerDecision("jlFight", (c, _w, d) => {
       effect: (cc) => {
         const pp = cc.prison;
         const odds = clamp(0.4 + (cc.stats.health - 50) / 200 + (pp?.rep ?? 0) / 250, 0.15, 0.8);
-        if (Math.random() < odds) { if (pp) { pp.rep = clamp(pp.rep + 8); pp.conduct = clamp(pp.conduct - 10); } changeStat(cc, "health", -5, "A fight inside"); result = "He stopped before you did. The block remembered it, and so did a guard with a notebook."; }
+        if (random() < odds) { if (pp) { pp.rep = clamp(pp.rep + 8); pp.conduct = clamp(pp.conduct - 10); } changeStat(cc, "health", -5, "A fight inside"); result = "He stopped before you did. The block remembered it, and so did a guard with a notebook."; }
         else { if (pp) { pp.rep = clamp(pp.rep - 4); pp.conduct = clamp(pp.conduct - 10); } changeStat(cc, "health", -16, "A fight inside"); result = "You hit the floor first and it didn't improve from there. Three days in the infirmary and a report with your name on it."; }
         done(cc);
       },
@@ -274,7 +275,7 @@ registerDecision("jlProgram", (c, _w, d) => {
   if (open.length === 0) return null;
   let result = "";
   const done = (cc: Character) => finishDecision(cc, d.id);
-  const pick = open.sort(() => Math.random() - 0.5).slice(0, 3);
+  const pick = open.sort(() => random() - 0.5).slice(0, 3);
   const choices: EventChoice[] = pick.map((k) => ({
     label: PROGRAMS[k].label, sublabel: PROGRAMS[k].blurb,
     effect: (cc: Character) => {
@@ -305,7 +306,7 @@ registerDecision("jlContra", (c, _w, d) => {
       label: "Hold it", sublabel: "Money on your books. Risk of more time.", tone: "danger",
       effect: (cc) => {
         const pp = cc.prison;
-        if (Math.random() < 0.3) { cc.jailYearsLeft = (cc.jailYearsLeft ?? 0) + randomInt(1, 2); if (pp) pp.conduct = clamp(pp.conduct - 30); result = "They shook the cell down at six in the morning. It took four minutes. The extra time took longer to sink in."; }
+        if (random() < 0.3) { cc.jailYearsLeft = (cc.jailYearsLeft ?? 0) + randomInt(1, 2); if (pp) pp.conduct = clamp(pp.conduct - 30); result = "They shook the cell down at six in the morning. It took four minutes. The extra time took longer to sink in."; }
         else { cc.money += Math.round(1200 * li(cc)); if (pp) pp.rep = clamp(pp.rep + 6); addRep(cc, 3); result = `It stayed in your mattress for three weeks. ${money(1200 * li(cc))} turned up on your books and a few people nodded at you after that.`; }
         done(cc);
       },
@@ -336,7 +337,7 @@ registerDecision("jlInform", (c, _w, d) => {
         cc.jailYearsLeft = Math.max(1, (cc.jailYearsLeft ?? 1) - 1);
         u.informant = true; u.rep = Math.max(0, u.rep - 30);
         if (cc.prison) { cc.prison.rep = 0; cc.prison.gang = cc.prison.gang === "member" ? "none" : cc.prison.gang; }
-        if (Math.random() < 0.4) { changeStat(cc, "health", -24, "Attacked inside"); result = "The paperwork was quick. So were they. It was a week before you could eat properly."; }
+        if (random() < 0.4) { changeStat(cc, "health", -24, "Attacked inside"); result = "The paperwork was quick. So were they. It was a week before you could eat properly."; }
         else result = "A year came off the end of the sentence. Nobody has said anything yet, which is the part that keeps you awake.";
         done(cc);
       },
@@ -381,7 +382,7 @@ registerDecision("jlParole", (c, _w, d) => {
   let result = "";
   const done = (cc: Character) => finishDecision(cc, d.id);
   const decide = (cc: Character, bonus: number, win: string, lose: string) => {
-    const ok = Math.random() < clamp(base + bonus, 0.03, 0.92);
+    const ok = random() < clamp(base + bonus, 0.03, 0.92);
     if (ok) { result = win; releaseFromPrison(cc, "parole"); }
     else { if (cc.prison) cc.prison.deniedAge = cc.age; changeStat(cc, "happiness", -8, "Parole denied"); result = lose; }
     done(cc);

@@ -4,6 +4,7 @@ import { PERSON_JOBS, addPerson, ageOf, uid } from "./people";
 import { addNews } from "./relatives";
 import { clamp } from "./util";
 
+import { random } from "./rng";
 // Raising kids and letting them go. Parenting actions depend on how old the
 // child is; pressure options (a job, college, settling down, marriage) exist
 // only for children who are old enough for them to be the child's own call -
@@ -11,7 +12,7 @@ import { clamp } from "./util";
 // Nothing here forces anything on anyone: a refusal is a real outcome.
 
 const first = (r: Relationship) => r.name.split(" ")[0];
-const pick = <T,>(xs: T[]): T => xs[Math.floor(Math.random() * xs.length)];
+const pick = <T,>(xs: T[]): T => xs[Math.floor(random() * xs.length)];
 const rel = (c: Character, id?: string) => c.relationships.find((x) => x.id === id);
 const money = (n: number) => `$${Math.round(n).toLocaleString()}`;
 
@@ -218,7 +219,7 @@ export function pressure(c: Character, r: Relationship, kind: PressureKind): str
   const n = first(r);
   const k = kidOf(r);
   const age = ageOf(c, r);
-  const comply = Math.random() < complianceChance(c, r, kind);
+  const comply = random() < complianceChance(c, r, kind);
 
   if (comply) {
     r.level = clamp(r.level - 2); // even a yes costs a little goodwill
@@ -272,12 +273,12 @@ export function tickKids(c: Character): void {
     const n = first(r);
 
     // the resentment of being pushed fades slowly
-    if (k.resent > 0 && Math.random() < 0.3) k.resent -= 1;
+    if (k.resent > 0 && random() < 0.3) k.resent -= 1;
 
     // what they do at 18
     if (age === 18 && !k.path) {
       const p = clamp(0.25 + k.smarts / 200 + (c.money > 20000 ? 0.15 : 0), 0.15, 0.8);
-      const roll = Math.random();
+      const roll = random();
       if (roll < p) {
         k.path = "college";
         r.job = "Student";
@@ -299,13 +300,13 @@ export function tickKids(c: Character): void {
     }
 
     // their own love life and family, in their own time
-    if (age >= 22 && age <= 36 && !k.partnered && !r.married && Math.random() < 0.07 + strength * 0.03) {
+    if (age >= 22 && age <= 36 && !k.partnered && !r.married && random() < 0.07 + strength * 0.03) {
       k.partnered = true;
       addNews(c, "wedding", r, `${n} started seeing someone.`);
-    } else if (age >= 24 && age <= 40 && k.partnered && !r.married && Math.random() < 0.06 + strength * 0.04) {
+    } else if (age >= 24 && age <= 40 && k.partnered && !r.married && random() < 0.06 + strength * 0.04) {
       r.married = true;
       addNews(c, "wedding", r, `${n} got married.`);
-    } else if (age >= 24 && age <= 42 && r.married && (k.grandKids ?? 0) < 4 && grandParents < 8 && Math.random() < 0.07) {
+    } else if (age >= 24 && age <= 42 && r.married && (k.grandKids ?? 0) < 4 && grandParents < 8 && random() < 0.07) {
       k.grandKids = (k.grandKids ?? 0) + 1;
       addPerson(c, {
         type: "grandchild",

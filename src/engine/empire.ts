@@ -13,6 +13,7 @@ import { capacity, outlook, startupCost, valueOf, valueOfBiz, ownShare } from ".
 import { first, money, tell } from "./personMemory";
 import { remember } from "./memory";
 
+import { random } from "./rng";
 // Empire (v2.16). The flagship `c.business` stays exactly as it was; everything on top of it lives in
 // `c.empire`: extra companies (holdings) with their own managers (real people in your People tab),
 // an IPO for the group, and the yearly events that come with owning a lot of things.
@@ -21,7 +22,7 @@ export const MAX_HOLDINGS = 4;
 export const PUBLIC_PREMIUM = 1.25; // markets pay more for a listed group than a private one
 const rel = (c: Character, id?: string) => c.relationships.find((x) => x.id === id);
 const jm = (c: Character) => getRegion(c.originRegion).jobMultiplier;
-const pickOf = <T,>(xs: T[]): T => xs[Math.floor(Math.random() * xs.length)];
+const pickOf = <T,>(xs: T[]): T => xs[Math.floor(random() * xs.length)];
 
 export const holdings = (c: Character): Holding[] => c.empire?.holdings ?? [];
 const E = (c: Character) => (c.empire ??= { holdings: [], sold: 0 });
@@ -265,21 +266,21 @@ export function tickEmpire(c: Character, world: WorldState): void {
     if (h.managerId && !mgr) { h.managerId = undefined; h.skill = undefined; h.salary = undefined; }
     if (!mgr) unmanaged += 1;
     const ho = holdingOutlook(c, world, h);
-    const swing = 1 + (Math.random() + Math.random() - 1) * def.risk * 1.1;
+    const swing = 1 + (random() + random() - 1) * def.risk * 1.1;
     let revenue = Math.max(0, Math.round(ho.revenue * swing));
-    if (def.moonshot && Math.random() < def.moonshot) {
-      revenue = Math.round(revenue * (3 + Math.random() * 4));
+    if (def.moonshot && random() < def.moonshot) {
+      revenue = Math.round(revenue * (3 + random() * 4));
       c.yearLog.push(`${h.name} had a breakout year: revenue leapt to ${money(revenue)}!`);
     }
-    const costs = Math.round((revenue / Math.max(1, ho.revenue)) * ho.costs * (0.85 + Math.random() * 0.3));
+    const costs = Math.round((revenue / Math.max(1, ho.revenue)) * ho.costs * (0.85 + random() * 0.3));
     const profit = revenue - costs - ho.wages - ho.salary;
     h.lastRevenue = revenue;
     h.lastProfit = profit;
     h.totalProfit += profit;
-    h.rep = clamp(h.rep + (profit > 0 ? 2 : -3) + (Math.random() - 0.5) * 4);
+    h.rep = clamp(h.rep + (profit > 0 ? 2 : -3) + (random() - 0.5) * 4);
     if (mgr) {
       mgr.level = clamp(mgr.level + (profit > 0 ? 1 : -2));
-      if (Math.random() < 0.4) h.skill = clamp((h.skill ?? 50) + 1, 20, 98);
+      if (random() < 0.4) h.skill = clamp((h.skill ?? 50) + 1, 20, 98);
     }
     if (profit >= 0) {
       positive += profit;
@@ -332,7 +333,7 @@ export function tickEmpire(c: Character, world: WorldState): void {
   // the market
   if (ipo) {
     const trend = empireProfit(c) > 0 ? 0.04 : -0.06;
-    const move = (Math.random() - 0.5) * 0.36 + trend + (hasActiveCondition(world, "boom") ? 0.06 : hasActiveCondition(world, "recession") ? -0.1 : 0);
+    const move = (random() - 0.5) * 0.36 + trend + (hasActiveCondition(world, "boom") ? 0.06 : hasActiveCondition(world, "recession") ? -0.1 : 0);
     const before = ipo.index;
     ipo.index = Math.max(0.4, Math.min(3, ipo.index * (1 + move)));
     const pct = Math.round((ipo.index / before - 1) * 100);
@@ -356,23 +357,23 @@ function empireEvents(c: Character): void {
   };
   for (const h of hs) {
     const r = managerOf(c, h);
-    if (r && c.age - (h.mgrSince ?? c.age) >= 3 && r.level <= 68 && (h.skill ?? 0) >= 50 && Math.random() < 0.14) return mk("eRaise", { hid: h.id });
+    if (r && c.age - (h.mgrSince ?? c.age) >= 3 && r.level <= 68 && (h.skill ?? 0) >= 50 && random() < 0.14) return mk("eRaise", { hid: h.id });
   }
   for (const h of hs) {
     const r = managerOf(c, h);
-    if (r && r.level < 38 && h.lastProfit > 0 && Math.random() < 0.22) return mk("eSkim", { hid: h.id });
+    if (r && r.level < 38 && h.lastProfit > 0 && random() < 0.22) return mk("eSkim", { hid: h.id });
   }
   const sellable = hs.filter((h) => h.lastProfit > 0);
-  if (sellable.length && Math.random() < 0.07) return mk("eOffer", { hid: pickOf(sellable).id });
+  if (sellable.length && random() < 0.07) return mk("eOffer", { hid: pickOf(sellable).id });
   const total = companyCount(c);
-  if (total > 0 && Math.random() < 0.1 + total * 0.015) {
+  if (total > 0 && random() < 0.1 + total * 0.015) {
     const variants = ["lawsuit", "rival"].concat(total >= 3 ? ["audit"] : []);
     const targets: string[] = [];
     if (c.business) targets.push("flag");
     hs.forEach((h) => targets.push(h.id));
     return mk("eTrouble", { variant: pickOf(variants), tid: pickOf(targets) });
   }
-  if (e.ipo && Math.random() < 0.12) return mk("eBoard");
+  if (e.ipo && random() < 0.12) return mk("eBoard");
 }
 
 const eventFor = (id: string, text: string, choices: EventChoice[]): LifeEvent => ({ id, minAge: 0, maxAge: 999, who: "", logText: () => "", text: () => text, choices });
@@ -413,7 +414,7 @@ registerDecision("eRaise", (c, _w, d) => {
         const rr = rel(cc, r.id);
         const hh = holdings(cc).find((x) => x.id === h.id);
         if (!rr || !hh) return void done(cc);
-        if (Math.random() < 0.6) return give(0.1)(cc, ww);
+        if (random() < 0.6) return give(0.1)(cc, ww);
         rr.level = clamp(rr.level - 6);
         result = `${n} nodded stiffly. "I'll think about it." They're not warm about it.`;
         done(cc);
@@ -428,7 +429,7 @@ registerDecision("eRaise", (c, _w, d) => {
         const hh = holdings(cc).find((x) => x.id === h.id);
         if (!rr || !hh) return void done(cc);
         rr.level = clamp(rr.level - 12);
-        if (Math.random() < 0.5) {
+        if (random() < 0.5) {
           rr.job = "Between jobs";
           tell(rr, cc.age, "refused_raise", "You refused them a raise and they quit.", 2);
           hh.managerId = undefined; hh.skill = undefined; hh.salary = undefined;
@@ -462,7 +463,7 @@ registerDecision("eSkim", (c, _w, d) => {
         const rr = rel(cc, r.id);
         const hh = holdings(cc).find((x) => x.id === h.id);
         if (!rr || !hh) return void done(cc);
-        const back = Math.random() < 0.5 ? Math.round(lostAmt * 0.5) : 0;
+        const back = random() < 0.5 ? Math.round(lostAmt * 0.5) : 0;
         cc.money += back;
         rr.level = clamp(rr.level - 40);
         tell(rr, cc.age, "skim_fired", "You caught them skimming and fired them.", 3);
@@ -508,7 +509,7 @@ registerDecision("eSkim", (c, _w, d) => {
 registerDecision("eOffer", (c, _w, d) => {
   const h = holdings(c).find((x) => x.id === d.data?.hid);
   if (!h) return null;
-  const offer = Math.round(valueOfBiz(c, h) * (1.35 + Math.random() * 0.5));
+  const offer = Math.round(valueOfBiz(c, h) * (1.35 + random() * 0.5));
   let result = "";
   const done = (cc: Character) => finishDecision(cc, d.id);
   const sell = (amt: number) => (cc: Character) => {
@@ -530,7 +531,7 @@ registerDecision("eOffer", (c, _w, d) => {
       label: `Push for ${money(Math.round(offer * 1.25))}`,
       sublabel: "They might walk",
       effect: (cc) => {
-        if (Math.random() < 0.55) return sell(Math.round(offer * 1.25))(cc);
+        if (random() < 0.55) return sell(Math.round(offer * 1.25))(cc);
         result = "They thanked you for your time and withdrew the offer.";
         done(cc);
       },
@@ -563,7 +564,7 @@ registerDecision("eTrouble", (c, _w, d) => {
         effect: (cc) => {
           const b = live(cc);
           cc.money -= fight;
-          if (Math.random() < 0.55) {
+          if (random() < 0.55) {
             if (b) b.rep = clamp(b.rep + 6);
             result = "You won. The judge called the claim 'opportunistic'. The papers loved it.";
           } else {
@@ -589,7 +590,7 @@ registerDecision("eTrouble", (c, _w, d) => {
         effect: (cc) => {
           const b = live(cc);
           if (b) b.rep = clamp(b.rep - 3);
-          if (Math.random() < 0.5) { const hit = Math.round(val * 0.08); cc.money = Math.max(0, cc.money - hit); result = `The price war cost you ${money(hit)} before they gave up.`; }
+          if (random() < 0.5) { const hit = Math.round(val * 0.08); cc.money = Math.max(0, cc.money - hit); result = `The price war cost you ${money(hit)} before they gave up.`; }
           else result = "You held your nerve and they blinked first.";
           done(cc);
         },
@@ -614,7 +615,7 @@ registerDecision("eTrouble", (c, _w, d) => {
       label: `Hire a firm (${money(firm)})`, sublabel: "70% they find nothing", disabled: c.money < firm,
       effect: (cc) => {
         cc.money -= firm;
-        if (Math.random() < 0.7) result = "Your accountants buried them in paper. They went away empty-handed.";
+        if (random() < 0.7) result = "Your accountants buried them in paper. They went away empty-handed.";
         else { const pen = Math.round(base * 0.15); cc.money = Math.max(0, cc.money - pen); result = `The firm didn't hold. Penalties came to ${money(pen)}.`; }
         done(cc);
       },
@@ -623,7 +624,7 @@ registerDecision("eTrouble", (c, _w, d) => {
     {
       label: "Stonewall them", sublabel: "Risky",
       effect: (cc) => {
-        if (Math.random() < 0.4) result = "They gave up. It cost you a lot of sleep.";
+        if (random() < 0.4) result = "They gave up. It cost you a lot of sleep.";
         else {
           const pen = Math.round(base * 0.3);
           cc.money = Math.max(0, cc.money - pen);
@@ -652,7 +653,7 @@ registerDecision("eBoard", (c, _w, d) => {
     },
     {
       label: "Defend the long game", sublabel: "Honesty, for better or worse",
-      effect: (cc) => { const i = cc.empire?.ipo; if (i) i.index = Math.min(3, i.index * (Math.random() < 0.55 ? 1.07 : 0.92)); result = "You said what you believed. The market made up its own mind."; done(cc); }, resultText: () => result,
+      effect: (cc) => { const i = cc.empire?.ipo; if (i) i.index = Math.min(3, i.index * (random() < 0.55 ? 1.07 : 0.92)); result = "You said what you believed. The market made up its own mind."; done(cc); }, resultText: () => result,
     },
     {
       label: `Take it private (${money(cost)})`, sublabel: "Buy everyone out", disabled: c.money < cost,

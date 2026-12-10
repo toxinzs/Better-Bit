@@ -1,6 +1,7 @@
 import { Character, Notice } from "../types";
 import { harvestMemories } from "./memory";
 
+import { random } from "./rng";
 // Some things you shouldn't have to dig through the life log to find out: a
 // layoff, a promotion, a visa decision, a bankruptcy. Anything the engine
 // writes to the year's log that matches one of these becomes a headline popup.
@@ -77,7 +78,7 @@ const RULES: Rule[] = [
 const MAX_PER_YEAR = 6;
 
 function idFor(c: Character, n: number) {
-  return `n${c.age}-${n}-${Math.random().toString(36).slice(2, 6)}`;
+  return `n${c.age}-${n}-${random().toString(36).slice(2, 6)}`;
 }
 
 export function notify(c: Character, title: string, text: string, icon: string, tone: Notice["tone"]): void {

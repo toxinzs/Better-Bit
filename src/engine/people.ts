@@ -3,6 +3,7 @@ import { NAME_POOLS, randomFirstName, randomLastName } from "../data/names";
 import { clamp, randomInt } from "./util";
 import { ensureCharacter } from "./character";
 
+import { random, nowMs } from "./rng";
 // The one place a person in the player's life gets made. Every place that
 // used to `relationships.push({...})` by hand goes through newPerson() /
 // addPerson() so each person has an age, gender, health, job, traits and
@@ -25,7 +26,7 @@ export const PERSON_JOBS = [
 let uidCounter = 0;
 export function uid(prefix: string): string {
   uidCounter += 1;
-  return `${prefix}-${Date.now().toString(36)}${uidCounter.toString(36)}${randomInt(0, 46655).toString(36)}`;
+  return `${prefix}-${nowMs().toString(36)}${uidCounter.toString(36)}${randomInt(0, 46655).toString(36)}`;
 }
 
 function hashString(s: string): number {
@@ -60,7 +61,7 @@ export function bioFor(gender: Gender | undefined, key: string): Bio {
 }
 
 export function randomGender(): Gender {
-  const r = Math.random();
+  const r = random();
   return r < 0.475 ? "male" : r < 0.95 ? "female" : "nonbinary";
 }
 
@@ -108,7 +109,7 @@ export function newPerson(c: Character, spec: PersonSpec): Relationship {
   const name =
     spec.name ??
     `${randomFirstName(gender, c.originRegion)} ${spec.lastName ?? randomLastName(c.originRegion)}`;
-  const rng = Math.random;
+  const rng = random;
   const age = Math.max(0, Math.round(spec.age));
   const p: Relationship = {
     id: spec.id ?? uid(spec.type),

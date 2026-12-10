@@ -3,6 +3,7 @@ import { clamp, randomInt } from "../../engine/util";
 import { randomClassmate, randomTeacher, bumpGpa, setFlag, joinClub } from "../../engine/school";
 import { CLIQUES, CLUBS } from "../../data/school";
 
+import { random } from "../../engine/rng";
 // deterministic for a given character and year, and skips clubs already joined
 function offeredClub(c: Character) {
   const open = CLUBS.filter((cl) => !(c.schoolActivities ?? []).includes(cl.label));
@@ -41,7 +42,7 @@ export const SCHOOL_MIDDLE_EVENTS: LifeEvent[] = [
         label: "Pass a note",
         effect: (c) => {
           const cm = randomClassmate(c);
-          const goesWell = Math.random() < 0.5;
+          const goesWell = random() < 0.5;
           if (cm) cm.level = clamp(cm.level + (goesWell ? 15 : -5));
           c.stats.happiness = clamp(c.stats.happiness + (goesWell ? 8 : -4));
         },
@@ -113,7 +114,7 @@ export const SCHOOL_MIDDLE_EVENTS: LifeEvent[] = [
       {
         label: "Try out",
         effect: (c) => {
-          const made = Math.random() < 0.5;
+          const made = random() < 0.5;
           if (made) {
             const activities = c.schoolActivities ?? [];
             if (!activities.includes("a sports team")) activities.push("a sports team");
@@ -213,7 +214,7 @@ export const SCHOOL_MIDDLE_EVENTS: LifeEvent[] = [
       {
         label: "Talk your way out",
         effect: (c) => {
-          const worked = Math.random() < 0.3 + (c.stats.smarts - 50) / 300;
+          const worked = random() < 0.3 + (c.stats.smarts - 50) / 300;
           const t = randomTeacher(c);
           if (worked) {
             if (t) t.level = clamp(t.level + 5);

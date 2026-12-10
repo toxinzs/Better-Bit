@@ -11,14 +11,15 @@ import { buildArrestEvent } from "./crime";
 import { ug, addHeat, addRep, isLayingLow } from "./ugState";
 import { SCORE_CRIME, legitIncome } from "./underworld";
 
+import { random, nowMs } from "./rng";
 // A crew, and the big jobs you pull with it (v2.23). People are the risk: every one of them
 // has a cut they think they've earned, a limit, and a lawyer's number they'll call if it comes to it.
 
 const li = (c: Character) => livingIndex(c.originRegion);
 const eventFor = (id: string, text: string, choices: EventChoice[]): LifeEvent => ({ id, minAge: 0, maxAge: 999, who: "", logText: () => "", text: () => text, choices });
 const first = (n: string) => n.split(" ")[0];
-const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
-const uid = () => "cm" + Math.random().toString(36).slice(2, 9);
+const pick = <T,>(a: T[]) => a[Math.floor(random() * a.length)];
+const uid = () => "cm" + random().toString(36).slice(2, 9);
 
 export const ROLE_LABEL: Record<CrewRole, string> = { driver: "Driver", lookout: "Lookout", muscle: "Muscle", hacker: "Hacker", fixer: "Fixer" };
 export const ROLE_BLURB: Record<CrewRole, string> = {
@@ -37,7 +38,7 @@ export const activeCrew = (c: Character) => (c.under?.crew ?? []).filter((m) => 
 
 function makeCandidate(c: Character): CrewMember {
   const u = ug(c);
-  const gender = Math.random() < 0.7 ? "male" : "female";
+  const gender = random() < 0.7 ? "male" : "female";
   const skill = clamp(randomInt(25, 70) + Math.round(u.rep / 8), 20, 95);
   return { id: uid(), name: `${randomFirstName(gender, c.originRegion)} ${randomLastName(c.originRegion)}`, role: pick(ROLES), skill, loyalty: randomInt(40, 75), cut: randomInt(10, 24), since: c.age };
 }
@@ -73,7 +74,7 @@ export function dismiss(c: Character, id: string): { ok: boolean; msg: string } 
   const m = u.crew.find((x) => x.id === id);
   if (!m) return { ok: false, msg: "Not in your crew." };
   u.crew = u.crew.filter((x) => x.id !== id);
-  if (m.loyalty < 45 && Math.random() < 0.3) { addHeat(c, 6); c.yearLog.push(`You let ${first(m.name)} go. They didn't take it quietly, and the police are suddenly very interested in a tip.`); }
+  if (m.loyalty < 45 && random() < 0.3) { addHeat(c, 6); c.yearLog.push(`You let ${first(m.name)} go. They didn't take it quietly, and the police are suddenly very interested in a tip.`); }
   else c.yearLog.push(`You let ${first(m.name)} go. They shook your hand, which means nothing and everything.`);
   return { ok: true, msg: "Let go." };
 }
@@ -182,7 +183,7 @@ export function startScore(c: Character, _w: WorldState, key: string): LifeEvent
       return;
     }
     const p = scoreOdds(cc, def, team, ap.mod + mod);
-    const roll = Math.random();
+    const roll = random();
     const harm = Math.max(ap.harm, extraHarm);
     if (roll < p) {
       const gross = Math.round(randomInt(def.pay[0], def.pay[1]) * li(cc) * ap.pay * payMult);
@@ -197,8 +198,8 @@ export function startScore(c: Character, _w: WorldState, key: string): LifeEvent
       if (harm >= 2) uu.guilt = clamp(uu.guilt + harm * 5 + ((cc.personality?.a ?? 50) - 50) / 10, 0, 100);
       let line = `You pulled it off: ${def.label.toLowerCase()}. The take was ${money(gross)}; after the crew's cut you kept ${money(share)}.`;
       // a hard job can cost someone
-      if (ap.key === "hard" && Math.random() < 0.1 && team.length > 0) {
-        const lost = team[Math.floor(Math.random() * team.length)];
+      if (ap.key === "hard" && random() < 0.1 && team.length > 0) {
+        const lost = team[Math.floor(random() * team.length)];
         uu.crew = uu.crew.filter((y) => y.id !== lost.id);
         for (const m of uu.crew) m.loyalty = clamp(m.loyalty - 12);
         uu.guilt = clamp(uu.guilt + 18, 0, 100);
@@ -224,7 +225,7 @@ export function startScore(c: Character, _w: WorldState, key: string): LifeEvent
     return buildArrestEvent(crimeDef, cc, { accomplices: team, evidence: 0.08 + (harm >= 3 ? 0.1 : 0) });
   };
 
-  const comp = Math.random() < 0.6 ? pick(COMPLICATIONS) : null;
+  const comp = random() < 0.6 ? pick(COMPLICATIONS) : null;
   const planChoices: EventChoice[] = APPROACHES.map((ap) => ({
     label: ap.label, sublabel: `${ap.sublabel} (about ${Math.round(scoreOdds(c, def, team, ap.mod) * 100)}%)`,
     tone: ap.key === "hard" ? ("danger" as const) : undefined,
@@ -236,11 +237,11 @@ export function startScore(c: Character, _w: WorldState, key: string): LifeEvent
         effect: (c2: Character) => resolve(c2, ap, o.mod, o.pay ?? 1, o.harm ?? 0, !!o.abort),
         resultText: () => (o.abort ? "You walked away." : "It's done, one way or another."),
       }));
-      return eventFor(`scorecomp-${def.key}-${Date.now()}`, comp.text(def.scene), opts);
+      return eventFor(`scorecomp-${def.key}-${nowMs()}`, comp.text(def.scene), opts);
     },
     resultText: () => (comp ? "You went in." : "It's over, one way or another."),
   }));
-  return eventFor(`scoreplan-${def.key}-${Date.now()}`, `The ${def.label.toLowerCase()}. ${def.blurb} ${names ? `With you: ${names}.` : ""} How do you want to do it?`, planChoices);
+  return eventFor(`scoreplan-${def.key}-${nowMs()}`, `The ${def.label.toLowerCase()}. ${def.blurb} ${names ? `With you: ${names}.` : ""} How do you want to do it?`, planChoices);
 }
 
 // ------------------------------------------------------------------ the yearly tick
@@ -262,14 +263,14 @@ export function tickCrew(c: Character, _world: WorldState): void {
 
   // someone owes you a conversation
   const unhappy = u.crew.find((m) => !m.jailed && m.loyalty < 45);
-  if (unhappy && Math.random() < 0.3) { u.eventAge = c.age; queueDecision(c, { kind: "ugCut", data: { id: unhappy.id } }); return; }
+  if (unhappy && random() < 0.3) { u.eventAge = c.age; queueDecision(c, { kind: "ugCut", data: { id: unhappy.id } }); return; }
   const shaky = u.crew.find((m) => !m.jailed && m.loyalty < 30 && u.heat >= 35);
-  if (shaky && Math.random() < 0.4) { u.eventAge = c.age; queueDecision(c, { kind: "ugBetray", data: { id: shaky.id } }); return; }
-  const caught = u.crew.find((m) => !m.jailed && Math.random() < (u.heat >= 40 ? 0.05 : 0.015));
+  if (shaky && random() < 0.4) { u.eventAge = c.age; queueDecision(c, { kind: "ugBetray", data: { id: shaky.id } }); return; }
+  const caught = u.crew.find((m) => !m.jailed && random() < (u.heat >= 40 ? 0.05 : 0.015));
   if (caught && !u.fugitive) { u.eventAge = c.age; queueDecision(c, { kind: "ugTrouble", data: { id: caught.id } }); return; }
-  if (u.syndicate && Math.random() < 0.28) { u.eventAge = c.age; queueDecision(c, { kind: "ugOrder" }); return; }
-  if (!u.syndicate && !u.informant && u.rep >= 40 && c.age >= 21 && Math.random() < 0.12) { u.eventAge = c.age; queueDecision(c, { kind: "ugOffer" }); return; }
-  if (u.informant && u.snitchedAge != null && c.age - u.snitchedAge >= 1 && c.age - u.snitchedAge <= 6 && Math.random() < 0.15) { u.eventAge = c.age; queueDecision(c, { kind: "ugRetaliate" }); }
+  if (u.syndicate && random() < 0.28) { u.eventAge = c.age; queueDecision(c, { kind: "ugOrder" }); return; }
+  if (!u.syndicate && !u.informant && u.rep >= 40 && c.age >= 21 && random() < 0.12) { u.eventAge = c.age; queueDecision(c, { kind: "ugOffer" }); return; }
+  if (u.informant && u.snitchedAge != null && c.age - u.snitchedAge >= 1 && c.age - u.snitchedAge <= 6 && random() < 0.15) { u.eventAge = c.age; queueDecision(c, { kind: "ugRetaliate" }); }
 }
 
 // ------------------------------------------------------------------ decisions
@@ -316,13 +317,13 @@ registerDecision("ugBetray", (c, _w, d) => {
     },
     {
       label: "Cut them loose before they act", sublabel: "Lose a person, maybe keep your freedom",
-      effect: (cc) => { ug(cc).crew = ug(cc).crew.filter((z) => z.id !== m.id); addHeat(cc, Math.random() < 0.5 ? 10 : 0); result = `You changed every number you owned and told the others ${n} was gone. They asked why. You told them part of it.`; done(cc); },
+      effect: (cc) => { ug(cc).crew = ug(cc).crew.filter((z) => z.id !== m.id); addHeat(cc, random() < 0.5 ? 10 : 0); result = `You changed every number you owned and told the others ${n} was gone. They asked why. You told them part of it.`; done(cc); },
       resultText: () => result,
     },
     {
       label: "Confront them", sublabel: "Look them in the eye", tone: "danger",
       effect: (cc) => {
-        if (Math.random() < 0.5) { ug(cc).crew = ug(cc).crew.filter((z) => z.id !== m.id); addRep(cc, 5); result = `${n} didn't deny it. You weren't proud of what happened next, or what it said about you.`; }
+        if (random() < 0.5) { ug(cc).crew = ug(cc).crew.filter((z) => z.id !== m.id); addRep(cc, 5); result = `${n} didn't deny it. You weren't proud of what happened next, or what it said about you.`; }
         else { addHeat(cc, 18); ug(cc).crew = ug(cc).crew.filter((z) => z.id !== m.id); result = `${n} was already gone. By evening there was a van across the road, and no sign of anyone in it.`; }
         done(cc);
       },
@@ -346,7 +347,7 @@ registerDecision("ugTrouble", (c, _w, d) => {
     },
     {
       label: "Leave them to it", sublabel: "They'll keep their mouth shut. Probably.",
-      effect: (cc) => { const y = ug(cc).crew.find((z) => z.id === m.id); if (y) { y.jailed = randomInt(1, 2); y.loyalty = clamp(y.loyalty - 15); } if (Math.random() < 0.2) { addHeat(cc, 14); result = `${n} took the time. Then somebody mentioned a name in an interview room, and it wasn't theirs.`; } else result = `${n} took a year inside without a word. They'll remember who didn't call.`; done(cc); },
+      effect: (cc) => { const y = ug(cc).crew.find((z) => z.id === m.id); if (y) { y.jailed = randomInt(1, 2); y.loyalty = clamp(y.loyalty - 15); } if (random() < 0.2) { addHeat(cc, 14); result = `${n} took the time. Then somebody mentioned a name in an interview room, and it wasn't theirs.`; } else result = `${n} took a year inside without a word. They'll remember who didn't call.`; done(cc); },
       resultText: () => result,
     },
   ]);
@@ -385,7 +386,7 @@ registerDecision("ugOrder", (c, _w, d) => {
         const uu = ug(cc);
         cc.money += pay; uu.dirty += pay; uu.haul += pay; addHeat(cc, 12); addRep(cc, 4); uu.guilt = clamp(uu.guilt + 8, 0, 100);
         if (uu.syndicate) uu.syndicate.standing = clamp(uu.syndicate.standing + 12, -50, 100);
-        if (Math.random() < 0.15) { result = "It went wrong at the last minute."; done(cc); return buildArrestEvent(SCORE_CRIME, cc, { evidence: 0.1 }); }
+        if (random() < 0.15) { result = "It went wrong at the last minute."; done(cc); return buildArrestEvent(SCORE_CRIME, cc, { evidence: 0.1 }); }
         result = `You were in and out in eleven minutes. ${money(pay)} was in an envelope the next morning, with a note that just said "good."`; done(cc);
       },
       resultText: () => result,
@@ -422,7 +423,7 @@ registerDecision("ugRetaliate", (c, _w, d) => {
     },
     {
       label: "Face them", sublabel: "End it one way or the other", tone: "danger",
-      effect: (cc) => { if (Math.random() < 0.4) { addRep(cc, 8); result = "You told him exactly what he'd be doing, and where he'd be doing it. He left. For a while."; } else { changeStat(cc, "health", -30, "Beaten badly"); result = "He had friends. It took months to get your face back, and they left a message."; } done(cc); },
+      effect: (cc) => { if (random() < 0.4) { addRep(cc, 8); result = "You told him exactly what he'd be doing, and where he'd be doing it. He left. For a while."; } else { changeStat(cc, "health", -30, "Beaten badly"); result = "He had friends. It took months to get your face back, and they left a message."; } done(cc); },
       resultText: () => result,
     },
   ]);

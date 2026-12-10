@@ -2,6 +2,7 @@ import { LifeEvent } from "../../types";
 import { clamp } from "../../engine/util";
 import { mother } from "./helpers";
 
+import { random } from "../../engine/rng";
 export const TEEN_EVENTS: LifeEvent[] = [
   {
     id: "house-party",
@@ -61,7 +62,7 @@ export const TEEN_EVENTS: LifeEvent[] = [
       {
         label: "Take the test",
         effect: (c) => {
-          const pass = c.stats.smarts > 35 || Math.random() > 0.3;
+          const pass = c.stats.smarts > 35 || random() > 0.3;
           c.stats.happiness = clamp(c.stats.happiness + (pass ? 10 : -8));
         },
         resultText: (c) => (c.stats.happiness > 50 ? "Passed! You can drive now." : "Failed. You'll have to retake it."),

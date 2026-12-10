@@ -4,6 +4,7 @@ import { clamp, randomInt } from "./util";
 import { livingIndex, inflation } from "./where";
 import { hobbyDef } from "../data/hobbies";
 
+import { random } from "./rng";
 // The quieter things you do with people: ask their advice, do them a favour,
 // ask one back, share a hobby, get counselling together, check in on them.
 
@@ -21,7 +22,7 @@ export function askAdvice(c: Character, r: Relationship, damp: number): string {
     case "mother":
     case "father":
       changeStat(c, "happiness", 2, `${n}'s advice`);
-      if (Math.random() < 0.35) changeStat(c, "smarts", 1, `${n}'s advice`);
+      if (random() < 0.35) changeStat(c, "smarts", 1, `${n}'s advice`);
       return `You asked ${n} for advice. It was lovingly overlong and mostly right. ${bond(lvl)}`;
     case "teacher":
       changeStat(c, "smarts", 2, `${n}'s advice`);
@@ -55,13 +56,13 @@ export function doFavor(c: Character, r: Relationship, damp: number): string {
 export function askFavor(c: Character, r: Relationship): string {
   const n = first(r);
   const p = clamp(0.2 + r.level / 200 + (r.favor ?? 50) / 220, 0.05, 0.85);
-  if (Math.random() >= p) {
+  if (random() >= p) {
     r.level = clamp(r.level - 3);
     return `You asked ${n} for a favour. The answer was a polite no, and it was a little awkward.`;
   }
   r.favor = clamp((r.favor ?? 50) - 8);
   const adult = c.age >= 18;
-  const roll = Math.random();
+  const roll = random();
   if (adult && r.job && r.job !== "Student" && r.job !== "Retired" && roll < 0.4) {
     c.network = clamp((c.network ?? 0) + 6);
     if (!c.flags?.includes("return-offer")) c.flags = [...(c.flags ?? []), "return-offer"];
@@ -95,7 +96,7 @@ export function counselling(c: Character, r: Relationship): string {
   const n = first(r);
   if (c.money < counsellingCost(c)) return `You couldn't afford couples counselling.`;
   c.money -= counsellingCost(c);
-  if (Math.random() < 0.65) {
+  if (random() < 0.65) {
     r.level = clamp(r.level + 14);
     changeStat(c, "happiness", 3, "Working things out");
     return `Counselling helped you and ${n} hear each other again. (+14 bond, -${money(counsellingCost(c))})`;

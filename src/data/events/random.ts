@@ -2,6 +2,7 @@ import { LifeEvent } from "../../types";
 import { clamp, randomInt } from "../../engine/util";
 import { addPerson } from "../../engine/people";
 
+import { random } from "../../engine/rng";
 export const RANDOM_EVENTS: LifeEvent[] = [
   {
     id: "mistaken-for-celebrity",
@@ -86,7 +87,7 @@ export const RANDOM_EVENTS: LifeEvent[] = [
       {
         label: "Try to get out of it",
         effect: (c) => {
-          const success = Math.random() > 0.5;
+          const success = random() > 0.5;
           c.stats.happiness = clamp(c.stats.happiness + (success ? 3 : -6));
         },
       },
@@ -134,7 +135,7 @@ export const RANDOM_EVENTS: LifeEvent[] = [
       {
         label: "Knock and say something",
         effect: (c) => {
-          const goes_well = Math.random() > 0.4;
+          const goes_well = random() > 0.4;
           c.stats.happiness = clamp(c.stats.happiness + (goes_well ? 5 : -5));
         },
       },
@@ -193,5 +194,5 @@ export const RANDOM_EVENTS: LifeEvent[] = [
 ];
 
 function randomSign() {
-  return Math.random() > 0.5 ? 3 : -1;
+  return random() > 0.5 ? 3 : -1;
 }

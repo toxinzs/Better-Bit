@@ -4,6 +4,7 @@ import { mother, father, hasPartner, partner, children, hasChild, hasMinorChild,
 import { ageOf, markDeceased } from "../../engine/people";
 import { conceptionChance, couplePossible, partnerParty, playerParty, startPregnancy } from "../../engine/intimacy";
 
+import { random } from "../../engine/rng";
 let tried = false; // read back by resultText after effect() has rolled
 
 // "Try for a baby": a year of trying at the "trying" odds (see intimacy.ts).
@@ -13,7 +14,7 @@ function tryForBaby(c: Character): void {
   const me = playerParty(c);
   const them = partnerParty(c, p);
   const odds = 1 - Math.pow(1 - conceptionChance(me, them, "trying"), 4);
-  if (Math.random() < odds) {
+  if (random() < odds) {
     startPregnancy(c, {
       carrier: me.bio === "female" ? "player" : "partner",
       carrierId: me.bio === "female" ? undefined : p.id,

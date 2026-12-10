@@ -5,6 +5,7 @@ import { fillTokens } from "./conversations";
 import { clamp } from "./util";
 import { tell } from "./personMemory";
 
+import { random } from "./rng";
 // The builders behind Character.decisions (see decisionQueue.ts). Each turns a
 // small saved descriptor into a LifeEvent, and only commits its effects on the
 // terminal choice so a reload mid-chain can never half-apply a decision.
@@ -259,7 +260,7 @@ registerDecision("crisis", (c, _world, d) => {
           cc.money = Math.max(0, cc.money - half);
           rr.level = clamp(rr.level + 8);
           rr.favor = clamp((rr.favor ?? 50) + 6);
-          if (Math.random() < 0.55) rr.treated = true;
+          if (random() < 0.55) rr.treated = true;
           result = `You put in ${money(half)} towards ${n}'s treatment. Together with the family, it was enough to start.`;
           done(cc);
         },

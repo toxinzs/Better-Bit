@@ -6,6 +6,7 @@ import { cityOf, livingIndex } from "./where";
 import { money } from "./personMemory";
 import { remember } from "./memory";
 
+import { random } from "./rng";
 // Cars that matter (v2.18). A car loses value every year, wears out, costs insurance, breaks down and
 // crashes, and can be financed (and repossessed: see debt.ts). In return it gets you to work: without
 // one, a small-town job costs you pay in missed shifts, and a big city makes it optional.
@@ -91,8 +92,8 @@ export function tickCar(c: Character): void {
   const pending = (c.decisions ?? []).some((d) => d.kind === "eCarBreak" || d.kind === "eCarCrash");
   if (pending) return;
   const breakChance = car.cond < 45 ? 0.25 + (45 - car.cond) / 100 : 0.03;
-  if (car.cond <= 8 || Math.random() < breakChance) queueDecision(c, { kind: "eCarBreak" });
-  else if (Math.random() < (c.age < 25 ? 0.07 : 0.035)) queueDecision(c, { kind: "eCarCrash" });
+  if (car.cond <= 8 || random() < breakChance) queueDecision(c, { kind: "eCarBreak" });
+  else if (random() < (c.age < 25 ? 0.07 : 0.035)) queueDecision(c, { kind: "eCarCrash" });
 }
 
 // selling or scrapping a car: any loan on it is paid out of the proceeds first
@@ -168,7 +169,7 @@ registerDecision("eCarCrash", (c, _w, d) => {
     {
       label: "Drive away", sublabel: "Risky: that's a crime", tone: "danger",
       effect: (cc) => {
-        if (Math.random() < 0.55) { result = "Nobody saw. You drove home with your heart in your throat, and the dent stays."; if (cc.car) cc.car.cond = clamp((cc.car.cond ?? 50) - 15); }
+        if (random() < 0.55) { result = "Nobody saw. You drove home with your heart in your throat, and the dent stays."; if (cc.car) cc.car.cond = clamp((cc.car.cond ?? 50) - 15); }
         else {
           const fine = Math.round(2500 * li(cc));
           cc.money -= fine;

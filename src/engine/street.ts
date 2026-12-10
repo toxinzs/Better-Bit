@@ -9,6 +9,7 @@ import { use } from "./addiction";
 import { remember } from "./memory";
 import { money } from "./personMemory";
 
+import { random } from "./rng";
 // Life without an address (v2.19). Losing a home is not a single bad year: you choose where you sleep,
 // keep (or lose) your ID, find day work, get noticed by outreach workers, wait on a housing list, and
 // every way back has a cost and a catch. Long stretches wear you down and make everything harder.
@@ -26,7 +27,7 @@ export const SLEEP_BLURB: Record<SleepSpot, string> = {
 export const isHomeless = (c: Character): boolean => c.residence?.housing === "homeless";
 
 export function startStreet(c: Character): Street {
-  const st: Street = { since: c.residence?.since ?? c.age, years: 0, id: Math.random() < 0.65, sleeps: c.car ? "car" : "rough" };
+  const st: Street = { since: c.residence?.since ?? c.age, years: 0, id: random() < 0.65, sleeps: c.car ? "car" : "rough" };
   c.street = st;
   remember(c, "was_homeless", "You lost your home and spent time with nowhere of your own. You know what the bottom of the ladder looks like.", "Money");
   return st;
@@ -51,7 +52,7 @@ export function setSleep(c: Character, spot: SleepSpot): { ok: boolean; msg: str
     if (st.bed === c.age) return { ok: false, msg: "You already tried for a bed this year." };
     st.bed = c.age;
     const chance = 0.55 + (st.contact ? 0.25 : 0);
-    if (Math.random() > chance) return { ok: false, msg: "Every bed was taken. You're on the list for next year." };
+    if (random() > chance) return { ok: false, msg: "Every bed was taken. You're on the list for next year." };
   }
   st.sleeps = spot;
   return { ok: true, msg: spot === "shelter" ? "You got a bed." : `You're sleeping ${spot === "rough" ? "rough" : spot === "car" ? "in your car" : "on a friend's couch"}.` };
@@ -83,7 +84,7 @@ export function streetAct(c: Character, kind: StreetAction): { ok: boolean; msg:
       c.money += pay;
       c.stress = clamp((c.stress ?? 25) + 3);
       let msg = `Cash-in-hand work: ${money(pay)}.`;
-      if (Math.random() < 0.12) { changeStat(c, "health", -7, "Hurt on a labour job"); msg += " You hurt your back on the last job."; }
+      if (random() < 0.12) { changeStat(c, "health", -7, "Hurt on a labour job"); msg += " You hurt your back on the last job."; }
       c.yearLog.push(msg);
       return { ok: true, msg };
     }
@@ -98,11 +99,11 @@ export function streetAct(c: Character, kind: StreetAction): { ok: boolean; msg:
     case "id": {
       const cost = chk.cost ?? 70;
       const chance = 0.7 + (st.contact ? 0.15 : 0) + (st.sleeps === "shelter" ? 0.1 : 0);
-      if (Math.random() < chance) { c.money -= cost; st.id = true; const msg = `You got your ID replaced. -${money(cost)}`; c.yearLog.push(msg); return { ok: true, msg }; }
+      if (random() < chance) { c.money -= cost; st.id = true; const msg = `You got your ID replaced. -${money(cost)}`; c.yearLog.push(msg); return { ok: true, msg }; }
       return { ok: false, msg: "They sent you away: you need proof of an address first. Try again, or ask a caseworker." };
     }
     case "outreach": {
-      if (Math.random() < 0.8) { st.contact = true; const msg = "You found a drop-in centre. A caseworker took your details."; c.yearLog.push(msg); return { ok: true, msg }; }
+      if (random() < 0.8) { st.contact = true; const msg = "You found a drop-in centre. A caseworker took your details."; c.yearLog.push(msg); return { ok: true, msg }; }
       return { ok: false, msg: "The drop-in was full today. Try again." };
     }
     case "waitlist": {
@@ -159,8 +160,8 @@ export function tickStreet(c: Character): void {
       changeStat(c, "happiness", -3, "Shelter life");
       c.stress = clamp((c.stress ?? 25) + 3);
       c.yearLog.push("You sleep in a shelter. Lights out at ten, a locker, a queue for the shower.");
-      if (!st.contact && Math.random() < 0.4) { st.contact = true; c.yearLog.push("A caseworker at the shelter took your details."); }
-      if (!st.id && st.contact && Math.random() < 0.3) { st.id = true; c.yearLog.push("A caseworker helped you replace your ID."); }
+      if (!st.contact && random() < 0.4) { st.contact = true; c.yearLog.push("A caseworker at the shelter took your details."); }
+      if (!st.id && st.contact && random() < 0.3) { st.id = true; c.yearLog.push("A caseworker helped you replace your ID."); }
       break;
     case "couch": {
       const f = friendOf(c);
@@ -177,22 +178,22 @@ export function tickStreet(c: Character): void {
       changeStat(c, "happiness", -3, "Sleeping in a car");
       c.stress = clamp((c.stress ?? 25) + 4);
       c.yearLog.push("You sleep in your car, windows steamed, one eye open for the knock on the glass.");
-      if (Math.random() < 0.12) { const fine = Math.round(220 * li(c)); c.money -= fine; c.yearLog.push(`A parking ticket for sleeping in the car. -${money(fine)}`); }
+      if (random() < 0.12) { const fine = Math.round(220 * li(c)); c.money -= fine; c.yearLog.push(`A parking ticket for sleeping in the car. -${money(fine)}`); }
       break;
   }
   if (st.years >= 3) { changeStat(c, "health", -2, "Years on the street"); c.yearLog.push("The street has aged you."); }
   // odd jobs, cans, whatever turns up
-  if (Math.random() < 0.3) { const gain = Math.round(randomInt(250, 900) * li(c)); c.money += gain; c.yearLog.push(`You scraped together ${money(gain)} from odd jobs and returns.`); }
+  if (random() < 0.3) { const gain = Math.round(randomInt(250, 900) * li(c)); c.money += gain; c.yearLog.push(`You scraped together ${money(gain)} from odd jobs and returns.`); }
 
   // someone out here who gets it
-  if (Math.random() < 0.22 && !fresh) {
+  if (random() < 0.22 && !fresh) {
     const p = addPerson(c, { type: "friend", age: randomInt(22, 58), level: randomInt(45, 65) });
     c.yearLog.push(`You got to know ${p.name.split(" ")[0]}, who has been out here longer than you. They know where the safe doorways are.`);
   }
 
   // at most one thing happens: a housing placement beats everything else
   if ((c.decisions ?? []).some((d) => d.kind.startsWith("hs"))) return;
-  if (st.waitlist !== undefined && c.age - st.waitlist >= 1 && Math.random() < (c.age - st.waitlist >= 3 ? 1 : 0.45)) {
+  if (st.waitlist !== undefined && c.age - st.waitlist >= 1 && random() < (c.age - st.waitlist >= 3 ? 1 : 0.45)) {
     queueDecision(c, { kind: "hsPlace" });
     return;
   }
@@ -203,9 +204,9 @@ export function tickStreet(c: Character): void {
   if (st.sleeps === "rough" || st.sleeps === "car") pool.push({ w: 3, kind: "hsRobbed" }, { w: 2, kind: "hsCold" });
   if (st.sleeps === "shelter") pool.push({ w: 1, kind: "hsRobbed" });
   pool.push({ w: 2, kind: "hsGig" }, { w: 1.5, kind: "hsOffer" });
-  if (Math.random() < 0.6) {
+  if (random() < 0.6) {
     const total = pool.reduce((s, p) => s + p.w, 0);
-    let r = Math.random() * total;
+    let r = random() * total;
     for (const p of pool) { r -= p.w; if (r <= 0) { queueDecision(c, { kind: p.kind }); break; } }
   }
 }
@@ -272,12 +273,12 @@ registerDecision("hsRobbed", (c, _w, d) => {
   if (!st || !isHomeless(c)) return null;
   let result = "";
   const done = (cc: Character) => finishDecision(cc, d.id);
-  const share = Math.max(0, Math.round(c.money * (0.35 + Math.random() * 0.3)));
+  const share = Math.max(0, Math.round(c.money * (0.35 + random() * 0.3)));
   return eventFor(`hsrobbed-${d.id}`, `You wake to a hand in your bag. Whoever it is runs when you move, but they have your things${c.money > 0 ? ` and about ${money(share)} of your cash` : ""}.`, [
     {
       label: "Chase them", sublabel: "You might get it back, or get hurt",
       effect: (cc) => {
-        if (Math.random() < 0.45) { result = "You caught up in the alley and they dropped the bag, more scared than you were."; }
+        if (random() < 0.45) { result = "You caught up in the alley and they dropped the bag, more scared than you were."; }
         else { cc.money -= Math.min(cc.money, share); changeStat(cc, "health", -10, "Beaten in an alley"); result = "You lost them. Then you lost a fight with someone's friend. Your ribs ache."; }
         done(cc);
       },
@@ -285,7 +286,7 @@ registerDecision("hsRobbed", (c, _w, d) => {
     },
     {
       label: "Let it go", sublabel: "Money is replaceable",
-      effect: (cc) => { cc.money -= Math.min(cc.money, share); if (cc.street && Math.random() < 0.3) { cc.street.id = false; } result = cc.street && !cc.street.id ? "They took your wallet, and with it your ID. That's the part that will cost you." : "You counted what was left. Not much."; done(cc); },
+      effect: (cc) => { cc.money -= Math.min(cc.money, share); if (cc.street && random() < 0.3) { cc.street.id = false; } result = cc.street && !cc.street.id ? "They took your wallet, and with it your ID. That's the part that will cost you." : "You counted what was left. Not much."; done(cc); },
       resultText: () => result,
     },
     {
@@ -314,7 +315,7 @@ registerDecision("hsCold", (c, _w, d) => {
     },
     {
       label: "Tough it out", sublabel: "It's only one night", tone: "danger",
-      effect: (cc) => { const sick = Math.random() < 0.5; changeStat(cc, "health", sick ? -16 : -6, "Exposure"); result = sick ? "It wasn't only one night. The cough that followed lasted weeks." : "You came out of it with frostnip and a new respect for the weather."; done(cc); },
+      effect: (cc) => { const sick = random() < 0.5; changeStat(cc, "health", sick ? -16 : -6, "Exposure"); result = sick ? "It wasn't only one night. The cough that followed lasted weeks." : "You came out of it with frostnip and a new respect for the weather."; done(cc); },
       resultText: () => result,
     },
   ]);
@@ -329,7 +330,7 @@ registerDecision("hsGig", (c, _w, d) => {
     {
       label: "Take the work", sublabel: `Promised ${money(pay)}, no contract`,
       effect: (cc) => {
-        if (Math.random() < 0.65) { cc.money += pay; result = `Three days of lifting. He paid up in full, and said he'd call. He didn't, but you had ${money(pay)}.`; }
+        if (random() < 0.65) { cc.money += pay; result = `Three days of lifting. He paid up in full, and said he'd call. He didn't, but you had ${money(pay)}.`; }
         else { changeStat(cc, "happiness", -3, "Cheated out of pay"); result = "Three days of work and he stopped answering the number. You learned something expensive."; }
         done(cc);
       },

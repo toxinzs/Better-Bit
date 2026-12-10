@@ -6,6 +6,7 @@ import { priceLevel } from "../../engine/health";
 import { randomClassmate } from "../../engine/school";
 import { CLASSES } from "../../data/traits";
 
+import { random } from "../../engine/rng";
 // School life that plugs into the school system: what you do about exams,
 // teachers, bullies and trouble changes your grades, conduct, popularity.
 
@@ -66,7 +67,7 @@ export const SCHOOL_EXTRA_EVENTS: LifeEvent[] = [
     condition: school,
     text: () => "Nominations are open for class representative. Someone from your row suggests you should run.",
     choices: [
-      { label: "Run", effect: (c) => { const p = clamp(0.25 + (c.popularity ?? 50) / 200 + ((c.talents?.social ?? 50) - 50) / 200, 0.1, 0.8); const s = (c.skills ??= {}); s.leadership = clamp((s.leadership ?? 0) + 3); if (Math.random() < p) { pop(c, 8); s.leadership = clamp((s.leadership ?? 0) + 4); changeStat(c, "happiness", 5, "Winning an election"); c.yearLog.push("You were elected class representative."); } else { pop(c, -1); changeStat(c, "happiness", -2, "Losing an election"); } }, resultText: () => "You made a speech. Your hands were shaking." },
+      { label: "Run", effect: (c) => { const p = clamp(0.25 + (c.popularity ?? 50) / 200 + ((c.talents?.social ?? 50) - 50) / 200, 0.1, 0.8); const s = (c.skills ??= {}); s.leadership = clamp((s.leadership ?? 0) + 3); if (random() < p) { pop(c, 8); s.leadership = clamp((s.leadership ?? 0) + 4); changeStat(c, "happiness", 5, "Winning an election"); c.yearLog.push("You were elected class representative."); } else { pop(c, -1); changeStat(c, "happiness", -2, "Losing an election"); } }, resultText: () => "You made a speech. Your hands were shaking." },
       { label: "Stay out of it", effect: () => {}, resultText: () => "Someone else got the job." },
     ],
   },
@@ -91,7 +92,7 @@ export const SCHOOL_EXTRA_EVENTS: LifeEvent[] = [
     condition: school,
     text: () => "Your friends have planned a prank on the last day of term. They want you in.",
     choices: [
-      { label: "Join in", effect: (c) => { pop(c, 5); const caught = Math.random() < 0.35; if (caught) { misbehave(c, 2, "a prank"); c.yearLog.push("The prank went wrong and you were caught."); } else { changeStat(c, "happiness", 5, "A perfect prank"); conduct(c, -3); } }, resultText: () => "It'll be told at reunions." },
+      { label: "Join in", effect: (c) => { pop(c, 5); const caught = random() < 0.35; if (caught) { misbehave(c, 2, "a prank"); c.yearLog.push("The prank went wrong and you were caught."); } else { changeStat(c, "happiness", 5, "A perfect prank"); conduct(c, -3); } }, resultText: () => "It'll be told at reunions." },
       { label: "Say no", effect: (c) => { conduct(c, 2); pop(c, -2); }, resultText: () => "They thought you were boring. You weren't in trouble." },
     ],
   },
@@ -103,7 +104,7 @@ export const SCHOOL_EXTRA_EVENTS: LifeEvent[] = [
     condition: school,
     text: () => "Someone dares you to spray your name on the back wall of the gym.",
     choices: [
-      { label: "Do it", tone: "danger", effect: (c) => { pop(c, 4); if (Math.random() < 0.45) { misbehave(c, 3, "vandalism"); const p = c.relationships.find((r) => r.type === "mother" || r.type === "father"); if (p) p.level = clamp(p.level - 8); } else conduct(c, -6); }, resultText: () => "Your name is on the wall. Somebody will find out." },
+      { label: "Do it", tone: "danger", effect: (c) => { pop(c, 4); if (random() < 0.45) { misbehave(c, 3, "vandalism"); const p = c.relationships.find((r) => r.type === "mother" || r.type === "father"); if (p) p.level = clamp(p.level - 8); } else conduct(c, -6); }, resultText: () => "Your name is on the wall. Somebody will find out." },
       { label: "Refuse", effect: (c) => { conduct(c, 2); }, resultText: () => "You walked away." },
     ],
   },
@@ -129,7 +130,7 @@ export const SCHOOL_EXTRA_EVENTS: LifeEvent[] = [
     choices: [
       { label: "Pull an all-nighter", effect: (c) => { c.stress = clamp((c.stress ?? 25) + 6); changeStat(c, "health", -2, "An all-nighter"); c.helpBonus = (c.helpBonus ?? 0) + 1; }, resultText: () => "You handed everything in with zombie eyes." },
       { label: "Do what you can", effect: (c) => { c.helpBonus = (c.helpBonus ?? 0) - 1; }, resultText: () => "Two out of three isn't bad." },
-      { label: "Copy a friend's", tone: "danger", effect: (c) => { const caught = Math.random() < 0.3; if (caught) misbehave(c, 2, "copying work"); else conduct(c, -3); }, resultText: () => "It's only a little bit cheating." },
+      { label: "Copy a friend's", tone: "danger", effect: (c) => { const caught = random() < 0.3; if (caught) misbehave(c, 2, "copying work"); else conduct(c, -3); }, resultText: () => "It's only a little bit cheating." },
     ],
   },
   {
@@ -140,7 +141,7 @@ export const SCHOOL_EXTRA_EVENTS: LifeEvent[] = [
     condition: (c) => school(c) && !!teacherOf(c),
     text: (c) => `${teacherOf(c)?.name ?? "Your teacher"} accuses you of talking during a test. You weren't.`,
     choices: [
-      { label: "Argue your case", effect: (c) => { const t = teacherOf(c); if (Math.random() < 0.5) { if (t) t.level = clamp(t.level + 4); changeStat(c, "happiness", 2, "Being believed"); } else { if (t) t.level = clamp(t.level - 8); misbehave(c, 1, "arguing with a teacher"); } }, resultText: () => "You kept your voice level." },
+      { label: "Argue your case", effect: (c) => { const t = teacherOf(c); if (random() < 0.5) { if (t) t.level = clamp(t.level + 4); changeStat(c, "happiness", 2, "Being believed"); } else { if (t) t.level = clamp(t.level - 8); misbehave(c, 1, "arguing with a teacher"); } }, resultText: () => "You kept your voice level." },
       { label: "Accept it", effect: (c) => { changeStat(c, "happiness", -3, "An unfair mark"); if (c.personality) c.personality.a = clamp(c.personality.a + 1); }, resultText: () => "It stung more than it should have." },
       { label: "Tell your parents", effect: (c) => { const p = c.relationships.find((r) => r.type === "mother" || r.type === "father"); if (p) p.level = clamp(p.level + 4); const t = teacherOf(c); if (t) t.level = clamp(t.level - 3); }, resultText: () => "Your parent sent an email. It was polite and slightly terrifying." },
     ],
@@ -155,7 +156,7 @@ export const SCHOOL_EXTRA_EVENTS: LifeEvent[] = [
     choices: [
       { label: "Sit with them", effect: (c) => { changeStat(c, "happiness", 3, "Making a friend"); pop(c, -1); const cm = randomClassmate(c); if (cm) cm.level = clamp(cm.level + 12); c.yearLog.push("You befriended the new kid."); }, resultText: () => "By Friday they were telling you their whole life story." },
       { label: "Stay with your usual group", effect: () => {}, resultText: () => "Somebody else sat with them." },
-      { label: "Make fun of their accent", tone: "danger", effect: (c) => { pop(c, 3); conduct(c, -6); if (Math.random() < 0.3) misbehave(c, 1, "picking on a new student"); }, resultText: () => "A few of the others laughed. You weren't proud of it later." },
+      { label: "Make fun of their accent", tone: "danger", effect: (c) => { pop(c, 3); conduct(c, -6); if (random() < 0.3) misbehave(c, 1, "picking on a new student"); }, resultText: () => "A few of the others laughed. You weren't proud of it later." },
     ],
   },
   {
@@ -166,7 +167,7 @@ export const SCHOOL_EXTRA_EVENTS: LifeEvent[] = [
     condition: (c) => school(c) && !c.bullying,
     text: () => "In the corridor, a group is picking on someone smaller. Nobody is doing anything.",
     choices: [
-      { label: "Step in", effect: (c) => { const win = Math.random() < 0.55; if (win) { pop(c, 3); changeStat(c, "happiness", 4, "Doing the right thing"); } else { pop(c, -3); changeStat(c, "happiness", -1, "Standing up and getting shoved"); } c.conduct = clamp((c.conduct ?? 80) + 1); }, resultText: () => "You said 'leave them alone'. Your legs were shaking." },
+      { label: "Step in", effect: (c) => { const win = random() < 0.55; if (win) { pop(c, 3); changeStat(c, "happiness", 4, "Doing the right thing"); } else { pop(c, -3); changeStat(c, "happiness", -1, "Standing up and getting shoved"); } c.conduct = clamp((c.conduct ?? 80) + 1); }, resultText: () => "You said 'leave them alone'. Your legs were shaking." },
       { label: "Tell a teacher", effect: (c) => { const t = teacherOf(c); if (t) t.level = clamp(t.level + 4); changeStat(c, "happiness", 1, "Telling someone"); }, resultText: () => "A teacher was there in seconds." },
       { label: "Walk past", effect: (c) => { changeStat(c, "happiness", -2, "Looking away"); }, resultText: () => "You looked at the floor and kept moving." },
     ],

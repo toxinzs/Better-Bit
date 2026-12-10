@@ -2,6 +2,7 @@ import { Character, PortfolioHolding, StockState, WorldState } from "../types";
 import { STOCK_DEFS, stockDef } from "../data/stocks";
 import { hasActiveCondition } from "./worldState";
 
+import { random } from "./rng";
 // The market is shared, world-level state (like macro conditions) rather
 // than per-character - everyone in a save sees the same prices, and a
 // future generation (Legacy DLC) inherits the same ongoing market instead
@@ -25,7 +26,7 @@ export function tickMarket(world: WorldState): void {
   for (const s of stocks) {
     const def = stockDef(s.ticker);
     const volatility = def?.volatility ?? 0.15;
-    const shock = (Math.random() * 2 - 1) * volatility;
+    const shock = (random() * 2 - 1) * volatility;
     s.prevPrice = s.price;
     const drift = def?.drift ?? (def?.kind === "crypto" ? driftBias * 1.5 : driftBias);
     s.price = Math.max(1, Math.round(s.price * (1 + drift + shock) * 100) / 100);

@@ -12,11 +12,12 @@ import { livingIndex, cityOf, inflation } from "./where";
 import { enterSchool } from "./education";
 import { sellHome } from "./assets";
 
+import { random } from "./rng";
 const money = (n: number) => `$${Math.round(n).toLocaleString()}`;
 
 // ------------------------------------------------------------------ birth city
 
-export function rollBirthCity(region: Character["originRegion"], rng: () => number = Math.random): City {
+export function rollBirthCity(region: Character["originRegion"], rng: () => number = random): City {
   const list = citiesFor(region);
   const total = list.reduce((s, c) => s + CITY_BIRTH_WEIGHT[c.tier], 0);
   let roll = rng() * total;
@@ -121,7 +122,7 @@ export function tickLocation(c: Character): void {
 
   // the housing market moves
   if (c.home) {
-    const drift = 1 + (Math.random() * 0.14 - 0.04);
+    const drift = 1 + (random() * 0.14 - 0.04);
     c.home.value = Math.round(c.home.value * drift);
     const tax = Math.round(c.home.value * 0.008);
     const upkeep = Math.round(c.home.value * 0.006);
@@ -140,7 +141,7 @@ export function tickLocation(c: Character): void {
   if (res.housing === "rent") {
     const opt = rentOption(res.rentKey) ?? RENT_OPTIONS[1];
     const market = rentFor(c, city, opt.key);
-    res.rent = Math.round(Math.max(res.rent ?? market, 1) * (1 + Math.random() * 0.05));
+    res.rent = Math.round(Math.max(res.rent ?? market, 1) * (1 + random() * 0.05));
     if (!res.subsidy && res.rent < market * 0.8) res.rent = Math.round(market * 0.8);
     c.money -= res.rent;
     budget.rent = res.rent;

@@ -13,6 +13,7 @@ import { GREEK_HOUSES } from "../../data/school";
 import { MAJORS, majorDef } from "../../data/majors";
 import { institutionById } from "../../data/institutions";
 
+import { random } from "../../engine/rng";
 function isRushing(c: import("../../types").Character): boolean {
   return (c.flags ?? []).some((f) => f.startsWith("rushing-"));
 }
@@ -32,7 +33,7 @@ export const SCHOOL_COLLEGE_EVENTS: LifeEvent[] = [
     condition: (c) => c.inCollege && c.currentHousing === "dorm",
     text: () => "You just met your roommate for the first time.",
     autoEffect: (c) => {
-      const good = Math.random() < 0.6;
+      const good = random() < 0.6;
       const cm = randomClassmate(c);
       if (good) {
         if (cm) cm.level = clamp(cm.level + 15);
@@ -319,7 +320,7 @@ export const SCHOOL_COLLEGE_EVENTS: LifeEvent[] = [
         label: "Take it seriously",
         effect: (c) => {
           const boost = c.greekHouse ? 0.25 : 0;
-          const got_it = Math.random() < 0.5 + boost;
+          const got_it = random() < 0.5 + boost;
           if (got_it) {
             c.money += 2000;
             setFlag(c, "had-internship");

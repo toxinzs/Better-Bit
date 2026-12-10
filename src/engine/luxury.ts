@@ -9,6 +9,7 @@ import { groupValue } from "./empire";
 import { money } from "./personMemory";
 import { remember } from "./memory";
 
+import { random } from "./rng";
 // Luxury & status (v2.16). Big spending with consequences: items drift in value, cost money every year, and
 // together with your wealth and your giving they set your status, which is how doors open (and who knocks).
 
@@ -75,7 +76,7 @@ export function tickLuxury(c: Character, world: WorldState): void {
   for (const l of [...list]) {
     const d = luxDef(l.key);
     if (!d) continue;
-    const drift = d.appr + (Math.random() - 0.5) * 0.06 + (hasActiveCondition(world, "recession") && d.appr > 0 ? -0.08 : 0);
+    const drift = d.appr + (random() - 0.5) * 0.06 + (hasActiveCondition(world, "recession") && d.appr > 0 ? -0.08 : 0);
     l.value = Math.max(0, Math.round(l.value * (1 + drift)));
     if (c.money - upkeep >= d.upkeep) upkeep += d.upkeep;
     else {
@@ -97,7 +98,7 @@ export function tickLuxury(c: Character, world: WorldState): void {
   }
   const s = statusOf(c);
   if (s >= 30) changeStat(c, "happiness", s >= 60 ? 2 : 1, "Being somebody");
-  if (s >= 20 && c.age >= 25 && !(c.decisions ?? []).some((d) => d.kind === "eGala") && Math.random() < 0.06) queueDecision(c, { kind: "eGala" });
+  if (s >= 20 && c.age >= 25 && !(c.decisions ?? []).some((d) => d.kind === "eGala") && random() < 0.06) queueDecision(c, { kind: "eGala" });
 }
 
 const eventFor = (id: string, text: string, choices: EventChoice[]): LifeEvent => ({ id, minAge: 0, maxAge: 999, who: "", logText: () => "", text: () => text, choices });
@@ -112,7 +113,7 @@ registerDecision("eGala", (c, _w, d) => {
       effect: (cc) => {
         cc.money -= pay;
         cc.givingTotal = (cc.givingTotal ?? 0) + pay;
-        const p = addPerson(cc, { type: "friend", age: 38 + Math.floor(Math.random() * 25), level: 55, fields: { job: "Patron of the arts", wealth: 90, favor: 70 } });
+        const p = addPerson(cc, { type: "friend", age: 38 + Math.floor(random() * 25), level: 55, fields: { job: "Patron of the arts", wealth: 90, favor: 70 } });
         result = `You gave ${money(pay)} and spent the night beside ${p.name}, who has opinions about everything and a number you can call.`;
         done(cc);
       },

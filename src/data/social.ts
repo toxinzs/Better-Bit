@@ -1,5 +1,6 @@
 import { Cadence, PlatformKey, PostStyle, QualityTier, TalentKey } from "../types";
 
+import { random } from "../engine/rng";
 // Fame & social media (v2.9): the platforms, what people make on them, who pays
 // for it and what the comment section says. The rules live in engine/creator.ts.
 
@@ -281,7 +282,7 @@ const T_KIND: Record<NicheDef["cat"], string[]> = {
 export function postTitle(nicheKey: string, viral: boolean): string {
   const n = nicheDef(nicheKey);
   const pool = [...T_GENERIC, ...T_KIND[n.cat], ...T_KIND[n.cat]];
-  const t = pool[Math.floor(Math.random() * pool.length)].replace("{n}", n.label.toLowerCase().split(" & ")[0]);
+  const t = pool[Math.floor(random() * pool.length)].replace("{n}", n.label.toLowerCase().split(" & ")[0]);
   return viral ? t + "!!" : t;
 }
 
@@ -290,19 +291,19 @@ export function postTitle(nicheKey: string, viral: boolean): string {
 const HANDLE_A = ["real", "just", "its", "the", "hey", "mr", "ms", "big", "tiny", "captain", "doctor", "not", "old", "young", "lil", "sir", "dj", "ok", "papa", "queen"];
 const HANDLE_B = ["fox", "moon", "cactus", "toast", "wolf", "vibes", "panda", "comet", "pixel", "waffle", "storm", "biscuit", "maple", "rocket", "otter", "ghost", "noodle", "cloud", "gecko", "ember", "sparrow", "marble", "tango", "jelly"];
 export const handleFor = (first: string, last: string): string => {
-  const r = Math.random();
+  const r = random();
   const f = first.toLowerCase().replace(/[^a-z]/g, "");
   const l = last.toLowerCase().replace(/[^a-z]/g, "");
   if (r < 0.3) return `${f}${l}`.slice(0, 16);
   if (r < 0.55) return `${f}.${l}`.slice(0, 16);
-  if (r < 0.8) return `${f}${Math.floor(Math.random() * 99)}`;
-  return `${HANDLE_A[Math.floor(Math.random() * HANDLE_A.length)]}${HANDLE_B[Math.floor(Math.random() * HANDLE_B.length)]}`;
+  if (r < 0.8) return `${f}${Math.floor(random() * 99)}`;
+  return `${HANDLE_A[Math.floor(random() * HANDLE_A.length)]}${HANDLE_B[Math.floor(random() * HANDLE_B.length)]}`;
 };
-export const randomHandle = (): string => `${HANDLE_A[Math.floor(Math.random() * HANDLE_A.length)]}_${HANDLE_B[Math.floor(Math.random() * HANDLE_B.length)]}${Math.random() < 0.5 ? Math.floor(Math.random() * 999) : ""}`;
+export const randomHandle = (): string => `${HANDLE_A[Math.floor(random() * HANDLE_A.length)]}_${HANDLE_B[Math.floor(random() * HANDLE_B.length)]}${random() < 0.5 ? Math.floor(random() * 999) : ""}`;
 
 export const STAR_FIRST = ["Zed", "Mila", "Jax", "Nadia", "Kofi", "Ren", "Dahlia", "Tomás", "Priya", "Odin", "Luz", "Kai", "Imani", "Silas", "Yuki", "Marcus", "Ines", "Bram", "Sana", "Theo", "Ayo", "Freya", "Dev", "Colette", "Rocco", "Amara", "Hugo", "Leila", "Cass", "Nico"];
 export const STAR_LAST = ["Marlowe", "Okafor", "Vance", "Castell", "Ito", "Rhodes", "Bellamy", "Sorensen", "Achebe", "Quinn", "Delacroix", "Hart", "Novak", "Ferreira", "Kwon", "Bishop", "Laurent", "Adeyemi", "Sterling", "Moreau", "Duarte", "Blake", "Kaur", "Lindqvist", "Ruiz"];
-export const starName = () => `${STAR_FIRST[Math.floor(Math.random() * STAR_FIRST.length)]} ${STAR_LAST[Math.floor(Math.random() * STAR_LAST.length)]}`;
+export const starName = () => `${STAR_FIRST[Math.floor(random() * STAR_FIRST.length)]} ${STAR_LAST[Math.floor(random() * STAR_LAST.length)]}`;
 
 // ---------------------------------------------------------------- the comment section
 

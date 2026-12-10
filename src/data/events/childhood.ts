@@ -5,6 +5,7 @@ import { addPerson } from "../../engine/people";
 import { familyMove } from "../../engine/location";
 import { cityOf } from "../../engine/where";
 
+import { random } from "../../engine/rng";
 export const CHILDHOOD_EVENTS: LifeEvent[] = [
   {
     id: "first-steps",
@@ -60,7 +61,7 @@ export const CHILDHOOD_EVENTS: LifeEvent[] = [
       {
         label: "Beg harder",
         effect: (c) => {
-          const success = Math.random() > 0.4;
+          const success = random() > 0.4;
           c.stats.happiness = clamp(c.stats.happiness + (success ? 15 : -5));
         },
         resultText: (c) => (c.stats.happiness > 50 ? "They caved! You have a dog now." : "They said no. You sulked for a week."),

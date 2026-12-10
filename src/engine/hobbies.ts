@@ -6,6 +6,7 @@ import { livingIndex, inflation } from "./where";
 import { hasActiveCondition } from "./worldState";
 import type { WorldState } from "../types";
 
+import { random } from "./rng";
 const money = (n: number) => `$${Math.round(n).toLocaleString()}`;
 
 export const scaleFor = (c: Character) => livingIndex(c.originRegion) * inflation(c);
@@ -75,8 +76,8 @@ export function showcase(c: Character, key: string): boolean {
   h.lastShow = c.age;
   const talent = c.talents?.[def.talent] ?? 50;
   const p = clamp(0.3 + h.level / 200 + (talent - 50) / 300, 0.15, 0.9);
-  if (Math.random() < p) {
-    const prize = sc.money[1] > 0 ? Math.round((sc.money[0] + Math.random() * (sc.money[1] - sc.money[0])) * s * (0.5 + h.level / 100)) : 0;
+  if (random() < p) {
+    const prize = sc.money[1] > 0 ? Math.round((sc.money[0] + random() * (sc.money[1] - sc.money[0])) * s * (0.5 + h.level / 100)) : 0;
     c.money += prize;
     changeStat(c, "happiness", sc.happy, def.showcase.label);
     if (sc.network) c.network = clamp((c.network ?? 0) + sc.network);
@@ -107,7 +108,7 @@ export function tickHobbies(c: Character, world: WorldState): void {
     if (c.age >= 18 && !c.inJail) {
       const cost = Math.round(def.cost * idx * (c.money < 500 ? 0.5 : 1));
       c.money -= Math.round(cost / 2); // the other half was paid up front
-      if (c.money < 0 && c.age >= 18 && cost > 0 && Math.random() < 0.3) {
+      if (c.money < 0 && c.age >= 18 && cost > 0 && random() < 0.3) {
         h.active = false;
         c.yearLog.push(`You couldn't afford ${def.label.toLowerCase()} any more and gave it up.`);
         continue;
@@ -120,12 +121,12 @@ export function tickHobbies(c: Character, world: WorldState): void {
     gain *= 1 - h.level / 95;
     // fractional progress rounds up or down by chance, so the last stretch is slow
     const whole = Math.floor(gain);
-    h.level = clamp(h.level + whole + (Math.random() < gain - whole ? 1 : 0));
+    h.level = clamp(h.level + whole + (random() < gain - whole ? 1 : 0));
     if (def.fitness) c.fitness = clamp((c.fitness ?? 50) + def.fitness);
     c.stress = clamp((c.stress ?? 25) - def.stress);
     changeStat(c, "happiness", def.happy, def.label);
     if (def.smarts) changeStat(c, "smarts", def.smarts, def.label);
-    if (def.looks && Math.random() < 0.4) changeStat(c, "looks", def.looks, def.label);
+    if (def.looks && random() < 0.4) changeStat(c, "looks", def.looks, def.label);
     for (const ms of def.milestones) {
       if (h.level >= ms.level && !(h.done ?? []).includes(ms.id)) {
         (h.done ??= []).push(ms.id);

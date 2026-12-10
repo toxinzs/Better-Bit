@@ -5,6 +5,7 @@ import { addPerson } from "../../engine/people";
 import { livingIndex, inflation } from "../../engine/where";
 import { partner } from "./helpers";
 
+import { random } from "../../engine/rng";
 // A big batch of everyday moments: small joys and small disasters, and a run of
 // little dilemmas that say something about who you are.
 
@@ -64,7 +65,7 @@ export const EVERYDAY_EVENTS: LifeEvent[] = [
   auto("noisy-upstairs", 18, 90, "The people above you learned to play the drums. Yes, in the flat.", (c) => { c.stress = clamp((c.stress ?? 25) + 4); }, 0.8),
   // ------------------------------------------------------------ dilemmas
   ask("friend-loan", 18, 80, "A friend asks to borrow money, 'just for a few weeks'.", [
-    ["Lend it", (c) => { c.money -= $(c, 400); const f = friend(c); if (f) f.level = clamp(f.level + (Math.random() < 0.6 ? 6 : -8)); }, "You handed it over and tried not to think about it."],
+    ["Lend it", (c) => { c.money -= $(c, 400); const f = friend(c); if (f) f.level = clamp(f.level + (random() < 0.6 ? 6 : -8)); }, "You handed it over and tried not to think about it."],
     ["Say no, kindly", (c) => { const f = friend(c); if (f) f.level = clamp(f.level - 4); }, "It was awkward. It was also sensible."],
   ], 1.2, (c) => !!friend(c) && c.money > $(c, 800)),
   ask("roommate-wants-in", 20, 60, "A friend has been evicted and asks if they can sleep on your couch 'for a week'.", [
@@ -73,7 +74,7 @@ export const EVERYDAY_EVENTS: LifeEvent[] = [
   ], 1, (c) => !!friend(c) && (c.residence?.housing === "rent" || c.residence?.housing === "own")),
   ask("cv-lie-temptation", 18, 55, "Your CV has a gap, and a small lie would cover it perfectly.", [
     ["Tell the truth", (c) => { changeStat(c, "smarts", 1, "Honesty"); }, "You wrote it plainly and moved on."],
-    ["Fudge the dates", (c) => { if (Math.random() < 0.25) { c.network = clamp((c.network ?? 0) - 6); c.yearLog.push("Someone checked, and it went badly."); } else mood(c, 1, "Getting away with it"); }, "Your palms were damp the whole interview.", "danger"],
+    ["Fudge the dates", (c) => { if (random() < 0.25) { c.network = clamp((c.network ?? 0) - 6); c.yearLog.push("Someone checked, and it went badly."); } else mood(c, 1, "Getting away with it"); }, "Your palms were damp the whole interview.", "danger"],
   ], 1, (c) => !c.job && c.age >= 21),
   ask("bill-error", 18, 90, "The shop gave you far too much change.", [
     ["Give it back", (c) => mood(c, 2, "Honesty"), "The cashier looked at you like you'd grown a second head, then smiled."],
@@ -100,11 +101,11 @@ export const EVERYDAY_EVENTS: LifeEvent[] = [
     ["Not yet", (c) => { const p = partner(c); if (p) p.level = clamp(p.level - 3); }, "You weren't ready, and they noticed."],
   ], 1.3, (c) => !!partner(c) && !partner(c)!.married, true),
   ask("borrow-car", 20, 70, "A cousin asks to borrow your car for the weekend.", [
-    ["Lend it", (c) => { if (Math.random() < 0.2) { c.money -= $(c, 500); c.yearLog.push("It came back with a dent."); } else mood(c, 1, "Being generous"); }, "You held your breath until it came back."],
+    ["Lend it", (c) => { if (random() < 0.2) { c.money -= $(c, 500); c.yearLog.push("It came back with a dent."); } else mood(c, 1, "Being generous"); }, "You held your breath until it came back."],
     ["Say no", (c) => { const k = kin(c); if (k) k.level = clamp(k.level - 3); }, "It's your car. Still, the silence was long."],
   ], 1, (c) => !!c.car),
   ask("startup-invite", 22, 45, "A friend invites you to join their start-up. No salary, lots of equity, plenty of enthusiasm.", [
-    ["Jump in", (c) => { c.money -= $(c, 1500); c.stress = clamp((c.stress ?? 25) + 8); c.network = clamp((c.network ?? 0) + 8); if (Math.random() < 0.08) { c.money += $(c, 60000); c.yearLog.push("The company sold. Your stake paid off."); } }, "A year of late nights, pizza and hope."],
+    ["Jump in", (c) => { c.money -= $(c, 1500); c.stress = clamp((c.stress ?? 25) + 8); c.network = clamp((c.network ?? 0) + 8); if (random() < 0.08) { c.money += $(c, 60000); c.yearLog.push("The company sold. Your stake paid off."); } }, "A year of late nights, pizza and hope."],
     ["Stay where you are", (c) => mood(c, 1, "Security"), "You sleep well, and you wonder."],
   ], 0.9, (c) => !!c.job),
   ask("dog-sitting", 14, 80, "A neighbour asks you to look after their dog for a fortnight.", [
@@ -113,7 +114,7 @@ export const EVERYDAY_EVENTS: LifeEvent[] = [
   ], 1),
   ask("cheating-temptation-test", 15, 20, "Everyone in your class is passing around the answers to tomorrow's exam.", [
     ["Say no", (c) => { changeStat(c, "smarts", 1, "Doing it yourself"); }, "You studied alone until midnight."],
-    ["Have a look", (c) => { c.conduct = clamp((c.conduct ?? 80) - 6); if (Math.random() < 0.3) { c.suspensions = (c.suspensions ?? 0) + 1; c.yearLog.push("You were caught and it went on your record."); } }, "Your stomach hurt all day.", "danger"],
+    ["Have a look", (c) => { c.conduct = clamp((c.conduct ?? 80) - 6); if (random() < 0.3) { c.suspensions = (c.suspensions ?? 0) + 1; c.yearLog.push("You were caught and it went on your record."); } }, "Your stomach hurt all day.", "danger"],
   ], 1, (c) => c.age >= 14 && c.age <= 20),
   ask("stranger-needs-help", 12, 90, "A stranger on the street looks lost and a bit frightened.", [
     ["Stop and help", (c) => { mood(c, 3, "Helping"); }, "You walked them to the right bus stop."],
@@ -156,7 +157,7 @@ export const EVERYDAY_EVENTS: LifeEvent[] = [
     ["Maybe later", () => {}, "The owl is disappointed."],
   ], 0.9),
   ask("home-improvement-bug", 22, 80, "You've decided to redo a room yourself. How hard can it be?", [
-    ["Do it yourself", (c) => { const ok = Math.random() < 0.4 + ((c.talents?.technical ?? 50) - 50) / 150; c.money -= $(c, 250); if (ok) mood(c, 5, "A job well done"); else { c.money -= $(c, 600); mood(c, -2, "A DIY disaster"); } }, "Paint got everywhere, including the ceiling."],
+    ["Do it yourself", (c) => { const ok = random() < 0.4 + ((c.talents?.technical ?? 50) - 50) / 150; c.money -= $(c, 250); if (ok) mood(c, 5, "A job well done"); else { c.money -= $(c, 600); mood(c, -2, "A DIY disaster"); } }, "Paint got everywhere, including the ceiling."],
     ["Hire someone", (c) => { c.money -= $(c, 900); mood(c, 2, "A nice room"); }, "It looked perfect. It cost accordingly."],
   ], 1, (c) => c.residence?.housing === "own"),
   ask("teen-curfew", 13, 17, "You're an hour past curfew and your phone is full of missed calls.", [
@@ -172,7 +173,7 @@ export const EVERYDAY_EVENTS: LifeEvent[] = [
     ["Say goodbye kindly", () => {}, "One day they just weren't there any more."],
   ], 1),
   ask("kid-first-bike", 4, 8, "You've been given a bike with stabilisers, and a slightly nervous audience.", [
-    ["Ride straight down the hill", (c) => { const ok = Math.random() < 0.6; mood(c, ok ? 5 : -1, ok ? "Riding" : "A tumble"); if (!ok) changeStat(c, "health", -1, "A scraped knee"); c.fitness = clamp((c.fitness ?? 50) + 1); }, "You lived to tell the tale."],
+    ["Ride straight down the hill", (c) => { const ok = random() < 0.6; mood(c, ok ? 5 : -1, ok ? "Riding" : "A tumble"); if (!ok) changeStat(c, "health", -1, "A scraped knee"); c.fitness = clamp((c.fitness ?? 50) + 1); }, "You lived to tell the tale."],
     ["Take it slowly", (c) => mood(c, 3, "Learning"), "By evening you'd worked it out."],
   ], 1.3),
   ask("teen-part-of-group", 12, 17, "A group of older kids invites you to hang out with them after school.", [
@@ -204,7 +205,7 @@ export const EVERYDAY_EVENTS: LifeEvent[] = [
     ["Put it in a drawer", () => {}, "It buzzes reproachfully, somewhere."],
   ], 1),
   ask("cooking-fail-guests", 18, 70, "You promised to cook for people you want to impress. The recipe was ambitious.", [
-    ["Soldier on", (c) => { const ok = Math.random() < 0.5 + ((c.talents?.artistic ?? 50) - 50) / 200; mood(c, ok ? 5 : -1, ok ? "A triumph" : "A disaster"); c.money -= $(c, 60); }, "The smoke alarm was involved."],
+    ["Soldier on", (c) => { const ok = random() < 0.5 + ((c.talents?.artistic ?? 50) - 50) / 200; mood(c, ok ? 5 : -1, ok ? "A triumph" : "A disaster"); c.money -= $(c, 60); }, "The smoke alarm was involved."],
     ["Order takeaway", (c) => { c.money -= $(c, 90); mood(c, 1, "A saved evening"); }, "Nobody will ever know. (Everybody knows.)"],
   ], 1),
   ask("sabbatical-idea", 28, 55, "You've saved a bit, and you're daydreaming about taking six months out to travel.", [

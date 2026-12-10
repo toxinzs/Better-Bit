@@ -2,6 +2,7 @@ import { LifeEvent } from "../../types";
 import { clamp, randomInt } from "../../engine/util";
 import { randomClassmate, randomTeacher, bumpGpa } from "../../engine/school";
 
+import { random } from "../../engine/rng";
 export const SCHOOL_ELEMENTARY_EVENTS: LifeEvent[] = [
   {
     id: "first-day-of-school",
@@ -91,7 +92,7 @@ export const SCHOOL_ELEMENTARY_EVENTS: LifeEvent[] = [
       {
         label: "Study hard",
         effect: (c) => {
-          const win = Math.random() < 0.4 + (c.stats.smarts - 50) / 200;
+          const win = random() < 0.4 + (c.stats.smarts - 50) / 200;
           if (win) {
             c.stats.smarts = clamp(c.stats.smarts + 3);
             c.stats.happiness = clamp(c.stats.happiness + 8);
@@ -104,7 +105,7 @@ export const SCHOOL_ELEMENTARY_EVENTS: LifeEvent[] = [
       {
         label: "Wing it",
         effect: (c) => {
-          const win = Math.random() < 0.15;
+          const win = random() < 0.15;
           c.stats.happiness = clamp(c.stats.happiness + (win ? 6 : -2));
         },
       },
@@ -168,7 +169,7 @@ export const SCHOOL_ELEMENTARY_EVENTS: LifeEvent[] = [
       {
         label: "Cheat",
         effect: (c) => {
-          const caught = Math.random() < 0.35;
+          const caught = random() < 0.35;
           if (caught) {
             const t = randomTeacher(c);
             if (t) t.level = clamp(t.level - 15);
@@ -196,7 +197,7 @@ export const SCHOOL_ELEMENTARY_EVENTS: LifeEvent[] = [
         label: "Step in",
         effect: (c) => {
           c.stats.happiness = clamp(c.stats.happiness + 5);
-          const risk = Math.random() < 0.3;
+          const risk = random() < 0.3;
           if (risk) c.stats.health = clamp(c.stats.health - 5);
           c.relationships.forEach((r) => {
             if (r.type === "classmate" && r.alive) r.level = clamp(r.level + 3);

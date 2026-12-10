@@ -9,6 +9,7 @@ import { easeStress, priceLevel } from "./health";
 import { clamp, randomInt } from "./util";
 import { cityOf } from "./where";
 
+import { random } from "./rng";
 // The school system: where you go, how you're doing (per-subject grades and a
 // yearly report card), how you behave, who you run with, whether you're being
 // bullied (or doing the bullying), the teams and clubs you belong to, and
@@ -24,7 +25,7 @@ const CLASS_RANK: Record<string, number> = { struggling: 0, working: 1, middle: 
 
 function pickKind(c: Character, stage: EducationStage): SchoolKind {
   const cls = CLASS_RANK[c.background?.wealthClass ?? "middle"];
-  const roll = Math.random();
+  const roll = random();
   if (cls >= 4) return roll < 0.55 ? "private" : roll < 0.62 && stage === "high" ? "boarding" : "public";
   if (cls === 3) return roll < 0.3 ? "private" : roll < 0.42 && c.stats.smarts >= 60 ? "magnet" : "public";
   if (cls === 2) return roll < 0.1 && c.stats.smarts >= 65 ? "magnet" : "public";
@@ -56,7 +57,7 @@ export function enterSchool(c: Character, stage: EducationStage): void {
   c.school = buildSchool(c, stage, pickKind(c, stage));
   c.studyMode ??= "normal";
   c.conduct ??= 80;
-  if (c.bullying && Math.random() < 0.6) c.bullying = null; // a fresh start
+  if (c.bullying && random() < 0.6) c.bullying = null; // a fresh start
 }
 
 // older saves: give anyone in school a school
@@ -129,14 +130,14 @@ function subjectScore(c: Character, sub: { talent: keyof NonNullable<Character["
   if ((c.partTime?.hours ?? 0) >= 15) s -= 2;
   if ((c.conduct ?? 80) < 40) s -= 3;
   if ((c.schoolActivities?.length ?? 0) > 3) s -= 2;
-  s += (Math.random() + Math.random() + Math.random() - 1.5) * 8; // luck of the year
+  s += (random() + random() + random() - 1.5) * 8; // luck of the year
   return Math.round(clamp(s));
 }
 
 const NOTES_GOOD = ["A pleasure to teach. Keep it up.", "Works hard and it shows.", "A bright, curious student.", "Consistently excellent."];
 const NOTES_OK = ["Doing fine, with room to grow.", "Capable of more when fully engaged.", "A steady year.", "Solid work, but could contribute more in class."];
 const NOTES_BAD = ["Struggling this year - please get in touch.", "Needs to apply themselves.", "Missing work and low effort.", "We're concerned about progress."];
-const pickOne = <T,>(xs: T[]): T => xs[Math.floor(Math.random() * xs.length)];
+const pickOne = <T,>(xs: T[]): T => xs[Math.floor(random() * xs.length)];
 
 // ---------------------------------------------------------------- the yearly tick
 
@@ -169,7 +170,7 @@ export function tickSchool(c: Character): void {
   const mean = 58 + c.school.quality * 0.15 + (c.school.kind === "magnet" ? 8 : 0);
   let ahead = 0;
   for (let i = 0; i < classSize - 1; i++) {
-    const peer = mean + (Math.random() + Math.random() + Math.random() - 1.5) * 24;
+    const peer = mean + (random() + random() + random() - 1.5) * 24;
     if (peer > avg) ahead++;
   }
   const rank = ahead + 1;
@@ -197,7 +198,7 @@ export function tickSchool(c: Character): void {
     changeStat(c, "happiness", -2, "Studying hard");
   } else if (mode === "slack") {
     changeStat(c, "happiness", 2, "Taking it easy");
-    if (Math.random() < 0.4) changeStat(c, "smarts", -1, "Coasting");
+    if (random() < 0.4) changeStat(c, "smarts", -1, "Coasting");
   }
 
   // failing the year
@@ -218,11 +219,11 @@ export function misbehave(c: Character, severity: 1 | 2 | 3, what = "trouble"): 
   c.conduct = clamp((c.conduct ?? 80) - severity * 8);
   const conduct = c.conduct;
   if (c.educationStage === "college" || !inK12(c)) return;
-  if (conduct < 45 && severity >= 1 && Math.random() < 0.5) {
+  if (conduct < 45 && severity >= 1 && random() < 0.5) {
     changeStat(c, "happiness", -2, "Detention");
     c.yearLog.push(`You got detention for ${what}.`);
   }
-  if (conduct < 28 && Math.random() < 0.55) {
+  if (conduct < 28 && random() < 0.55) {
     c.suspensions = (c.suspensions ?? 0) + 1;
     changeStat(c, "happiness", -4, "A suspension");
     for (const r of c.relationships) if (r.alive && (r.type === "mother" || r.type === "father")) r.level = clamp(r.level - 8);
@@ -297,16 +298,16 @@ function tickBullying(c: Character): void {
     b.years += 1;
     if (b.role === "victim") {
       changeStat(c, "happiness", -4, "Being bullied");
-      if (Math.random() < 0.5) changeStat(c, "health", -1, "Being bullied");
-      if (Math.random() < 0.25) {
+      if (random() < 0.5) changeStat(c, "health", -1, "Being bullied");
+      if (random() < 0.25) {
         c.bullying = null;
         c.yearLog.push("The bullying finally stopped.");
       }
     } else {
       c.popularity = clamp((c.popularity ?? 50) + 3);
       c.conduct = clamp((c.conduct ?? 80) - 6);
-      if (Math.random() < 0.15) misbehave(c, 2, "bullying another student");
-      if (Math.random() < 0.2) {
+      if (random() < 0.15) misbehave(c, 2, "bullying another student");
+      if (random() < 0.2) {
         c.bullying = null;
         c.yearLog.push("You lost interest in picking on people.");
       }
@@ -318,7 +319,7 @@ function tickBullying(c: Character): void {
   pv = Math.max(0.01, pv);
   let pb = 0.015 + (c.quirks?.includes("hot-headed") ? 0.03 : 0) + Math.max(0, -traitMod(c, "a")) * 0.04 + (pop >= 65 ? 0.02 : 0);
   if (c.age < 9) pb *= 0.4;
-  const r = Math.random();
+  const r = random();
   if (r < pv) queueDecision(c, { kind: "bullied" });
   else if (r < pv + pb) queueDecision(c, { kind: "bully" });
 }
@@ -335,21 +336,21 @@ export function respondToBullying(c: Character, action: BullyAction): void {
   };
   switch (action) {
     case "ignore":
-      if (Math.random() < 0.25) end("You kept your head down and they lost interest.");
+      if (random() < 0.25) end("You kept your head down and they lost interest.");
       else c.yearLog.push("You tried to ignore it. It didn't stop.");
       break;
     case "teacher":
       if (teacher) teacher.level = clamp(teacher.level + 3);
-      if (Math.random() < 0.55) end("You told a teacher and they dealt with it. The bullying stopped.");
+      if (random() < 0.55) end("You told a teacher and they dealt with it. The bullying stopped.");
       else c.yearLog.push("You told a teacher, but not much changed.");
       break;
     case "parents":
       if (parent) parent.level = clamp(parent.level + 6);
-      if (Math.random() < 0.65) end("Your parents went in to speak to the school. It stopped.");
+      if (random() < 0.65) end("Your parents went in to speak to the school. It stopped.");
       else c.yearLog.push("Your parents complained, but the school shrugged.");
       break;
     case "fight": {
-      const win = Math.random() < clamp(0.35 + ((c.talents?.athletic ?? 50) - 50) / 200 + (c.fitness ?? 50) / 400, 0.15, 0.7);
+      const win = random() < clamp(0.35 + ((c.talents?.athletic ?? 50) - 50) / 200 + (c.fitness ?? 50) / 400, 0.15, 0.7);
       if (win) {
         c.popularity = clamp((c.popularity ?? 50) + 6);
         end("You stood up for yourself and won. Nobody messed with you again.");
@@ -363,7 +364,7 @@ export function respondToBullying(c: Character, action: BullyAction): void {
     case "counsel":
       easeStress(c, 15);
       c.sanity = clamp((c.sanity ?? 75) + 5);
-      if (Math.random() < 0.3) end("Talking it through gave you the confidence to stand up to them. It stopped.");
+      if (random() < 0.3) end("Talking it through gave you the confidence to stand up to them. It stopped.");
       else c.yearLog.push("The counsellor helped you cope, even though it hasn't stopped yet.");
       break;
   }
@@ -462,7 +463,7 @@ registerDecision("summerschool", (c, _w, d) => {
         effect: (cc) => {
           finishDecision(cc, d.id);
           cc.money -= cost;
-          if (Math.random() < 0.85) {
+          if (random() < 0.85) {
             cc.failedYears = Math.max(0, (cc.failedYears ?? 1) - 1);
             cc.yearLog.push("You spent the summer catching up and passed.");
           } else cc.yearLog.push("You put in the summer but still fell short.");
@@ -576,7 +577,7 @@ export function changeSchool(c: Character, kind: SchoolKind): void {
   c.school = buildSchool(c, c.educationStage, kind);
   c.popularity = clamp((c.popularity ?? 50) - 8);
   changeStat(c, "happiness", -3, "Being the new kid");
-  if (c.bullying?.role === "victim" && Math.random() < 0.6) c.bullying = null;
+  if (c.bullying?.role === "victim" && random() < 0.6) c.bullying = null;
   // new classmates and teachers
   c.relationships = c.relationships.filter((r) => r.type !== "classmate" && r.type !== "teacher" ? true : !r.alive);
   resetRoster?.(c);
@@ -651,7 +652,7 @@ export function takeGED(c: Character): void {
   c.money -= cost;
   (c.flags ??= []).push(`ged-${c.age}`);
   const p = clamp((30 + c.stats.smarts * 0.6 + ((c.talents?.academic ?? 50) - 50) * 0.2) / 100, 0.15, 0.95);
-  if (Math.random() < p) {
+  if (random() < p) {
     c.diploma = "ged";
     changeStat(c, "happiness", 8, "Passing the GED");
     c.yearLog.push("You passed the high-school equivalency exam.");
@@ -672,7 +673,7 @@ export function clubTryout(c: Character, club: ClubDef): boolean {
   const skill = club.skill ? c.skills?.[club.skill] ?? 0 : 0;
   const fit = club.kind === "sport" ? (c.fitness ?? 50) / 300 : 0;
   const p = clamp(0.35 + talent / 150 + skill / 300 + fit, 0.15, 0.92);
-  return Math.random() < p;
+  return random() < p;
 }
 
 export function joinClub(c: Character, key: ClubKey): void {
@@ -725,17 +726,17 @@ function tickActivities(c: Character): void {
     if (def.kind === "sport") {
       c.fitness = clamp((c.fitness ?? 50) + 6);
       changeStat(c, "health", 1, "Playing sport");
-      if (Math.random() < 0.06) {
+      if (random() < 0.06) {
         changeStat(c, "health", -8, "A sports injury");
         c.yearLog.push(`You picked up an injury playing ${label.toLowerCase().replace(" team", "")}.`);
       }
     } else if (def.kind === "academic") {
-      if (Math.random() < 0.5) changeStat(c, "smarts", 1, "Clubs that make you think");
+      if (random() < 0.5) changeStat(c, "smarts", 1, "Clubs that make you think");
     } else if (def.kind === "service") {
       c.conduct = clamp((c.conduct ?? 80) + 2);
     } else changeStat(c, "happiness", 1, "Making art");
     // team captain / lead role
-    if ((years[label] ?? 0) === 2 && (def.tryout || def.kind === "sport") && Math.random() < 0.3 + talent / 300) {
+    if ((years[label] ?? 0) === 2 && (def.tryout || def.kind === "sport") && random() < 0.3 + talent / 300) {
       c.popularity = clamp((c.popularity ?? 50) + 6);
       const skills = (c.skills ??= {});
       skills.leadership = clamp((skills.leadership ?? 0) + 6);

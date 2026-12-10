@@ -3,6 +3,7 @@ import { clamp, randomInt } from "../../engine/util";
 import { hasActiveCondition } from "../../engine/worldState";
 import { loseJob } from "../../engine/career";
 
+import { random } from "../../engine/rng";
 export const WORLD_EVENTS: LifeEvent[] = [
   {
     id: "draft-notice",
@@ -26,7 +27,7 @@ export const WORLD_EVENTS: LifeEvent[] = [
         label: "Seek an exemption",
         effect: (c) => {
           c.money = Math.max(0, c.money - 1500);
-          const success = Math.random() > 0.5;
+          const success = random() > 0.5;
           if (!success) {
             c.stats.happiness = clamp(c.stats.happiness - 20);
             c.stats.health = clamp(c.stats.health - randomInt(0, 10));
@@ -54,7 +55,7 @@ export const WORLD_EVENTS: LifeEvent[] = [
       {
         label: "Risk it and start looking elsewhere",
         effect: (c, world) => {
-          const laidOff = Math.random() < 0.3;
+          const laidOff = random() < 0.3;
           if (laidOff) loseJob(c, "laidoff", world);
         },
         resultText: (c) => (c.job ? "You kept your job, for now." : "You got laid off."),

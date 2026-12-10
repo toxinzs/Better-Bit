@@ -12,6 +12,7 @@ import {
 import { addFollowers, addToFeed, makePartner, makePost, runCollab, viralGain, leak } from "./creatorPlay";
 import { tickInbox } from "./inbox";
 
+import { random } from "./rng";
 // Fame and social media: opening channels, planning content, the one-off moves, the team and the
 // yearly tick that turns all of it into followers, money and consequences.
 
@@ -45,7 +46,7 @@ export function openChannel(c: Character, world: WorldState, platform: PlatformK
     platform, handle: h, niche, since: c.age, followers, peak: followers, momentum: 0, years: 0,
     cadence: busy(c) ? "casual" : "steady", gear: "phone", style: "standard", monetised: false, verified: false, members: false, merch: false,
     strikes: 0, history: [], revenue: 0, views: 0, gain: 0, fake: 0, hits: 0, milestones: [],
-    appeal: clamp(Math.exp((Math.random() + Math.random() + Math.random() - 1.5) * 0.9), 0.45, 2.2),
+    appeal: clamp(Math.exp((random() + random() + random() - 1.5) * 0.9), 0.45, 2.2),
   };
   s.channels.push(ch);
   s.startAge = s.channels.length === 1 && s.earned === 0 ? c.age : s.startAge;
@@ -238,14 +239,14 @@ export function doAction(c: Character, world: WorldState, platform: PlatformKey,
   if (cost > 0 && c.age >= 18) c.money -= cost;
   // a one-off move matters less the bigger you already are, exactly like ordinary growth
   const damp = Math.pow(f / clamp(carrying(c, world, ch) * 0.0008, 500, 40000) + 1, -0.36) * (0.6 + qf);
-  const pct = (lo: number, hi: number) => f * (lo + Math.random() * (hi - lo)) * damp;
+  const pct = (lo: number, hi: number) => f * (lo + random() * (hi - lo)) * damp;
   const word = p.post;
   const line = (t: string) => c.yearLog.push(t);
   const viral = (boost: number, kind: string, label: string) => {
     const g = addFollowers(ch, viralGain(c, world, ch, boost));
     ch.hits += 1;
     ch.momentum = Math.min(3, ch.momentum + 1);
-    addToFeed(c, makePost(c, ch, kind, 12 + Math.random() * 20, { viral: true, tone: "good" }));
+    addToFeed(c, makePost(c, ch, kind, 12 + random() * 20, { viral: true, tone: "good" }));
     record(c, `${label} A ${word} on your ${p.label} went viral, bringing in ${fmt(g)} new ${p.people}.`);
   };
   switch (key) {
@@ -253,17 +254,17 @@ export function doAction(c: Character, world: WorldState, platform: PlatformKey,
       const t = pt!;
       const fit = t.fit[n.cat];
       s.burnout = clamp(s.burnout + t.burn);
-      const title = t.titles[Math.floor(Math.random() * t.titles.length)].replace("{n}", n.label.toLowerCase().split(" & ")[0]);
-      if (Math.random() < t.risk * (1 + st.risk * 2) * (fit < 1 ? 1.4 : 1)) {
-        const lost = Math.round(f * (0.003 + Math.random() * 0.01));
+      const title = t.titles[Math.floor(random() * t.titles.length)].replace("{n}", n.label.toLowerCase().split(" & ")[0]);
+      if (random() < t.risk * (1 + st.risk * 2) * (fit < 1 ? 1.4 : 1)) {
+        const lost = Math.round(f * (0.003 + random() * 0.01));
         ch.followers = Math.max(0, ch.followers - lost);
         s.image = clamp(s.image - randomInt(2, 5), -100, 100);
         addToFeed(c, makePost(c, ch, t.label, 1.1, { title, tone: "bad" }));
         line(`Your ${t.label.toLowerCase()} on ${p.label} landed badly. People said it felt off, and ${fmt(lost)} of them left.`);
-      } else if (Math.random() < hb * 0.25 * t.viral * Math.sqrt(fit)) {
+      } else if (random() < hb * 0.25 * t.viral * Math.sqrt(fit)) {
         viral(0.35 * t.reliable, t.label, "It took off.");
       } else {
-        const g = addFollowers(ch, (seed * (0.6 + Math.random() * 0.8) * 3 + pct(0.002, 0.006)) * t.reliable * fit);
+        const g = addFollowers(ch, (seed * (0.6 + random() * 0.8) * 3 + pct(0.002, 0.006)) * t.reliable * fit);
         s.image = clamp(s.image + t.image * 0.5, -100, 100);
         addToFeed(c, makePost(c, ch, t.label, 1 * fit, { title }));
         line(`You put out ${t.label.toLowerCase().replace(/^a /, "a ")} on ${p.label}${fit >= 1.2 ? ", which suits your niche perfectly" : fit < 0.8 ? ", which isn't really your niche's style" : ""}. ${g > 0 ? `It brought in ${fmt(g)} new ${p.people}.` : "It got a few likes."}`);
@@ -272,19 +273,19 @@ export function doAction(c: Character, world: WorldState, platform: PlatformKey,
     }
     case "hottake": {
       const blow = clamp(0.2 + st.risk * 0.6 + n.risk * 0.5 - c.stats.smarts / 500, 0.1, 0.7);
-      if (Math.random() < blow) {
-        const lost = Math.round(f * (0.01 + Math.random() * 0.03));
+      if (random() < blow) {
+        const lost = Math.round(f * (0.01 + random() * 0.03));
         ch.followers = Math.max(0, ch.followers - lost);
         s.image = clamp(s.image - randomInt(4, 9), -100, 100);
         c.stress = clamp((c.stress ?? 25) + 5);
         changeStat(c, "happiness", -3, "A hot take that backfired");
         addToFeed(c, makePost(c, ch, "Hot take", 1.8, { tone: "bad" }));
         line(`Your hot take on ${p.label} went down badly. ${fmt(lost)} people unfollowed and the replies were brutal.`);
-        if (s.fame >= 10 && !s.crisis && Math.random() < 0.3 + n.risk) {
+        if (s.fame >= 10 && !s.crisis && random() < 0.3 + n.risk) {
           s.crisis = `backlash@${c.age}`;
           line("It's snowballing. You're going to have to say something.");
         }
-      } else if (Math.random() < clamp(hb * 1.2, 0.03, 0.3)) viral(0.6, "Hot take", "Everyone was talking about it.");
+      } else if (random() < clamp(hb * 1.2, 0.03, 0.3)) viral(0.6, "Hot take", "Everyone was talking about it.");
       else {
         const g = addFollowers(ch, seed * 4 + pct(0.006, 0.02));
         addToFeed(c, makePost(c, ch, "Hot take", 2, { tone: "good" }));
@@ -296,12 +297,12 @@ export function doAction(c: Character, world: WorldState, platform: PlatformKey,
       const g = addFollowers(ch, seed * 4 + pct(0.008, 0.02) * (hotMult(world, ch.niche) > 1 ? 1.3 : 1));
       ch.momentum = Math.min(3, ch.momentum + 0.2);
       addToFeed(c, makePost(c, ch, "Trend", 1.6));
-      line(`You jumped on ${TREND_NAMES[Math.floor(Math.random() * TREND_NAMES.length)]} on ${p.label}: ${fmt(g)} new ${p.people}. Reliable, if not original.`);
-      if (Math.random() < hb * 0.35) viral(0.4, "Trend", "It hit the sweet spot.");
+      line(`You jumped on ${TREND_NAMES[Math.floor(random() * TREND_NAMES.length)]} on ${p.label}: ${fmt(g)} new ${p.people}. Reliable, if not original.`);
+      if (random() < hb * 0.35) viral(0.4, "Trend", "It hit the sweet spot.");
       break;
     }
     case "live": {
-      const tips = Math.round(f * (0.002 + Math.random() * 0.004) * revScale(c) * (p.form === "live" ? 4 : 1));
+      const tips = Math.round(f * (0.002 + random() * 0.004) * revScale(c) * (p.form === "live" ? 4 : 1));
       const g = addFollowers(ch, seed * 2 + pct(0.003, 0.01));
       if (tips > 0) {
         c.money += tips;
@@ -316,7 +317,7 @@ export function doAction(c: Character, world: WorldState, platform: PlatformKey,
     }
     case "collab": {
       const partner = makePartner(ch, false);
-      const ok = Math.random() < clamp(0.55 + (qf - 0.5) * 0.4 + s.image / 400 - (partner.followers > f * 3 ? 0.25 : 0), 0.15, 0.9);
+      const ok = random() < clamp(0.55 + (qf - 0.5) * 0.4 + s.image / 400 - (partner.followers > f * 3 ? 0.25 : 0), 0.15, 0.9);
       if (!ok) {
         line(`You pitched ${partner.name} a collab. They never replied.`);
       } else {
@@ -328,11 +329,11 @@ export function doAction(c: Character, world: WorldState, platform: PlatformKey,
       const chance = clamp(hb * 2.2, 0.06, 0.4);
       changeStat(c, "happiness", 3, "A big project");
       s.burnout = clamp(s.burnout + 3);
-      if (Math.random() < 0.12) {
+      if (random() < 0.12) {
         changeStat(c, "health", -randomInt(4, 12), "A stunt that went wrong");
         line("The stunt ended with a trip to the emergency room. (You got the footage, though.)");
       }
-      if (Math.random() < chance) viral(1.4, "Stunt", "Months of planning paid off.");
+      if (random() < chance) viral(1.4, "Stunt", "Months of planning paid off.");
       else {
         const g = addFollowers(ch, seed * 6 + pct(0.015, 0.04));
         addToFeed(c, makePost(c, ch, "Stunt", 2.4));
@@ -357,7 +358,7 @@ export function doAction(c: Character, world: WorldState, platform: PlatformKey,
       break;
     }
     case "promo": {
-      const g = addFollowers(ch, seed * (7 + Math.random() * 8) * (0.5 + qf) + pct(0.003, 0.006));
+      const g = addFollowers(ch, seed * (7 + random() * 8) * (0.5 + qf) + pct(0.003, 0.006));
       addToFeed(c, makePost(c, ch, "Promoted", 2, { title: "Promoted: try this" }));
       line(`You paid for promotion on ${p.label}: -${money(cost)}. It brought in ${fmt(g)} ${p.people}.`);
       break;
@@ -386,7 +387,7 @@ export function buyFollowers(c: Character, world: WorldState, platform: Platform
   addFollowers(ch, real);
   ch.fake = clamp(((oldFake + real) / Math.max(1, ch.followers)) * 100);
   c.yearLog.push(`You bought ${fmt(real)} followers on ${platformDef(platform).label} for ${money(cost)}. They don't do anything, but the number looks nice.`);
-  if (Math.random() < clamp(0.2 + ch.fake / 200, 0.2, 0.6)) {
+  if (random() < clamp(0.2 + ch.fake / 200, 0.2, 0.6)) {
     s.image = clamp(s.image - 10, -100, 100);
     ch.strikes += 1;
     record(c, "You were caught buying followers. Screenshots are circulating.");
@@ -521,7 +522,7 @@ export function tickCreator(c: Character, world: WorldState): void {
     // steady, compounding growth from good, regular work
     const seed = eff > 0 ? seedOf(c, world, ch, eff) : 0;
     const consistency = Math.min(1, ch.years / 5);
-    const luck = Math.exp((Math.random() - 0.5) * 0.9);
+    const luck = Math.exp((random() - 0.5) * 0.9);
     // growth slows as an account gets big: doubling at a thousand is easy, at a million it isn't
     const sizeDecay = Math.pow(before / clamp(K * 0.0008, 500, 40000) + 1, -0.42);
     const rate = eff > 0 ? (0.09 + 0.62 * Math.pow(qf, 1.4) * (0.6 + 0.4 * n.loyalty) * (0.7 + 0.3 * consistency)) * sizeDecay * (1 + Math.max(-0.5, ch.momentum) * 0.35) * Math.pow(eff, 0.85) * trend * Math.pow(ch.appeal ?? 1, 0.7) * luck : 0;
@@ -533,7 +534,7 @@ export function tickCreator(c: Character, world: WorldState): void {
     let hits = 0;
     const rolls = eff > 1.8 ? 2 : eff > 0 ? 1 : 0;
     for (let i = 0; i < rolls; i++) {
-      if (Math.random() < hitChance(c, world, ch, eff)) {
+      if (random() < hitChance(c, world, ch, eff)) {
         viral += viralGain(c, world, ch);
         hits += 1;
       }
@@ -555,14 +556,14 @@ export function tickCreator(c: Character, world: WorldState): void {
     ch.momentum = Math.min(3, ch.momentum);
     if (hits > 0) {
       ch.hits += hits;
-      addToFeed(c, makePost(c, ch, "Viral", 14 + Math.random() * 22, { viral: true, tone: "good" }));
+      addToFeed(c, makePost(c, ch, "Viral", 14 + random() * 22, { viral: true, tone: "good" }));
       record(c, `${hits > 1 ? "Two" : "A"} ${p.post}${hits > 1 ? "s" : ""} on your ${p.label} went viral, bringing in ${fmt(viral)} new ${p.people}.`);
     }
     if (eff > 0) {
       ch.years += 1;
       // a highlight of the year, and now and then a flop
-      addToFeed(c, makePost(c, ch, cad.posts >= 250 ? "Best of the year" : "Top of the year", 1.4 + Math.random() * 1.5, { tone: "neutral" }));
-      if (Math.random() < 0.22 + (0.5 - qf) * 0.3) addToFeed(c, makePost(c, ch, "Flop", 0.15 + Math.random() * 0.3, { flop: true, tone: "bad", title: "Nobody saw this one" }));
+      addToFeed(c, makePost(c, ch, cad.posts >= 250 ? "Best of the year" : "Top of the year", 1.4 + random() * 1.5, { tone: "neutral" }));
+      if (random() < 0.22 + (0.5 - qf) * 0.3) addToFeed(c, makePost(c, ch, "Flop", 0.15 + random() * 0.3, { flop: true, tone: "bad", title: "Nobody saw this one" }));
     }
     ch.fake = clamp(ch.fake * 0.85);
     const fAvg = (before + ch.followers) / 2;
@@ -576,7 +577,7 @@ export function tickCreator(c: Character, world: WorldState): void {
     // rules, strikes and suspensions
     if (eff > 0) {
       const strikeP = st.risk * n.risk * 0.9 * Math.min(1.5, eff);
-      if (Math.random() < strikeP) {
+      if (random() < strikeP) {
         ch.strikes += 1;
         log(`Your ${p.label} got a strike for content that broke the rules.`);
         s.image = clamp(s.image - 3, -100, 100);
@@ -586,7 +587,7 @@ export function tickCreator(c: Character, world: WorldState): void {
           ch.followers = Math.round(ch.followers * 0.85);
           log(`${p.label} suspended your account after repeated strikes. You can't post until ${ch.bannedUntil}.`);
         }
-      } else if (ch.strikes > 0 && Math.random() < 0.25) ch.strikes -= 1;
+      } else if (ch.strikes > 0 && random() < 0.25) ch.strikes -= 1;
     }
 
     // milestones and awards
@@ -638,7 +639,7 @@ export function tickCreator(c: Character, world: WorldState): void {
       s.deals = s.deals.filter((x) => x.id !== d.id);
       log(`Your deal with ${b?.name ?? "a brand"} came to an end.`);
     }
-    if (d.sketchy && Math.random() < 0.14) {
+    if (d.sketchy && random() < 0.14) {
       s.image = clamp(s.image - randomInt(6, 12), -100, 100);
       ch.followers = Math.round(ch.followers * 0.94);
       log(`${b?.name ?? "A sponsor"} turned out to be selling something dodgy, and your audience noticed you'd promoted it.`);
@@ -709,7 +710,7 @@ export function tickCreator(c: Character, world: WorldState): void {
   // reputation: your style, what people say, and a slow pull back to neutral
   const styles = chans.filter((ch) => ch.cadence !== "off");
   const drift = styles.length ? styles.reduce((t, ch) => t + styleDef(ch.style).image, 0) / styles.length : 0;
-  s.image = clamp(s.image * 0.9 + drift + (Math.random() - 0.5) * 2, -100, 100);
+  s.image = clamp(s.image * 0.9 + drift + (random() - 0.5) * 2, -100, 100);
   s.leak = Math.max(0, (s.leak ?? 0) * 0.85);
 
   // a controversy that never got answered fades, but not for free
@@ -722,7 +723,7 @@ export function tickCreator(c: Character, world: WorldState): void {
   // trouble finds big, edgy accounts
   if (!s.crisis && styles.length) {
     const risk = Math.max(...styles.map((ch) => styleDef(ch.style).risk * nicheDef(ch.niche).risk));
-    if (s.fame >= 8 && Math.random() < risk * (1 + s.fame / 100) * 0.55 * (s.team.manager ? 0.75 : 1)) {
+    if (s.fame >= 8 && random() < risk * (1 + s.fame / 100) * 0.55 * (s.team.manager ? 0.75 : 1)) {
       s.crisis = `backlash@${c.age}`;
       log("Something you posted is going around for all the wrong reasons.");
     }
@@ -767,7 +768,7 @@ export function suggestNiche(c: Character, platform: PlatformKey): string {
   for (const n of NICHES) {
     if (c.age < n.minAge) continue;
     const hobby = Math.max(0, ...n.hobbies.map((h) => c.hobbies?.[h]?.level ?? 0));
-    const score = ((c.talents?.[n.talent] ?? 50) - 50) * 0.5 + hobby * 0.6 + (n.fit[platform] ?? 0.4) * 22 + Math.random() * 8;
+    const score = ((c.talents?.[n.talent] ?? 50) - 50) * 0.5 + hobby * 0.6 + (n.fit[platform] ?? 0.4) * 22 + random() * 8;
     if (score > bestScore) {
       bestScore = score;
       best = n.key;

@@ -4,6 +4,7 @@ import { clamp, randomInt } from "./util";
 import { CrimeDef } from "../data/crimes";
 import { buildArrestEvent } from "./crime";
 
+import { random } from "./rng";
 // Synthetic CrimeDefs, not part of the Crime tab's own catalog - these only
 // ever get triggered from attack() below, reusing the exact same
 // arrest/trial/lawyer machinery crime.ts already built (the standing
@@ -54,8 +55,8 @@ export function attack(c: Character, relationshipId: string): LifeEvent | null {
     return null;
   }
 
-  if (Math.random() < TRAGEDY_CHANCE) {
-    const youDie = Math.random() < 0.5;
+  if (random() < TRAGEDY_CHANCE) {
+    const youDie = random() < 0.5;
     if (youDie) {
       c.alive = false;
       c.causeOfDeath = "killed in a fight";
@@ -65,7 +66,7 @@ export function attack(c: Character, relationshipId: string): LifeEvent | null {
     }
 
     markDeceased(c, r, "killed in a fight");
-    const witnessed = Math.random() < WITNESSED_CHANCE;
+    const witnessed = random() < WITNESSED_CHANCE;
     if (witnessed) {
       c.yearLog.push(`The fight with ${r.name} went too far. They didn't survive, and people saw.`);
       return buildArrestEvent(MANSLAUGHTER_CRIME, c);
@@ -78,13 +79,13 @@ export function attack(c: Character, relationshipId: string): LifeEvent | null {
     return null;
   }
 
-  if (Math.random() < BROKEN_UP_CHANCE) {
+  if (random() < BROKEN_UP_CHANCE) {
     c.yearLog.push(`You squared up with ${r.name}, but someone broke it up before it went anywhere.`);
     return null;
   }
 
   const winChance = clamp(0.5 + (c.stats.health - 50) / 200, 0.15, 0.85);
-  const won = Math.random() < winChance;
+  const won = random() < winChance;
   r.level = clamp(r.level - 30);
   if (won) {
     c.stats.happiness = clamp(c.stats.happiness + 3);
@@ -95,7 +96,7 @@ export function attack(c: Character, relationshipId: string): LifeEvent | null {
     c.yearLog.push(`You got into it with ${r.name} and took the worse end of it.`);
   }
 
-  if (Math.random() < ASSAULT_CHARGE_CHANCE) {
+  if (random() < ASSAULT_CHARGE_CHANCE) {
     return buildArrestEvent(ASSAULT_CRIME, c);
   }
   return null;

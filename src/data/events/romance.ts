@@ -6,6 +6,7 @@ import { weddingPlanning } from "./wedding";
 import { buildPregnancyEvent, couplePossible, partnerParty, playerParty } from "../../engine/intimacy";
 import { randomInt } from "../../engine/util";
 
+import { random } from "../../engine/rng";
 export const ROMANCE_EVENTS: LifeEvent[] = [
   {
     id: "met-someone",
@@ -41,7 +42,7 @@ export const ROMANCE_EVENTS: LifeEvent[] = [
       {
         label: "Give it a shot",
         effect: (c) => {
-          const goes_well = Math.random() > 0.5;
+          const goes_well = random() > 0.5;
           if (goes_well) {
             addPerson(c, { type: "partner", age: Math.max(18, c.age + randomInt(-5, 6)), level: 60 });
             c.stats.happiness = clamp(c.stats.happiness + 10);
@@ -104,7 +105,7 @@ export const ROMANCE_EVENTS: LifeEvent[] = [
       {
         label: "Give in",
         effect: (c) => {
-          const caught = Math.random() < 0.5;
+          const caught = random() < 0.5;
           if (caught) {
             const p = partner(c);
             if (p) {

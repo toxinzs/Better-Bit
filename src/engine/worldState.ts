@@ -3,6 +3,7 @@ import { pickWeighted, randomInt } from "./util";
 import { STOCK_DEFS } from "../data/stocks";
 import { getRegion } from "../data/regions";
 
+import { random } from "./rng";
 type MacroConditionDef = {
   kind: MacroConditionKind;
   weight: number;
@@ -79,7 +80,7 @@ export function tickWorldState(world: WorldState): void {
     return;
   }
 
-  if (!world.activeCondition && Math.random() < CHANCE_OF_NEW_CONDITION) {
+  if (!world.activeCondition && random() < CHANCE_OF_NEW_CONDITION) {
     const def = pickWeighted(MACRO_CONDITIONS);
     if (def) {
       const duration = randomInt(def.minDuration, def.maxDuration);

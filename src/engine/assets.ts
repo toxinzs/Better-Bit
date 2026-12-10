@@ -3,6 +3,7 @@ import { CarListing, HomeListing } from "../data/assets";
 import { MORTGAGE_BASE, MORTGAGE_MIN_SCORE, annuity, ensureFinance, quotedApr } from "./finance";
 import { settleCarLoan } from "./car";
 
+import { random, nowMs } from "./rng";
 const CAR_RESALE_RATE = 0.65; // depreciation on resale
 const HOME_DOWN_PAYMENT_RATE = 0.2;
 const MORTGAGE_YEARS = 15;
@@ -36,7 +37,7 @@ export function buyCar(c: Character, listing: CarListing, financed = false): boo
     const t = carLoanTerms(c, listing);
     c.money -= t.down;
     ensureFinance(c).push({
-      id: `auto-${Date.now()}-${Math.floor(Math.random() * 1e6)}`, kind: "auto", name: `${listing.name} loan`, balance: t.total, apr: t.apr, minPayment: t.payment, collateral: "car",
+      id: `auto-${nowMs()}-${Math.floor(random() * 1e6)}`, kind: "auto", name: `${listing.name} loan`, balance: t.total, apr: t.apr, minPayment: t.payment, collateral: "car",
     });
     c.yearLog.push(`You financed a ${listing.name}: $${t.down.toLocaleString()} down, then $${t.payment.toLocaleString()} a year at ${(t.apr * 100).toFixed(1)}% for ${CAR_LOAN_YEARS} years.`);
   } else {

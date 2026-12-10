@@ -8,6 +8,7 @@ import { remember } from "./memory";
 import { ageOf } from "./people";
 import { yearlyCosts } from "./hardship";
 
+import { random } from "./rng";
 // Family money and what you leave behind (v2.20). Parents get old and need help, grown kids come
 // home, and at the end your estate is split between the people you chose.
 
@@ -75,13 +76,13 @@ export function tickFamilyMoney(c: Character, _world: WorldState): void {
   if ((c.decisions ?? []).some((d) => d.kind === "fmCare" || d.kind === "fmBoomerang")) return;
   // an elderly parent who can't cope on their own
   const parent = c.relationships.find((r) => r.alive && (r.type === "mother" || r.type === "father") && ageOf(c, r) >= 72);
-  if (parent && c.age >= 28 && c.age <= 66 && c.careAsked !== c.age && Math.random() < 0.14) {
+  if (parent && c.age >= 28 && c.age <= 66 && c.careAsked !== c.age && random() < 0.14) {
     c.careAsked = c.age;
     queueDecision(c, { kind: "fmCare", relId: parent.id });
     return;
   }
   const kid = c.relationships.find((r) => r.alive && r.type === "child" && ageOf(c, r) >= 21 && ageOf(c, r) <= 32 && r.level >= 25);
-  if (kid && !c.boomerang && Math.random() < 0.07) queueDecision(c, { kind: "fmBoomerang", relId: kid.id });
+  if (kid && !c.boomerang && random() < 0.07) queueDecision(c, { kind: "fmBoomerang", relId: kid.id });
 }
 
 registerDecision("fmCare", (c, _w, d) => {

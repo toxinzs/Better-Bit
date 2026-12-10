@@ -12,6 +12,7 @@ import { onEnterSchoolStage, setFlag } from "./school";
 import { bestLevel, degreeLevel, isBachelorPlus } from "./degrees";
 import { clamp, randomInt } from "./util";
 
+import { random, nowMs } from "./rng";
 // University, grad school and trade school: getting in (an entrance exam, an
 // application list, recommendation letters, scholarships), paying for it
 // (family, scholarships, student loans), the years themselves (grades, dean's
@@ -90,7 +91,7 @@ export function sitExam(c: Character, prep: boolean): void {
   let score = 18 + c.stats.smarts * 0.42 + ((c.gpa ?? 3) / 4) * 20 + academic * 0.1 + effortLevel(c) * 0.06 + help;
   if (prep) score += 8;
   if ((c.stress ?? 0) > 75) score -= 4;
-  score += (Math.random() + Math.random() - 1) * 12;
+  score += (random() + random() - 1) * 12;
   score = Math.round(clamp(score, 5, 100));
   (c.exams ??= []).push({ age: c.age, score, name: d.name });
   changeStat(c, "smarts", 1, `Sitting the ${d.name}`);
@@ -120,7 +121,7 @@ export function askForLetter(c: Character, teacherId: string): void {
     return;
   }
   const p = clamp(0.15 + t.level / 120 + ((c.gpa ?? 3) - 2.5) * 0.1, 0.05, 0.95);
-  if (Math.random() < p) {
+  if (random() < p) {
     (c.recLetters ??= []).push(teacherId);
     t.level = clamp(t.level + 4);
     c.yearLog.push(`${t.name} agreed to write you a glowing recommendation.`);
@@ -276,10 +277,10 @@ export function applyToUniversities(c: Character, ids: string[], major: string):
   const rejected: string[] = [];
   for (const inst of insts) {
     const p = admitProbability(c, inst);
-    const r = Math.random();
+    const r = random();
     if (r < p) accepted.push(estimateOffer(c, inst, major));
     else if (r < p + 0.12) {
-      if (Math.random() < 0.35) accepted.push(estimateOffer(c, inst, major));
+      if (random() < 0.35) accepted.push(estimateOffer(c, inst, major));
       else waitlisted.push(inst.name);
     } else rejected.push(inst.name);
   }
@@ -443,7 +444,7 @@ export function applyToGrad(c: Character, ids: string[], progKey: string): LifeE
   for (const inst of insts) {
     const bar = Math.max(inst.bar * 0.85, (prog.minGpa / 4) * 100 - 6);
     const p = admitProbability(c, inst, gpa, bar);
-    if (Math.random() < p) {
+    if (random() < p) {
       const tuition = Math.round(inst.cost * prog.cost);
       const comp = compositeScore(c, inst, gpa);
       const merit = clamp((comp - bar - 4) / 35, 0, 0.6);
@@ -517,7 +518,7 @@ export function transferTo(c: Character, instId: string): void {
   if (!h || !inst || (h.level !== "bachelor" && h.level !== "associate") || inst.trade || inst.id === h.instId) return;
   if (h.done < 1) return void c.yearLog.push("Finish at least a year before transferring.");
   const p = admitProbability(c, inst, h.gpa);
-  if (Math.random() > p) {
+  if (random() > p) {
     c.yearLog.push(`${inst.name} turned down your transfer application.`);
     return;
   }
@@ -546,7 +547,7 @@ export function addStudentLoan(c: Character, amount: number): void {
   const loans = (c.loans ??= []);
   let loan = loans.find((l) => l.kind === "student");
   if (!loan) {
-    loan = { id: `student-${Date.now().toString(36)}`, kind: "student", name: "Student loan", balance: 0, apr: LOAN_APR[c.originRegion ?? "us"] ?? 0.05, minPayment: 0, deferred: true };
+    loan = { id: `student-${nowMs().toString(36)}`, kind: "student", name: "Student loan", balance: 0, apr: LOAN_APR[c.originRegion ?? "us"] ?? 0.05, minPayment: 0, deferred: true };
     loans.push(loan);
   }
   loan.balance += Math.round(amount);
@@ -597,7 +598,7 @@ export function tickHigher(c: Character): void {
   if ((c.partTime?.hours ?? 0) >= 15) score -= 2;
   if ((c.stress ?? 0) > 70) score -= ((c.stress ?? 0) - 70) / 4;
   if (c.bullying?.role === "victim") score -= 3;
-  score += (Math.random() + Math.random() + Math.random() - 1.5) * 8;
+  score += (random() + random() + random() - 1.5) * 8;
   const gpaYear = scoreToGpa(score);
   h.gpa = Math.round(((h.gpa * (h.done - 1) + gpaYear) / h.done) * 100) / 100;
   c.gpa = h.gpa;
@@ -613,7 +614,7 @@ export function tickHigher(c: Character): void {
     const mult = 0.6 + (c.talents?.[SKILL_TALENT[skillKey] ?? "academic"] ?? 50) / 100;
     skills[skillKey] = clamp((skills[skillKey] ?? 0) + Math.round(randomInt(2, 5) * mult));
   }
-  changeStat(c, "smarts", Math.random() < 0.5 ? 1 : 0, "Studying");
+  changeStat(c, "smarts", random() < 0.5 ? 1 : 0, "Studying");
 
   // standing
   const bar = inst?.probationGpa ?? 1.8;
