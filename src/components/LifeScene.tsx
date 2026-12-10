@@ -12,7 +12,8 @@ import type { Character, WorldState } from "../types";
 // different speeds as you scroll, so it has depth without being 3D.
 
 const W = 400;
-const H = 176;
+const H = 250;
+const OFF = 74; // the scenery was drawn for a 176-tall frame; it sits OFF lower now so there is room for a full-height figure
 
 type Setting = "home" | "school" | "campus" | "office" | "hospital" | "shop" | "studio" | "cottage" | "prison";
 
@@ -245,7 +246,7 @@ function useBlink(): boolean {
 
 const PlaceMemo = React.memo(Place, (a, b) => a.kind === b.kind && a.sky === b.sky);
 
-export default function LifeScene({ character, world, scrollY, ending = false }: { character: Character; world: WorldState; scrollY: Animated.Value; ending?: boolean }) {
+export default function LifeScene({ character, world, scrollY, ending = false, children }: { character: Character; world: WorldState; scrollY: Animated.Value; ending?: boolean; children?: React.ReactNode }) {
   const bucket = character.age <= 12 ? 0 : character.age <= 29 ? 1 : character.age <= 49 ? 2 : character.age <= 69 ? 3 : character.age <= 84 ? 4 : 5;
   const sky = React.useMemo(() => skyFor(character.age), [bucket]); // eslint-disable-line react-hooks/exhaustive-deps
   const blink = useBlink();
@@ -254,7 +255,7 @@ export default function LifeScene({ character, world, scrollY, ending = false }:
   // the sun travels across the sky over a whole life
   const t = Math.min(1, character.age / 92);
   const sx = 36 + (W - 72) * t;
-  const sy = 112 - 82 * Math.sin(Math.PI * t);
+  const sy = 112 - 82 * Math.sin(Math.PI * t) + OFF * 0.55;
   const night = sky.stars;
 
   // you breathe a little; clouds drift
@@ -332,31 +333,34 @@ export default function LifeScene({ character, world, scrollY, ending = false }:
 
       <Animated.View style={[layer, shift(0.28)]} pointerEvents="none">
         <Svg width="100%" height="100%" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice">
-          <Path d={`M-20 120 C 40 84, 90 96, 150 108 S 260 80, 330 100 S 400 96, 430 104 L430 ${H + 60} L-20 ${H + 60} Z`} fill={sky.hill} />
+          <G transform={`translate(0 ${OFF})`}>
+            <Path d={`M-20 120 C 40 84, 90 96, 150 108 S 260 80, 330 100 S 400 96, 430 104 L430 ${H + 60} L-20 ${H + 60} Z`} fill={sky.hill} />
+          </G>
         </Svg>
       </Animated.View>
       <Animated.View style={[layer, shift(0.4)]} pointerEvents="none">
         <Svg width="100%" height="100%" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice">
-          <Path d={`M-20 128 C 60 108, 120 124, 190 120 S 320 108, 430 122 L430 ${H + 60} L-20 ${H + 60} Z`} fill={sky.hill2} />
+          <G transform={`translate(0 ${OFF})`}>
+            <Path d={`M-20 128 C 60 108, 120 124, 190 120 S 320 108, 430 122 L430 ${H + 60} L-20 ${H + 60} Z`} fill={sky.hill2} />
+          </G>
         </Svg>
       </Animated.View>
 
       <Animated.View style={[layer, shift(0.55)]} pointerEvents="none">
         <Svg width="100%" height="100%" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice">
-          <PlaceMemo kind={kind} sky={sky} />
-          <Rect x={-20} y={138} width={W + 40} height={H + 40} fill={sky.ground} />
-          <Rect x={-20} y={138} width={W + 40} height={3} fill="#000" opacity={0.12} />
-          {[[24, 150], [110, 156], [170, 152], [232, 158], [300, 152], [372, 156]].map(([x, y], i) => <Ellipse key={i} cx={x} cy={y} rx={14} ry={2.4} fill="#000" opacity={0.08} />)}
+          <G transform={`translate(0 ${OFF})`}>
+            <PlaceMemo kind={kind} sky={sky} />
+            <Rect x={-20} y={138} width={W + 40} height={H + 40} fill={sky.ground} />
+            <Rect x={-20} y={138} width={W + 40} height={3} fill="#000" opacity={0.12} />
+            {[[24, 150], [110, 156], [170, 152], [232, 158], [300, 152], [372, 156]].map(([x, y], i) => <Ellipse key={i} cx={x} cy={y} rx={14} ry={2.4} fill="#000" opacity={0.08} />)}
+          </G>
         </Svg>
       </Animated.View>
 
-      {/* you, with a soft shadow under your feet */}
+      {/* you, standing on the ground (the figure draws its own contact shadow) */}
       <View style={styles.figureWrap} pointerEvents="none">
-        <Svg width={120} height={20} viewBox="0 0 120 20" style={styles.shadow}>
-          <Ellipse cx={60} cy={10} rx={34} ry={6} fill="#000" opacity={0.28} />
-        </Svg>
-        <Animated.View style={{ transform: [{ translateY: breathe.interpolate({ inputRange: [0, 1], outputRange: [0, -2.5] }) }, { scaleY: breathe.interpolate({ inputRange: [0, 1], outputRange: [1, 1.012] }) }] }}>
-          <Avatar character={character} size={104} mood={moodFor(character.stats.happiness)} blink={blink} />
+        <Animated.View style={{ transform: [{ translateY: breathe.interpolate({ inputRange: [0, 1], outputRange: [0, -2] }) }] }}>
+          <Avatar character={character} size={176} view="body" mood={moodFor(character.stats.happiness)} blink={blink} />
         </Animated.View>
       </View>
 
@@ -377,15 +381,16 @@ export default function LifeScene({ character, world, scrollY, ending = false }:
       ) : null}
       {sky.dark > 0 || overcast ? <View style={[StyleSheet.absoluteFill, { backgroundColor: overcast ? "#39414f" : "#050818", opacity: overcast ? sky.dark + 0.22 : sky.dark }]} pointerEvents="none" /> : null}
       <View style={styles.vignette} pointerEvents="none" />
+      {children}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: { height: H, borderRadius: radii.lg, overflow: "hidden", marginBottom: 12, backgroundColor: "#4ea9f2" },
-  figureWrap: { position: "absolute", left: 0, right: 0, bottom: 4, alignItems: "center" },
+  wrap: { height: H, borderRadius: radii.xl, overflow: "hidden", marginBottom: 12, backgroundColor: "#4ea9f2" },
+  figureWrap: { position: "absolute", left: 0, right: 0, bottom: 6, alignItems: "center" },
   shadow: { position: "absolute", bottom: -2 },
   candle: { position: "absolute", left: 28, bottom: 14, alignItems: "center" },
   candleBody: { width: 9, height: 26, borderRadius: 2, backgroundColor: "#f4ecd8", marginTop: -3 },
-  vignette: { ...StyleSheet.absoluteFill, borderRadius: radii.lg, borderWidth: 1, borderColor: "rgba(255,255,255,0.08)" },
+  vignette: { ...StyleSheet.absoluteFill, borderRadius: radii.xl, borderWidth: 1, borderColor: "rgba(255,255,255,0.08)" },
 });

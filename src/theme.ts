@@ -51,10 +51,10 @@ export const THEMES: Record<ThemeId, { label: string; blurb: string; palette: Pa
     blurb: "Deep indigo with mint accents",
     palette: {
       mode: "dark",
-      background: "#0a0c16",
-      surface: "#14172a",
-      surfaceRaised: "#1d2138",
-      border: "#2c3152",
+      background: "#070914",
+      surface: "#10132a",
+      surfaceRaised: "#1a1e3b",
+      border: "#262b4f",
       textPrimary: "#f4f6ff",
       textSecondary: "#a5abc9",
       textMuted: "#6e7597",
@@ -248,7 +248,34 @@ function readSavedTheme(): ThemeId {
 
 export const currentThemeId: ThemeId = readSavedTheme();
 
-export const colors: Palette = { ...THEMES[currentThemeId].palette };
+// Everything the new look needs on top of the palette is derived from it, so all five themes
+// get the same depth: a lit top edge on cards, hairline borders, a glass dock, a glow.
+export type Colors = Palette & {
+  cardHi: string; // top of a card gradient (lit edge)
+  hairline: string; // 1px edges on glass
+  glass: string; // translucent fill over the backdrop
+  glassStrong: string;
+  dock: string; // the floating bottom bar
+  glow: string; // soft coloured light behind the primary action
+  track: string; // empty part of a meter
+};
+
+function derive(p: Palette): Colors {
+  const dark = p.mode === "dark";
+  return {
+    ...p,
+    border: dark ? mixColors(p.surface, "#ffffff", 0.1) : p.border,
+    cardHi: dark ? mixColors(p.surfaceRaised, "#ffffff", 0.045) : "#ffffff",
+    hairline: dark ? "rgba(255,255,255,0.08)" : "rgba(20,30,70,0.09)",
+    glass: dark ? "rgba(255,255,255,0.045)" : "rgba(255,255,255,0.72)",
+    glassStrong: dark ? "rgba(255,255,255,0.08)" : "rgba(255,255,255,0.9)",
+    dock: dark ? "rgba(16,19,42,0.88)" : "rgba(255,255,255,0.92)",
+    glow: p.primary + "66",
+    track: dark ? "rgba(255,255,255,0.09)" : "rgba(20,30,70,0.1)",
+  };
+}
+
+export const colors: Colors = derive(THEMES[currentThemeId].palette);
 
 // Save the new theme and reload so every style is rebuilt with it. Game
 // progress is saved on every action, so nothing is lost by the reload.
@@ -275,10 +302,10 @@ export const spacing = {
 };
 
 export const radii = {
-  sm: 8,
-  md: 12,
-  lg: 16,
-  xl: 20,
+  sm: 10,
+  md: 14,
+  lg: 20,
+  xl: 26,
   pill: 999,
 };
 
@@ -302,12 +329,22 @@ const FONT_BASE = {
 // the saved text size scales every size token (the pixel values in a few headings stay as drawn)
 export const fontSize = Object.fromEntries(Object.entries(FONT_BASE).map(([k, v]) => [k, Math.round(v * settings.textScale)])) as typeof FONT_BASE;
 
+// soft, wide, low shadows: depth without heavy dark edges
 export const shadow = {
   shadowColor: "#000",
+  shadowOffset: { width: 0, height: 10 },
+  shadowOpacity: colors.mode === "light" ? 0.08 : 0.28,
+  shadowRadius: 24,
+  elevation: 6,
+};
+
+// a lighter lift for rows and small tiles
+export const shadowSoft = {
+  shadowColor: "#000",
   shadowOffset: { width: 0, height: 4 },
-  shadowOpacity: colors.mode === "light" ? 0.1 : 0.25,
-  shadowRadius: 10,
-  elevation: 4,
+  shadowOpacity: colors.mode === "light" ? 0.06 : 0.18,
+  shadowRadius: 12,
+  elevation: 2,
 };
 
 // blend two #rrggbb colours (t = 0 gives a, 1 gives b)

@@ -18,10 +18,15 @@ const META: { key: keyof Stats; label: string; color: string; icon: keyof typeof
 // the old full-width StatBar card took.
 export default function StatStrip({ stats, onPressStat }: { stats: Stats; onPressStat?: (key: keyof Stats) => void }) {
   return (
-    <View style={styles.wrap}>
-      {META.map((m) => (
-        <Meter key={m.key} label={m.label} color={m.color} icon={m.icon} value={stats[m.key]} onPress={onPressStat ? () => onPressStat(m.key) : undefined} />
-      ))}
+    <View style={styles.shell}>
+      <View style={styles.wrap}>
+        {META.map((m, i) => (
+          <React.Fragment key={m.key}>
+            {i > 0 ? <View style={styles.divider} /> : null}
+            <Meter label={m.label} color={m.color} icon={m.icon} value={stats[m.key]} onPress={onPressStat ? () => onPressStat(m.key) : undefined} />
+          </React.Fragment>
+        ))}
+      </View>
     </View>
   );
 }
@@ -62,10 +67,9 @@ function Meter({
   return (
     <TouchableOpacity accessibilityRole="button" accessibilityLabel={`${label} details`} activeOpacity={0.7} disabled={!onPress} style={styles.meter} onPress={onPress}>
       <View style={styles.topRow}>
-        <Ionicons name={icon} size={12} color={color} />
-        <Text style={styles.label}>{label}</Text>
+        <Ionicons name={icon} size={13} color={low ? colors.danger : color} />
         <View>
-          <Pop trigger={v} strength={1.3}>
+          <Pop trigger={v} strength={1.25}>
             <Text style={styles.value}>{v}</Text>
           </Pop>
           <FloatingDelta value={v} style={styles.delta} />
@@ -79,53 +83,29 @@ function Meter({
           ]}
         />
       </View>
+      <Text style={styles.label}>{label}</Text>
     </TouchableOpacity>
   );
 }
 
 const styles = StyleSheet.create({
+  shell: { paddingHorizontal: spacing.lg, paddingBottom: spacing.sm },
   wrap: {
     flexDirection: "row",
-    gap: spacing.md,
-    paddingHorizontal: spacing.lg,
-    paddingBottom: spacing.md,
-    backgroundColor: colors.surface,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
+    alignItems: "stretch",
+    backgroundColor: colors.glass,
+    borderWidth: 1,
+    borderColor: colors.hairline,
+    borderRadius: radii.lg,
+    paddingVertical: spacing.sm + 2,
+    paddingHorizontal: spacing.xs,
   },
-  meter: {
-    flex: 1,
-  },
-  topRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    marginBottom: 4,
-  },
-  label: {
-    flex: 1,
-    color: colors.textSecondary,
-    fontFamily: fonts.semiBold,
-    fontSize: fontSize.xs,
-  },
-  value: {
-    color: colors.textPrimary,
-    fontFamily: fonts.extraBold,
-    fontSize: fontSize.sm,
-  },
-  delta: {
-    right: 0,
-    top: -14,
-    fontSize: 11,
-  },
-  track: {
-    height: 6,
-    borderRadius: radii.pill,
-    backgroundColor: colors.surfaceRaised,
-    overflow: "hidden",
-  },
-  fill: {
-    height: "100%",
-    borderRadius: radii.pill,
-  },
+  divider: { width: 1, backgroundColor: colors.hairline, marginVertical: 4 },
+  meter: { flex: 1, paddingHorizontal: spacing.md, gap: 4 },
+  topRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  label: { color: colors.textMuted, fontFamily: fonts.bold, fontSize: 10, letterSpacing: 0.8, textTransform: "uppercase" },
+  value: { color: colors.textPrimary, fontFamily: fonts.extraBold, fontSize: fontSize.lg + 1, letterSpacing: -0.3 },
+  delta: { right: 0, top: -14, fontSize: 11 },
+  track: { height: 4, borderRadius: radii.pill, backgroundColor: colors.track, overflow: "hidden" },
+  fill: { height: "100%", borderRadius: radii.pill },
 });

@@ -11,6 +11,8 @@ import NoticeModal from "../components/NoticeModal";
 import Avatar, { moodFor } from "../components/Avatar";
 import { Confetti, CountUp, FadeInUp, FloatingDelta, Pop } from "../motion";
 import GradientBg from "../components/GradientBg";
+import AppBackdrop, { BottomFade } from "../components/AppBackdrop";
+import Ring from "../components/Ring";
 import StatStrip from "../components/StatStrip";
 import LifeTab from "./tabs/LifeTab";
 import PeopleHub from "./menus/PeopleHub";
@@ -20,7 +22,7 @@ import { WorkHub } from "./menus/WorkHub";
 import MenuHost from "../nav/MenuHost";
 import { useNav } from "../nav/navStore";
 import { getRegion } from "../data/regions";
-import { colors, fonts, fontSize, mixColors, radii, spacing } from "../theme";
+import { colors, fonts, fontSize, mixColors, radii, shadow, spacing } from "../theme";
 import { stageTint } from "../data/stageTint";
 import { playSound } from "../sound";
 import { settings } from "../settings";
@@ -219,12 +221,13 @@ export default function HomeScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
+      <AppBackdrop tint={mixColors(colors.gradHeader, stageTint(character.age), colors.mode === "light" ? 0.3 : 0.55)} />
       <Animated.View style={{ flex: 1, transform: [{ translateX: shakeX }] }}>
-      <GradientBg id="homeHeader" from={mixColors(colors.gradHeader, stageTint(character.age), colors.mode === "light" ? 0.22 : 0.3)} to={colors.surface} radius={0} vertical style={styles.header}>
+      <View style={styles.header}>
         <View style={styles.identityRow}>
           <TouchableOpacity accessibilityRole="button" accessibilityLabel="Open profile" activeOpacity={0.8} style={styles.avatarRing} onPress={() => push("profile")}>
             <Pop trigger={character.age} strength={1.18}>
-              <Avatar character={character} size={50} mood={moodFor(character.stats.happiness)} />
+              <Avatar character={character} size={52} mood={moodFor(character.stats.happiness)} />
             </Pop>
           </TouchableOpacity>
           <TouchableOpacity accessibilityRole="button" activeOpacity={0.8} style={styles.identityText} onPress={() => push("profile")}>
@@ -232,20 +235,18 @@ export default function HomeScreen() {
               {character.firstName} {character.lastName}
             </Text>
             <View style={styles.metaRow}>
-              <Text style={[styles.metaText, { marginRight: 3 }]}>Age</Text>
-              <Animated.Text style={[styles.metaText, styles.ageValue, { transform: [{ scale: ageScale }] }]}>
-                {character.age}
-              </Animated.Text>
-              <Text style={styles.metaDivider}>·</Text>
+              <View style={styles.agePill}>
+                <Animated.Text style={[styles.ageValue, { transform: [{ scale: ageScale }] }]}>{character.age}</Animated.Text>
+              </View>
               <Text style={styles.metaText} numberOfLines={1}>
                 {character.inJail ? "Incarcerated" : character.job ? character.job.title : creatorLabel(character) ?? (character.inCollege ? "Student" : "Unemployed")}
               </Text>
             </View>
-            <Text style={styles.regionText}>{cityOf(character).name}, {region.label}</Text>
+            <Text style={styles.regionText} numberOfLines={1}>{cityOf(character).name}, {region.label}</Text>
           </TouchableOpacity>
           <View style={styles.moneyPill}>
-            <Ionicons name="cash" size={14} color={colors.primary} />
-            <CountUp value={character.money} style={styles.moneyText} />
+            <Ionicons name="cash" size={14} color={character.money < 0 ? colors.danger : colors.primary} />
+            <CountUp value={character.money} style={[styles.moneyText, character.money < 0 && { color: colors.danger }]} />
             <FloatingDelta
               value={character.money}
               format={(d) => `${d > 0 ? "+" : "-"}$${Math.abs(d).toLocaleString()}`}
@@ -253,10 +254,10 @@ export default function HomeScreen() {
             />
           </View>
           <TouchableOpacity accessibilityRole="button" accessibilityLabel="Settings" activeOpacity={0.7} style={styles.themeBtn} onPress={() => push("settings")}>
-            <Ionicons name="settings" size={17} color={colors.textSecondary} />
+            <Ionicons name="settings-sharp" size={16} color={colors.textSecondary} />
           </TouchableOpacity>
         </View>
-      </GradientBg>
+      </View>
       <StatStrip stats={character.stats} onPressStat={(stat) => push("statDetail", { stat })} />
 
       <Animated.View
@@ -276,6 +277,7 @@ export default function HomeScreen() {
             {tab === "money" && <AssetsHub />}
           </>
         )}
+        <BottomFade />
       </Animated.View>
 
       <View style={styles.bottomArea}>
@@ -289,34 +291,34 @@ export default function HomeScreen() {
             ))}
           </FadeInUp>
         ) : null}
-        <View style={styles.ageRow}>
-          <Pressable accessibilityRole="button" style={{ flex: 1 }} onPress={handleAgeUp} onPressIn={ageBtnPressIn} onPressOut={ageBtnPressOut}>
-            <Animated.View style={{ transform: [{ scale: ageBtnScale }] }}>
-              <GradientBg id="ageBtn" from={colors.primary} to={colors.primaryDeep} radius={radii.lg} style={styles.ageBtn}>
-                <View style={styles.ageBtnInner}>
-                  <Text style={styles.ageBtnText}>Age Up</Text>
-                  <View style={styles.ageBtnPill}>
+        <View style={styles.dockRow}>
+          <View style={styles.dock}>
+            {TABS.map((t) => (
+              <TabButton key={t.key} tab={t} badge={t.key === "do" ? (character.social?.inbox.length ?? 0) + (character.social?.crisis ? 1 : 0) : 0} active={tab === t.key} activeColor={activeTab.color} onPress={() => {
+                resetNav();
+                setTab(t.key);
+              }}
+              />
+            ))}
+          </View>
+          <View style={styles.orbWrap}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Age Up" onPress={handleAgeUp} onPressIn={ageBtnPressIn} onPressOut={ageBtnPressOut}>
+              <Animated.View style={{ transform: [{ scale: ageBtnScale }] }}>
+                <Ring size={78} stroke={3} value={Math.min(100, (character.age / 90) * 100)} color={colors.gold} track={colors.track}>
+                  <GradientBg id="ageOrb" from={colors.primary} to={colors.primaryDeep} radius={33} vertical style={styles.orb}>
+                    <View style={styles.orbSheen} pointerEvents="none" />
                     <Pop trigger={character.age}>
-                      <Text style={styles.ageBtnPillText}>{character.age + 1}</Text>
+                      <Text style={styles.orbNum}>{character.age + 1}</Text>
                     </Pop>
-                    <Ionicons name="arrow-forward" size={14} color={colors.primaryText} />
-                  </View>
-                </View>
-              </GradientBg>
-            </Animated.View>
-          </Pressable>
-          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Age up several years" activeOpacity={0.75} style={[styles.ffBtn, ffOpen && { borderColor: colors.primary }]} onPress={() => setFfOpen((v) => !v)}>
-            <Ionicons name={ffOpen ? "close" : "play-forward"} size={20} color={colors.primary} />
-          </TouchableOpacity>
-        </View>
-        <View style={styles.tabBar}>
-          {TABS.map((t) => (
-            <TabButton key={t.key} tab={t} badge={t.key === "do" ? (character.social?.inbox.length ?? 0) + (character.social?.crisis ? 1 : 0) : 0} active={tab === t.key} activeColor={activeTab.color} onPress={() => {
-              resetNav();
-              setTab(t.key);
-            }}
-            />
-          ))}
+                    <Text style={styles.orbLabel}>Age Up</Text>
+                  </GradientBg>
+                </Ring>
+              </Animated.View>
+            </Pressable>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Age up several years" activeOpacity={0.75} style={[styles.ffBtn, ffOpen && { borderColor: colors.primary }]} onPress={() => setFfOpen((v) => !v)}>
+              <Ionicons name={ffOpen ? "close" : "play-forward"} size={12} color={colors.primary} />
+            </TouchableOpacity>
+          </View>
         </View>
       </View>
 
@@ -387,16 +389,16 @@ function TabButton({
     }
   }, [active, scale]);
   return (
-    <TouchableOpacity accessibilityRole="button" activeOpacity={0.7} style={styles.tabBtn} onPress={onPress}>
+    <TouchableOpacity accessibilityRole="button" accessibilityLabel={tab.label} activeOpacity={0.7} style={styles.tabBtn} onPress={onPress}>
       <Animated.View style={[styles.tabIcon, active && { backgroundColor: tab.color + "26" }, { transform: [{ scale }] }]}>
-        <Ionicons name={tab.icon} size={22} color={active ? tab.color : colors.textMuted} />
+        <Ionicons name={tab.icon} size={21} color={active ? tab.color : colors.textMuted} />
         {badge > 0 ? (
           <View style={styles.badge}>
             <Text style={styles.badgeText}>{badge > 9 ? "9+" : badge}</Text>
           </View>
         ) : null}
       </Animated.View>
-      <Text style={[styles.tabLabel, active && { color: activeColor }]}>{tab.label}</Text>
+      <Text style={[styles.tabLabel, active && { color: tab.color }]}>{tab.label}</Text>
     </TouchableOpacity>
   );
 }
@@ -458,12 +460,12 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   avatarRing: {
-    width: 58,
-    height: 58,
-    borderRadius: 29,
-    backgroundColor: colors.surfaceRaised,
-    borderWidth: 2,
-    borderColor: colors.primary + "88",
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: colors.glassStrong,
+    borderWidth: 1.5,
+    borderColor: colors.primary + "77",
     alignItems: "center",
     justifyContent: "center",
     overflow: "hidden",
@@ -475,11 +477,21 @@ const styles = StyleSheet.create({
     fontSize: fontSize.xl,
     fontFamily: fonts.extraBold,
     color: colors.textPrimary,
+    letterSpacing: -0.3,
   },
   metaRow: {
     flexDirection: "row",
     alignItems: "center",
-    marginTop: 1,
+    gap: 6,
+    marginTop: 3,
+  },
+  agePill: {
+    backgroundColor: colors.glassStrong,
+    borderWidth: 1,
+    borderColor: colors.hairline,
+    borderRadius: radii.pill,
+    paddingHorizontal: 8,
+    paddingVertical: 1,
   },
   metaText: {
     fontSize: fontSize.md,
@@ -489,42 +501,40 @@ const styles = StyleSheet.create({
   },
   ageValue: {
     fontFamily: fonts.extraBold,
+    fontSize: fontSize.md,
     color: colors.textPrimary,
-  },
-  metaDivider: {
-    color: colors.textMuted,
-    marginHorizontal: 6,
   },
   regionText: {
     fontSize: fontSize.xs,
     fontFamily: fonts.semiBold,
     color: colors.textMuted,
-    marginTop: 1,
-    letterSpacing: 0.4,
+    marginTop: 2,
+    letterSpacing: 0.3,
   },
   moneyPill: {
     flexDirection: "row",
     alignItems: "center",
     gap: 5,
-    backgroundColor: colors.primaryDark,
+    backgroundColor: colors.glassStrong,
     borderWidth: 1,
-    borderColor: colors.primary + "55",
+    borderColor: colors.hairline,
     paddingHorizontal: spacing.md,
-    paddingVertical: 7,
+    paddingVertical: 8,
     borderRadius: radii.pill,
   },
   moneyText: {
     color: colors.primary,
     fontFamily: fonts.extraBold,
     fontSize: fontSize.base,
+    letterSpacing: -0.2,
   },
   themeBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: colors.surfaceRaised,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: colors.glassStrong,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.hairline,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -532,30 +542,76 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   bottomArea: {
-    backgroundColor: colors.surface,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-    paddingTop: spacing.md,
     paddingHorizontal: spacing.md,
-    paddingBottom: spacing.xs,
+    paddingTop: spacing.sm,
+    paddingBottom: spacing.sm,
   },
-  ageRow: {
+  dockRow: {
     flexDirection: "row",
-    alignItems: "stretch",
+    alignItems: "center",
     gap: spacing.sm,
   },
-  ffBtn: {
-    width: 54,
-    borderRadius: radii.lg,
-    backgroundColor: colors.surfaceRaised,
+  dock: {
+    flex: 1,
+    flexDirection: "row",
+    backgroundColor: colors.dock,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.hairline,
+    borderRadius: 30,
+    paddingVertical: 8,
+    paddingHorizontal: 4,
+    ...shadow,
+  },
+  orbWrap: {
+    width: 82,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  orb: {
+    width: 66,
+    height: 66,
+    alignItems: "center",
+    justifyContent: "center",
+    shadowColor: colors.primary,
+    shadowOpacity: 0.55,
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 8,
+  },
+  orbSheen: { position: "absolute", top: 0, left: 0, right: 0, height: "46%", backgroundColor: "rgba(255,255,255,0.18)" },
+  orbNum: {
+    color: colors.primaryText,
+    fontFamily: fonts.extraBold,
+    fontSize: 24,
+    lineHeight: 26,
+    letterSpacing: -0.5,
+  },
+  orbLabel: {
+    color: colors.primaryText,
+    fontFamily: fonts.extraBold,
+    fontSize: 9,
+    letterSpacing: 1,
+    textTransform: "uppercase",
+    opacity: 0.8,
+    marginTop: -1,
+  },
+  ffBtn: {
+    position: "absolute",
+    top: -2,
+    left: 0,
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    backgroundColor: colors.dock,
+    borderWidth: 1,
+    borderColor: colors.hairline,
     alignItems: "center",
     justifyContent: "center",
   },
   ffRow: {
     flexDirection: "row",
     flexWrap: "wrap",
+    justifyContent: "flex-end",
     gap: spacing.sm,
     marginBottom: spacing.sm,
   },
@@ -563,7 +619,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    backgroundColor: colors.primaryDark,
+    backgroundColor: colors.dock,
     borderWidth: 1,
     borderColor: colors.primary + "55",
     paddingHorizontal: spacing.md,
@@ -575,46 +631,13 @@ const styles = StyleSheet.create({
     fontFamily: fonts.bold,
     fontSize: fontSize.md,
   },
-  ageBtn: {
-    paddingVertical: spacing.md + 2,
-    paddingHorizontal: spacing.lg,
-    ...{ shadowColor: colors.primary, shadowOpacity: 0.35, shadowRadius: 12, shadowOffset: { width: 0, height: 4 } },
-  },
-  ageBtnInner: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  ageBtnText: {
-    color: colors.primaryText,
-    fontSize: fontSize.xl,
-    fontFamily: fonts.extraBold,
-  },
-  ageBtnPill: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    backgroundColor: colors.shade,
-    borderRadius: radii.pill,
-    paddingHorizontal: spacing.md,
-    paddingVertical: 5,
-  },
-  ageBtnPillText: {
-    color: colors.primaryText,
-    fontFamily: fonts.extraBold,
-    fontSize: fontSize.lg,
-  },
-  tabBar: {
-    flexDirection: "row",
-    marginTop: spacing.sm,
-  },
   tabBtn: {
     flex: 1,
     alignItems: "center",
-    paddingVertical: spacing.xs,
+    paddingVertical: 2,
   },
   tabIcon: {
-    width: 46,
+    width: 44,
     height: 30,
     borderRadius: 15,
     alignItems: "center",
@@ -622,8 +645,8 @@ const styles = StyleSheet.create({
   },
   badge: {
     position: "absolute",
-    top: -3,
-    right: 2,
+    top: -4,
+    right: -1,
     minWidth: 16,
     height: 16,
     borderRadius: 8,
@@ -638,9 +661,10 @@ const styles = StyleSheet.create({
     fontSize: 10,
   },
   tabLabel: {
-    fontSize: fontSize.xs,
+    fontSize: 10,
     color: colors.textMuted,
     marginTop: 2,
     fontFamily: fonts.bold,
+    letterSpacing: 0.2,
   },
 });

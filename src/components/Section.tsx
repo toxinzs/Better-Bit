@@ -36,7 +36,7 @@ export default function Section({
         style={styles.header}
       >
         <View style={[styles.iconWrap, { backgroundColor: color + "22" }]}>
-          <Ionicons name={icon} size={16} color={color} />
+          <Ionicons name={icon} size={17} color={color} />
         </View>
         <Text style={styles.title}>{title}</Text>
         {summary ? <Text style={styles.summary}>{summary}</Text> : null}
@@ -60,9 +60,9 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md + 2,
   },
   iconWrap: {
-    width: 28,
-    height: 28,
-    borderRadius: 9,
+    width: 32,
+    height: 32,
+    borderRadius: 11,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -81,7 +81,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingBottom: spacing.lg,
     borderTopWidth: 1,
-    borderTopColor: colors.border,
+    borderTopColor: colors.hairline,
     paddingTop: spacing.md,
   },
 });

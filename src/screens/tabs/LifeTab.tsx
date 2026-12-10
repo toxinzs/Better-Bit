@@ -4,7 +4,6 @@ import LifeScene from "../../components/LifeScene";
 import { settings } from "../../settings";
 import { Ionicons } from "@expo/vector-icons";
 import { useGameStore } from "../../state/gameStore";
-import GradientBg from "../../components/GradientBg";
 import Card from "../../components/Card";
 import Chip from "../../components/Chip";
 import { FadeInUp } from "../../motion";
@@ -139,32 +138,34 @@ export default function LifeTab() {
       scrollEventThrottle={16}
       onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: true })}
     >
-      <LifeScene character={character} world={worldState} scrollY={scrollY} />
-      <FadeInUp key={`hero-${character.age}`} distance={20} duration={420}>
-      <GradientBg id="lifeHero" from={mixColors(colors.gradLife, stageTint(character.age), colors.mode === "light" ? 0.2 : 0.28)} to={colors.surface} radius={radii.lg} style={styles.hero}>
-        <View style={styles.heroTop}>
+      <LifeScene character={character} world={worldState} scrollY={scrollY}>
+        <View style={styles.sceneTop} pointerEvents="none">
           <View>
             <AgeRoll value={character.age} />
             <Text style={styles.heroAgeLabel}>{character.age === 1 ? "year old" : "years old"}</Text>
           </View>
-          <View style={styles.heroMeta}>
-            <Chip label={stage.replace(/_/g, " ").toUpperCase()} color={stageTint(character.age)} />
-            <Chip label={region.label.toUpperCase()} color={colors.gold} />
-            {character.appearanceFlavor ? (
-              <Text style={styles.flavor}>
-                {character.firstName} {character.appearanceFlavor}.
-              </Text>
-            ) : null}
+          <View style={styles.sceneChips}>
+            <View style={styles.sceneChip}><Text style={[styles.sceneChipText, { color: "#ffffff" }]}>{stage.replace(/_/g, " ").toUpperCase()}</Text></View>
+            <View style={styles.sceneChip}><Text style={[styles.sceneChipText, { color: colors.gold }]}>{region.label.toUpperCase()}</Text></View>
           </View>
         </View>
-
-        <Text style={styles.heroHeading}>This year</Text>
+      </LifeScene>
+      <FadeInUp key={`hero-${character.age}`} distance={20} duration={420}>
+      <Card style={styles.hero}>
+        <View style={styles.heroHead}>
+          <Text style={styles.heroHeading}>This year</Text>
+          {character.appearanceFlavor ? (
+            <Text style={styles.flavor} numberOfLines={1}>
+              {character.firstName} {character.appearanceFlavor}.
+            </Text>
+          ) : null}
+        </View>
         {character.yearLog.map((line, i) => (
           <FadeInUp key={`${character.age}-${i}`} delay={220 + i * 130}>
             <FeedLine text={line} big />
           </FadeInUp>
         ))}
-      </GradientBg>
+      </Card>
       </FadeInUp>
 
       {(character.yearNews?.length ?? 0) > 0 ? (
@@ -289,45 +290,64 @@ const styles = StyleSheet.create({
   hero: {
     padding: spacing.lg,
     marginBottom: spacing.md,
-    borderWidth: 1,
-    borderColor: colors.border,
   },
-  heroTop: {
+  heroHead: {
     flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.lg,
-    marginBottom: spacing.md,
+    alignItems: "baseline",
+    justifyContent: "space-between",
+    gap: spacing.md,
   },
+  sceneTop: {
+    position: "absolute",
+    top: 12,
+    left: 16,
+    right: 14,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-start",
+  },
+  sceneChips: { alignItems: "flex-end", gap: 6 },
+  sceneChip: { backgroundColor: "rgba(8,10,28,0.42)", borderRadius: radii.pill, paddingHorizontal: 10, paddingVertical: 4, borderWidth: 1, borderColor: "rgba(255,255,255,0.18)" },
+  sceneChipText: { fontFamily: fonts.extraBold, fontSize: 10, letterSpacing: 1 },
   heroAge: {
-    color: colors.textPrimary,
+    color: "#ffffff",
     fontFamily: fonts.extraBold,
     fontSize: 54,
     lineHeight: 56,
+    letterSpacing: -1.5,
+    textShadowColor: "rgba(10,20,60,0.45)",
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 10,
   },
   heroAgeLabel: {
-    color: colors.textSecondary,
-    fontFamily: fonts.semiBold,
+    color: "#ffffff",
+    fontFamily: fonts.bold,
     fontSize: fontSize.sm,
     marginTop: -2,
+    opacity: 0.9,
+    textShadowColor: "rgba(10,20,60,0.45)",
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 6,
   },
   heroMeta: {
     flex: 1,
     gap: 6,
   },
   flavor: {
-    color: colors.textSecondary,
+    flex: 1,
+    textAlign: "right",
+    color: colors.textMuted,
     fontFamily: fonts.regular,
     fontSize: fontSize.sm,
     fontStyle: "italic",
-    marginTop: 2,
   },
   heroHeading: {
-    color: colors.textSecondary,
-    fontFamily: fonts.bold,
-    fontSize: fontSize.sm,
-    letterSpacing: 1,
+    color: colors.textMuted,
+    fontFamily: fonts.extraBold,
+    fontSize: fontSize.xs,
+    letterSpacing: 1.6,
     textTransform: "uppercase",
-    marginBottom: spacing.sm,
+    marginBottom: spacing.md,
   },
   line: {
     flexDirection: "row",
@@ -382,10 +402,10 @@ const styles = StyleSheet.create({
   news: {
     flexDirection: "row",
     gap: spacing.sm + 2,
-    backgroundColor: colors.surface,
-    borderRadius: radii.md,
+    backgroundColor: colors.glass,
+    borderRadius: radii.lg,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.hairline,
     padding: spacing.md,
     marginBottom: spacing.md,
   },
@@ -433,9 +453,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: 7,
     borderRadius: radii.pill,
-    backgroundColor: colors.surfaceRaised,
+    backgroundColor: colors.glass,
     borderWidth: 1,
-    borderColor: "transparent",
+    borderColor: colors.hairline,
   },
   filterOn: {
     borderColor: colors.primary,
@@ -458,9 +478,9 @@ const styles = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: 17,
-    backgroundColor: colors.surfaceRaised,
+    backgroundColor: colors.glassStrong,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.hairline,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -472,7 +492,7 @@ const styles = StyleSheet.create({
   railLine: {
     flex: 1,
     width: 2,
-    backgroundColor: colors.border,
+    backgroundColor: colors.hairline,
     marginTop: 2,
     marginBottom: -12,
   },
