@@ -8,7 +8,7 @@ import { CarMenu, FundMenu, HomeMenu, InvestMenu, LoansMenu, RetireMenu } from "
 import { CampusMenu, CollegeHub, CollegeMoneyMenu, DegreeMenu, ApplyMenu, ExamMenu, GradMenu, TradesMenu, TranscriptMenu } from "../screens/menus/CollegeMenus";
 import { ClubsMenu, MySchoolMenu, ReportCardMenu, SchoolMenu, SchoolSocialMenu, StudyMenu, TeachersMenu } from "../screens/menus/SchoolMenus";
 import { FindWorkMenu, OccupationMenu } from "../screens/menus/JobMenus";
-import { ProfileMenu, StatDetailMenu } from "../screens/menus/ProfileMenus";
+import { LookMenu, ProfileMenu, StatDetailMenu } from "../screens/menus/ProfileMenus";
 import { BudgetMenu, MoveCityMenu, MoveMenu, PlaceHub, RentMenu } from "../screens/menus/PlaceMenus";
 import { AbroadHub, AbroadListMenu, CitizenMenu, CountryMenu, GoHomeMenu, PassportMenu, TravelMenu } from "../screens/menus/AbroadMenus";
 import { AcquireMenu, EmpireMenu, HoldingMenu, LuxuryMenu } from "../screens/menus/EmpireMenus";
@@ -105,6 +105,7 @@ export default function MenuHost({ route }: { route: Route }) {
     case "person": return <PersonPage id={String(route.params?.id ?? "")} />;
     case "relmap": return <RelationshipMap />;
     case "profile": return <ProfileMenu />;
+    case "customize": return <LookMenu />;
     case "statDetail": return <StatDetailMenu stat={(route.params?.stat as StatKey) ?? "health"} />;
     default: return null;
   }

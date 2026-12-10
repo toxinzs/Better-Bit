@@ -1,9 +1,9 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { SvgXml } from "react-native-svg";
-import { Character, Gender, RegionKey, RelationType } from "../types";
+import { Appearance, Character, Gender, RegionKey, RelationType } from "../types";
 import { EYE_COLORS, appearanceFromSeed } from "../data/appearance";
-import { FigureState, FigureView, figure, figureBox } from "../avatar/figure";
+import { BODY_FRAME, FigureState, FigureView, figure, figureBox } from "../avatar/figure";
 
 // The avatar is one full-body figure (src/avatar/figure.ts) drawn from separate layers, framed
 // three ways: "body" (Life scene, customizer), "bust" (head and shoulders - the default, what
@@ -25,8 +25,9 @@ type AvatarChar = Pick<Character, "gender" | "originRegion" | "avatarSeed"> &
 
 type Outfit = { kind: string; color: string; headwear?: FigureState["headwear"] };
 
-function outfitFor(c: AvatarChar, base: string, seed: number): Outfit {
+function outfitFor(c: AvatarChar, base: string, seed: number, ap: Appearance): Outfit {
   const age = c.age ?? 25;
+  const mine = ap.outfit ? { kind: ap.outfit, color: ap.outfitColor ?? base } : null;
   if (c.inJail) return { kind: "jumpsuit", color: "#f0861a" };
   if (age <= 3) return { kind: "onesie", color: ["#ffd6e0", "#cfe8ff", "#e4f5d0", "#fff1c1"][seed % 4] };
   const field = c.job?.field;
@@ -46,7 +47,8 @@ function outfitFor(c: AvatarChar, base: string, seed: number): Outfit {
   }
   if (age >= 5 && age <= 17 && ["elementary", "middle", "high"].includes(c.educationStage ?? "")) return { kind: "school", color: base };
   if (c.inCollege || c.higher) return { kind: "hoodie", color: "#7a6bb0" };
-  if (age >= 16 && (c.social?.fame ?? 0) >= 20) return { kind: "tee", color: base, headwear: "headphones" };
+  if (age >= 16 && (c.social?.fame ?? 0) >= 20) return { ...(mine ?? { kind: "tee", color: base }), headwear: "headphones" };
+  if (mine) return mine;
   if (age >= 65) return { kind: "cardigan", color: "#a8896a" };
   if (c.gender === "female" && seed % 3 === 0) return { kind: "dress", color: base };
   return { kind: "tee", color: base };
@@ -57,7 +59,7 @@ export function figureStateFor(character: AvatarChar, mood: Mood = "happy", blin
   const ap = character.appearance ?? appearanceFromSeed(seed, character.gender, character.originRegion);
   const age = character.age ?? 25;
   const base = SHIRT_COLORS[Math.floor(seed / 5) % SHIRT_COLORS.length];
-  const outfit = outfitFor(character, base, Math.abs(seed));
+  const outfit = outfitFor(character, base, Math.abs(seed), ap);
   const style = ap.balding > 0 && age >= ap.balding ? "balding" : ap.hairStyle;
   return {
     age,
@@ -68,8 +70,8 @@ export function figureStateFor(character: AvatarChar, mood: Mood = "happy", blin
     hairColor: ap.hairColor,
     eye: EYE_COLORS[ap.eyes]?.hex ?? "#5a3a22",
     facial: age >= 16 ? ap.facialHair : "none",
-    glasses: ap.glasses ? ((ap as { glassesStyle?: FigureState["glasses"] }).glassesStyle ?? "round") : "none",
-    headwear: outfit.headwear ?? "none",
+    glasses: ap.glasses ? (ap.glassesStyle ?? "round") : "none",
+    headwear: outfit.headwear ?? (age >= 4 ? ap.headwear ?? "none" : "none"),
     expr: mood,
     freckles: ap.freckles,
     outfit: outfit.kind,
@@ -83,7 +85,8 @@ export function figureXml(state: FigureState, view: FigureView): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${figureBox(state, view)}">${figure(state)}</svg>`;
 }
 
-const BODY_RATIO = 0.62; // width / height of the "body" crop
+const FIT_RATIO = 0.62; // width / height of the tight "fit" crop
+const BODY_RATIO = BODY_FRAME.w / BODY_FRAME.h;
 
 export default function Avatar({
   character,
@@ -105,9 +108,9 @@ export default function Avatar({
   const st = stateOverride ?? figureStateFor(character, mood, blink);
   const key = JSON.stringify(st) + view;
   const xml = useMemo(() => figureXml(st, view), [key]); // eslint-disable-line react-hooks/exhaustive-deps
-  const w = view === "body" ? Math.round(size * BODY_RATIO) : size;
+  const w = view === "body" ? Math.round(size * BODY_RATIO) : view === "fit" ? Math.round(size * FIT_RATIO) : size;
   return (
-    <View style={[{ width: w, height: size }, ring && view !== "body" ? { borderRadius: size / 2, borderWidth: 2, borderColor: ring, overflow: "hidden" } : null]}>
+    <View style={[{ width: w, height: size }, ring && (view === "bust" || view === "head") ? { borderRadius: size / 2, borderWidth: 2, borderColor: ring, overflow: "hidden" } : null]}>
       <SvgXml xml={xml} width={w} height={size} />
     </View>
   );

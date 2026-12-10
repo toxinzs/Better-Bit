@@ -20,9 +20,11 @@ export const HAIR_STYLES: { key: string; label: string }[] = [
 ];
 
 export const HAIR_COLORS = ["#1a1210", "#3b2417", "#6b4226", "#a8681f", "#d9a441", "#b5442f", "#2b2b2b", "#8a8a8a"];
+// fun colours: offered in the customizer only, never rolled by chance
+export const FUN_HAIR_COLORS = ["#e0589c", "#4f7cff", "#7a4fd1"];
 export const HAIR_COLOR_NAMES: Record<string, string> = {
   "#1a1210": "Black", "#3b2417": "Dark brown", "#6b4226": "Brown", "#a8681f": "Auburn",
-  "#d9a441": "Blond", "#b5442f": "Ginger", "#2b2b2b": "Charcoal", "#8a8a8a": "Silver",
+  "#d9a441": "Blond", "#b5442f": "Ginger", "#2b2b2b": "Charcoal", "#8a8a8a": "Silver", "#e0589c": "Pink", "#4f7cff": "Blue", "#7a4fd1": "Purple",
 };
 
 export const EYE_COLORS: Record<string, { label: string; hex: string }> = {
@@ -91,3 +93,24 @@ export function appearanceFromSeed(seed: number, gender: Gender, region?: Region
     balding: male && r() < 0.4 ? 30 + Math.floor(r() * 25) : 0,
   };
 }
+
+// Everyday clothes the customizer offers (a uniform or school kit overrides them while it applies).
+export const EVERYDAY_OUTFITS: { key: string; label: string }[] = [
+  { key: "tee", label: "T-shirt" },
+  { key: "hoodie", label: "Hoodie" },
+  { key: "dress", label: "Dress" },
+  { key: "jersey", label: "Jersey" },
+  { key: "cardigan", label: "Cardigan" },
+];
+export const OUTFIT_COLORS = ["#3d7fd1", "#2fb8ac", "#e8a33d", "#e0589c", "#7a6bb0", "#ef5b5b", "#3de09a", "#e9eaf2"];
+export const GLASSES_STYLES: { key: "none" | "round" | "square" | "shades"; label: string }[] = [
+  { key: "none", label: "None" },
+  { key: "round", label: "Round" },
+  { key: "square", label: "Square" },
+  { key: "shades", label: "Shades" },
+];
+export const HEADWEAR: { key: "none" | "beanie" | "cap"; label: string }[] = [
+  { key: "none", label: "None" },
+  { key: "beanie", label: "Beanie" },
+  { key: "cap", label: "Cap" },
+];

@@ -3,7 +3,7 @@ import { layLow as engineLayLow, goStraight as engineGoStraight, buyFront as eng
 import { recruit as engineRecruit, dismiss as engineDismiss, setCut as engineSetCut, startScore as engineStartScore } from "../engine/crew";
 import { create } from "zustand";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { AddictionKey, Character, FrontType, Diet, Routine, Gender, JobKind, LifeEvent, Lifestyle, RentKey, VisaRoute, SchoolKind, StudyMode, RegionKey, SkillKey, WorldState } from "../types";
+import { Appearance, AddictionKey, Character, FrontType, Diet, Routine, Gender, JobKind, LifeEvent, Lifestyle, RentKey, VisaRoute, SchoolKind, StudyMode, RegionKey, SkillKey, WorldState } from "../types";
 import type { CreationOptions } from "../engine/lifeEngine";
 import { CarListing, HomeListing } from "../data/assets";
 import { LoanListing, CreditCardListing } from "../data/loans";
@@ -151,6 +151,7 @@ type GameState = {
   chooseEventOption: (choiceIndex: number) => void;
   clearActionResult: () => void;
   dismissNotice: (id: string) => void;
+  setAppearance: (appearance: Appearance) => void;
   nameBaby: (name: string) => void;
   startApplication: (listing: Listing) => void;
   quitWork: (kind: JobKind) => void;
@@ -469,6 +470,15 @@ export const useGameStore = create<GameState>((set, get) => {
     },
 
     clearActionResult: () => set({ actionResultLines: null }),
+
+    // changing your look in the mirror: cosmetic only, saved straight away
+    setAppearance: (appearance) => {
+      const character = get().character;
+      if (!character) return;
+      character.appearance = { ...appearance };
+      set({ character: { ...character } });
+      persist(character, get().screen, get().worldState);
+    },
 
     dismissNotice: (id) => {
       const character = get().character;

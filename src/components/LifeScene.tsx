@@ -360,7 +360,7 @@ export default function LifeScene({ character, world, scrollY, ending = false, c
       {/* you, standing on the ground (the figure draws its own contact shadow) */}
       <View style={styles.figureWrap} pointerEvents="none">
         <Animated.View style={{ transform: [{ translateY: breathe.interpolate({ inputRange: [0, 1], outputRange: [0, -2] }) }] }}>
-          <Avatar character={character} size={176} view="body" mood={moodFor(character.stats.happiness)} blink={blink} />
+          <Avatar character={character} size={214} view="body" mood={moodFor(character.stats.happiness)} blink={blink} />
         </Animated.View>
       </View>
 

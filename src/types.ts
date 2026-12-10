@@ -446,6 +446,11 @@ export type Appearance = {
   facialHair: string; // "none" | "stubble" | "mustache" | "goatee" | "beard"
   glasses: boolean;
   freckles: boolean;
+  // 3.0 additions - all optional, so older saves keep working and just get the defaults
+  glassesStyle?: "round" | "square" | "shades";
+  outfit?: string; // everyday clothes (tee, hoodie, dress, jersey, cardigan); a job or school uniform wins while it applies
+  outfitColor?: string; // hex
+  headwear?: "none" | "beanie" | "cap";
   build: "slim" | "average" | "stocky" | "athletic";
   height: "short" | "average" | "tall";
   // a man/woman who loses their hair with age: age at which it starts thinning (0 = never)

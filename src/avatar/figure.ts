@@ -270,7 +270,11 @@ export function figure(s: FigureState): string{
   return '<g transform="scale('+ht+') '+lean+'">'+out+'</g>';
 }
 
-export type FigureView = "body" | "bust" | "head";
+export type FigureView = "body" | "fit" | "bust" | "head";
+
+// "body" is one fixed frame for every age and height (so a baby is small and a tall adult is tall);
+// "fit" crops tightly to this particular figure.
+export const BODY_FRAME = { x: -84, y: -320, w: 168, h: 332 };
 
 // The viewBox that frames the figure for each use: the whole body (Life scene, customizer),
 // head and shoulders, or just the face (list avatars). It follows the head, so kids and
@@ -289,7 +293,8 @@ export function figureBox(s: Pick<FigureState, "age" | "height">, view: FigureVi
     const half = r * 1.95;
     return `${-half} ${headY - r * 1.4} ${half * 2} ${half * 2}`;
   }
-  const top = headY - r * 1.5;
+  if (view === "body") return `${BODY_FRAME.x} ${BODY_FRAME.y} ${BODY_FRAME.w} ${BODY_FRAME.h}`;
+  const top = headY - r * 2.05;
   const h = -top + 10;
   const w = h * 0.62;
   return `${-w / 2} ${top} ${w} ${h}`;

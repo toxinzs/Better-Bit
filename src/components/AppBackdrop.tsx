@@ -52,3 +52,22 @@ export function BottomFade({ height = 26 }: { height?: number }) {
     </View>
   );
 }
+
+// A soft round light (a radial fade, not a hard-edged disc) - used behind characters.
+export function Glow({ color, size = 260, opacity = 0.35, style }: { color: string; size?: number; opacity?: number; style?: object }) {
+  // ids are document-global on web, so each colour/strength needs its own
+  const gid = `glow${color.replace(/[^a-z0-9]/gi, "")}${Math.round(opacity * 100)}`;
+  return (
+    <View style={[{ position: "absolute", width: size, height: size }, style]} pointerEvents="none">
+      <Svg width="100%" height="100%">
+        <Defs>
+          <RadialGradient id={gid} cx="50%" cy="50%" rx="50%" ry="50%" fx="50%" fy="50%">
+            <Stop offset="0" stopColor={color} stopOpacity={opacity} />
+            <Stop offset="1" stopColor={color} stopOpacity={0} />
+          </RadialGradient>
+        </Defs>
+        <Rect x="0" y="0" width="100%" height="100%" fill={`url(#${gid})`} />
+      </Svg>
+    </View>
+  );
+}

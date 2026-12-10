@@ -20,6 +20,8 @@ import { ageOf } from "../engine/people";
 import { APP_VERSION } from "../version";
 import { colors, fonts, fontSize, mixColors, radii, spacing } from "../theme";
 import Avatar from "../components/Avatar";
+import Customizer from "../components/Customizer";
+import AppBackdrop from "../components/AppBackdrop";
 import GradientBg from "../components/GradientBg";
 import ThemePicker from "../components/ThemePicker";
 import ModalBase from "../components/ModalBase";
@@ -63,9 +65,9 @@ function LifeCarousel({ gender, region, seed, appearance }: { gender: Gender; re
   const tint = stageTint(st.age);
   return (
     <View style={styles.carousel}>
-      <View style={[styles.previewWrap, { borderColor: tint + "aa", backgroundColor: mixColors(colors.surfaceRaised, tint, 0.18) }]}>
+      <View style={[styles.previewWrap, { borderColor: tint + "88" }]}>
         <Pop trigger={i} strength={1.12}>
-          <Avatar character={{ gender, originRegion: region, avatarSeed: seed, appearance, age: st.age, ...(st.extra as object) }} size={112} />
+          <Avatar character={{ gender, originRegion: region, avatarSeed: seed, appearance, age: st.age, ...(st.extra as object) }} size={192} view="body" />
         </Pop>
       </View>
       <View style={styles.ageTag}>
@@ -189,14 +191,14 @@ export default function StartScreen() {
     const word = gender === "female" ? "It's a girl!" : gender === "male" ? "It's a boy!" : "Welcome, little one!";
     return (
       <SafeAreaView style={styles.root}>
-        <GradientBg id="startReveal" from={colors.gradStart} to={colors.background} radius={0} vertical style={StyleSheet.absoluteFill} />
+        <AppBackdrop tint={colors.gradStart} />
         <Orb size={240} color={colors.primary} x="-16%" y="4%" delay={0} />
         <Orb size={190} color={colors.looks} x="64%" y="30%" delay={1200} />
         <ScrollView contentContainerStyle={styles.revealBody} showsVerticalScrollIndicator={false}>
           <FadeInUp key={`r-${revealKey}`} distance={22} duration={420}>
             <Text style={styles.revealKicker}>{word}</Text>
-            <View style={[styles.previewWrapLg, { borderColor: stageTint(1) + "cc", backgroundColor: mixColors(colors.surfaceRaised, stageTint(1), 0.2) }]}>
-              <Avatar character={{ gender, originRegion: region, avatarSeed: seed, appearance, age: 1 }} size={150} />
+            <View style={[styles.previewWrapLg, { borderColor: stageTint(1) + "88" }]}>
+              <Avatar character={{ gender, originRegion: region, avatarSeed: seed, appearance, age: 1 }} size={196} view="fit" />
             </View>
             <Text style={styles.confirmName}>{firstName} {lastName}</Text>
             <Text style={[styles.hint, { textAlign: "center", marginBottom: spacing.lg }]}>Born in {city?.name}, {REGIONS[region].label} {FLAGS[region]}</Text>
@@ -243,7 +245,7 @@ export default function StartScreen() {
   if (step < 0) {
     return (
       <SafeAreaView style={styles.root}>
-        <GradientBg id="startBg" from={colors.gradStart} to={colors.background} radius={0} vertical style={StyleSheet.absoluteFill} />
+        <AppBackdrop tint={colors.gradStart} />
         <Orb size={220} color={colors.primary} x="-14%" y="8%" delay={0} />
         <Orb size={170} color={colors.looks} x="68%" y="22%" delay={900} />
         <Orb size={260} color={colors.smarts} x="40%" y="68%" delay={1800} />
@@ -255,7 +257,7 @@ export default function StartScreen() {
             <View style={styles.logoBadge}>
               <Ionicons name="infinite" size={30} color={colors.primaryText} />
             </View>
-            <Text style={styles.title}>Better Bit</Text>
+            <Text style={styles.title}>Better <Text style={{ color: colors.primary }}>Bit</Text></Text>
             <Text style={styles.subtitle}>A life, from birth.</Text>
           </View>
           <LifeCarousel gender={gender} region={region} seed={seed} appearance={appearance} />
@@ -282,7 +284,7 @@ export default function StartScreen() {
 
   return (
     <SafeAreaView style={styles.root}>
-      <GradientBg id="startBg2" from={colors.gradStart} to={colors.background} radius={0} vertical style={StyleSheet.absoluteFill} />
+      <AppBackdrop tint={colors.gradStart} />
       <View style={styles.wizHeader}>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" activeOpacity={0.7} style={styles.back} onPress={() => setStep(step - 1)}>
           <Ionicons name="chevron-back" size={22} color={colors.primary} />
@@ -297,6 +299,18 @@ export default function StartScreen() {
         </View>
       </View>
 
+      {step === 3 ? (
+        <Customizer
+          appearance={appearance}
+          onChange={setAppearance}
+          onReset={rerollLook}
+          gender={gender}
+          region={region}
+          seed={seed}
+          previewAge={previewAge}
+          onPreviewAge={setPreviewAge}
+        />
+      ) : (
       <ScrollView contentContainerStyle={styles.wizBody} showsVerticalScrollIndicator={false}>
         {step === 0 && (
           <FadeInUp>
@@ -407,86 +421,10 @@ export default function StartScreen() {
           </FadeInUp>
         )}
 
-        {step === 3 && (
-          <FadeInUp>
-            <View style={styles.previewWrapLg}>
-              <Avatar character={{ gender, originRegion: region, avatarSeed: seed, appearance, age: previewAge }} size={150} />
-            </View>
-            <View style={styles.chipRow}>
-              {PREVIEW_AGES.map((a) => (
-                <TouchableOpacity accessibilityRole="button" key={a} style={[styles.miniChip, previewAge === a && styles.active]} onPress={() => setPreviewAge(a)}>
-                  <Text style={[styles.miniChipText, previewAge === a && styles.activeText]}>Age {a}</Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-            <Button label="Randomise look" icon="dice" variant="ghost" onPress={rerollLook} style={{ alignSelf: "center" }} />
-
-            <Text style={styles.label}>Skin</Text>
-            <View style={styles.swatchRow}>
-              {SKIN_TONES.map((c) => (
-                <Swatch key={c} color={c} active={appearance.skin === c} onPress={() => setApp({ skin: c })} label={`Skin ${c}`} />
-              ))}
-            </View>
-            <Text style={styles.label}>Hair style</Text>
-            <View style={styles.chipRow}>
-              {HAIR_STYLES.map((h) => (
-                <TouchableOpacity accessibilityRole="button" key={h.key} style={[styles.miniChip, appearance.hairStyle === h.key && styles.active]} onPress={() => setApp({ hairStyle: h.key, balding: 0 })}>
-                  <Text style={[styles.miniChipText, appearance.hairStyle === h.key && styles.activeText]}>{h.label}</Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-            <Text style={styles.label}>Hair colour</Text>
-            <View style={styles.swatchRow}>
-              {HAIR_COLORS.map((c) => (
-                <Swatch key={c} color={c} active={appearance.hairColor === c} onPress={() => setApp({ hairColor: c })} label={HAIR_COLOR_NAMES[c] ?? c} />
-              ))}
-            </View>
-            <Text style={styles.label}>Eyes</Text>
-            <View style={styles.swatchRow}>
-              {Object.entries(EYE_COLORS).map(([k, v]) => (
-                <Swatch key={k} color={v.hex} active={appearance.eyes === k} onPress={() => setApp({ eyes: k })} label={v.label} />
-              ))}
-            </View>
-            <Text style={styles.label}>Facial hair (shows from 16)</Text>
-            <View style={styles.chipRow}>
-              {FACIAL_HAIR.map((f) => (
-                <TouchableOpacity accessibilityRole="button" key={f.key} style={[styles.miniChip, appearance.facialHair === f.key && styles.active]} onPress={() => setApp({ facialHair: f.key })}>
-                  <Text style={[styles.miniChipText, appearance.facialHair === f.key && styles.activeText]}>{f.label}</Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-            <Text style={styles.label}>Extras</Text>
-            <View style={styles.chipRow}>
-              <TouchableOpacity accessibilityRole="button" style={[styles.miniChip, appearance.glasses && styles.active]} onPress={() => setApp({ glasses: !appearance.glasses })}>
-                <Text style={[styles.miniChipText, appearance.glasses && styles.activeText]}>Glasses</Text>
-              </TouchableOpacity>
-              <TouchableOpacity accessibilityRole="button" style={[styles.miniChip, appearance.freckles && styles.active]} onPress={() => setApp({ freckles: !appearance.freckles })}>
-                <Text style={[styles.miniChipText, appearance.freckles && styles.activeText]}>Freckles</Text>
-              </TouchableOpacity>
-            </View>
-            <Text style={styles.label}>Build</Text>
-            <View style={styles.chipRow}>
-              {BUILDS.map((b) => (
-                <TouchableOpacity accessibilityRole="button" key={b} style={[styles.miniChip, appearance.build === b && styles.active]} onPress={() => setApp({ build: b })}>
-                  <Text style={[styles.miniChipText, appearance.build === b && styles.activeText]}>{b[0].toUpperCase() + b.slice(1)}</Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-            <Text style={styles.label}>Height</Text>
-            <View style={styles.chipRow}>
-              {HEIGHTS.map((h) => (
-                <TouchableOpacity accessibilityRole="button" key={h} style={[styles.miniChip, appearance.height === h && styles.active]} onPress={() => setApp({ height: h })}>
-                  <Text style={[styles.miniChipText, appearance.height === h && styles.activeText]}>{h[0].toUpperCase() + h.slice(1)}</Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-          </FadeInUp>
-        )}
-
         {step === 4 && (
           <FadeInUp>
             <View style={styles.previewWrapLg}>
-              <Avatar character={{ gender, originRegion: region, avatarSeed: seed, appearance, age: 18 }} size={150} />
+              <Avatar character={{ gender, originRegion: region, avatarSeed: seed, appearance, age: 18 }} size={236} view="body" />
             </View>
             <Text style={styles.confirmName}>
               {firstName.trim() || "Alex"} {lastName.trim() || "Smith"}
@@ -498,6 +436,7 @@ export default function StartScreen() {
           </FadeInUp>
         )}
       </ScrollView>
+      )}
 
       <View style={styles.footer}>
         {step < STEPS.length - 1 ? (
@@ -523,7 +462,7 @@ const styles = StyleSheet.create({
   landing: { zIndex: 1, flex: 1, alignItems: "center", justifyContent: "center", padding: spacing.xl },
   themeBtn: {
     position: "absolute", top: spacing.lg, right: spacing.lg, width: 40, height: 40, borderRadius: 20,
-    backgroundColor: colors.surfaceRaised, borderWidth: 1, borderColor: colors.border, alignItems: "center", justifyContent: "center", zIndex: 5,
+    backgroundColor: colors.glassStrong, borderWidth: 1, borderColor: colors.hairline, alignItems: "center", justifyContent: "center", zIndex: 5,
   },
   carousel: { alignItems: "center", marginBottom: spacing.xl },
   ageTag: { alignItems: "center", marginTop: spacing.md, minHeight: 44 },
@@ -536,21 +475,21 @@ const styles = StyleSheet.create({
   loadTitle: { color: colors.textPrimary, fontFamily: fonts.extraBold, fontSize: fontSize.xl, marginBottom: spacing.sm },
   revealBody: { zIndex: 1, padding: spacing.lg, paddingBottom: spacing.xl, width: "100%", maxWidth: 480, alignSelf: "center" },
   revealKicker: { color: colors.gold, fontFamily: fonts.extraBold, fontSize: fontSize.xl, textAlign: "center", marginBottom: spacing.md, letterSpacing: 0.5 },
-  revealFooter: { zIndex: 1, padding: spacing.lg, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.surface, alignItems: "center", gap: spacing.sm },
+  revealFooter: { zIndex: 1, padding: spacing.lg, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.glass, alignItems: "center", gap: spacing.sm },
   revealSecondary: { flexDirection: "row", gap: spacing.sm, flexWrap: "wrap", justifyContent: "center" },
   parentsRow: { flexDirection: "row", gap: spacing.md },
   parentMini: { flex: 1, alignItems: "center", gap: 2 },
   logoWrap: { alignItems: "center", marginBottom: spacing.xl },
-  logoBadge: { width: 56, height: 56, borderRadius: radii.xl, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center", marginBottom: spacing.md },
-  title: { fontSize: fontSize.display, fontFamily: fonts.extraBold, color: colors.textPrimary },
+  logoBadge: { width: 52, height: 52, borderRadius: 18, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center", marginBottom: spacing.md, shadowColor: colors.primary, shadowOpacity: 0.6, shadowRadius: 22, shadowOffset: { width: 0, height: 8 }, elevation: 8 },
+  title: { fontSize: 40, fontFamily: fonts.extraBold, color: colors.textPrimary, letterSpacing: -1.2 },
   subtitle: { fontSize: fontSize.base, fontFamily: fonts.regular, color: colors.textSecondary, marginTop: 2 },
   previewWrap: {
-    width: 128, height: 128, borderRadius: 64, backgroundColor: colors.surfaceRaised, borderWidth: 2, borderColor: colors.primary + "88",
-    overflow: "hidden", alignItems: "center", justifyContent: "center",
+    width: 150, height: 196, borderRadius: radii.xl, backgroundColor: colors.glass, borderWidth: 1, borderColor: colors.hairline,
+    overflow: "hidden", alignItems: "center", justifyContent: "flex-end", paddingBottom: 6,
   },
   previewWrapLg: {
-    width: 170, height: 170, borderRadius: 85, backgroundColor: colors.surfaceRaised, borderWidth: 2, borderColor: colors.primary + "88",
-    overflow: "hidden", alignItems: "center", justifyContent: "center", alignSelf: "center", marginBottom: spacing.md,
+    width: 190, height: 236, borderRadius: radii.xl, backgroundColor: colors.glass, borderWidth: 1, borderColor: colors.hairline,
+    overflow: "hidden", alignItems: "center", justifyContent: "flex-end", alignSelf: "center", marginBottom: spacing.md, paddingBottom: 6,
   },
   wide: { width: "100%", maxWidth: 340, alignSelf: "center" },
   wideGap: { width: "100%", maxWidth: 340, alignSelf: "center", marginTop: spacing.sm },
@@ -563,29 +502,29 @@ const styles = StyleSheet.create({
   dots: { flexDirection: "row", gap: 6, marginTop: 6 },
   dot: { width: 28, height: 4, borderRadius: 2, backgroundColor: colors.border },
   wizBody: { zIndex: 1, padding: spacing.lg, paddingBottom: spacing.xxl, width: "100%", maxWidth: 480, alignSelf: "center" },
-  footer: { zIndex: 1, padding: spacing.lg, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.surface },
+  footer: { zIndex: 1, padding: spacing.lg, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.glass },
 
   label: { color: colors.textMuted, fontFamily: fonts.bold, fontSize: fontSize.sm, textTransform: "uppercase", marginTop: spacing.lg, marginBottom: spacing.sm },
   hint: { color: colors.textSecondary, fontFamily: fonts.semiBold, fontSize: fontSize.md, lineHeight: 20, marginBottom: spacing.md },
   genderRow: { flexDirection: "row", gap: spacing.sm },
   genderBtn: {
-    flex: 1, alignItems: "center", paddingVertical: spacing.md, borderRadius: radii.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, gap: 4,
+    flex: 1, alignItems: "center", paddingVertical: spacing.md, borderRadius: radii.md, backgroundColor: colors.glass, borderWidth: 1, borderColor: colors.hairline, gap: 4,
   },
   genderText: { color: colors.textSecondary, fontFamily: fonts.semiBold, fontSize: fontSize.sm },
   active: { backgroundColor: colors.primary, borderColor: colors.primary },
   activeText: { color: colors.primaryText },
   input: {
-    width: "100%", backgroundColor: colors.surface, borderRadius: radii.md, borderWidth: 1, borderColor: colors.border, color: colors.textPrimary,
+    width: "100%", backgroundColor: colors.glass, borderRadius: radii.md, borderWidth: 1, borderColor: colors.hairline, color: colors.textPrimary,
     fontFamily: fonts.regular, paddingHorizontal: spacing.md + 2, paddingVertical: spacing.md, marginBottom: spacing.sm + 2, fontSize: fontSize.lg,
   },
   regionCard: {
-    flexDirection: "row", alignItems: "center", gap: spacing.md, backgroundColor: colors.surface, borderRadius: radii.lg, borderWidth: 1, borderColor: colors.border,
+    flexDirection: "row", alignItems: "center", gap: spacing.md, backgroundColor: colors.glass, borderRadius: radii.lg, borderWidth: 1, borderColor: colors.hairline,
     padding: spacing.md + 2, marginBottom: spacing.sm,
   },
   regionCardActive: { borderColor: colors.primary, backgroundColor: colors.primary + "18" },
   flag: { fontSize: 30 },
   cityWrap: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, marginTop: spacing.md },
-  cityChip: { paddingHorizontal: spacing.md, paddingVertical: 8, borderRadius: radii.pill ?? 20, backgroundColor: colors.surfaceRaised, borderWidth: 1, borderColor: "transparent" },
+  cityChip: { paddingHorizontal: spacing.md, paddingVertical: 8, borderRadius: radii.pill ?? 20, backgroundColor: colors.glassStrong, borderWidth: 1, borderColor: "transparent" },
   cityChipOn: { borderColor: colors.primary, backgroundColor: colors.primary + "18" },
   cityChipText: { color: colors.textSecondary, fontFamily: fonts.semiBold, fontSize: fontSize.md },
   regionName: { color: colors.textPrimary, fontFamily: fonts.bold, fontSize: fontSize.lg },
@@ -596,7 +535,7 @@ const styles = StyleSheet.create({
   parentRow: { flexDirection: "row", alignItems: "center", gap: spacing.md },
   parentName: { color: colors.textPrimary, fontFamily: fonts.bold, fontSize: fontSize.lg },
   chipRow: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, marginBottom: spacing.sm },
-  miniChip: { paddingVertical: 7, paddingHorizontal: spacing.md, borderRadius: radii.pill, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+  miniChip: { paddingVertical: 7, paddingHorizontal: spacing.md, borderRadius: radii.pill, backgroundColor: colors.glass, borderWidth: 1, borderColor: colors.hairline },
   miniChipText: { color: colors.textSecondary, fontFamily: fonts.semiBold, fontSize: fontSize.sm },
   swatchRow: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
   swatch: { width: 38, height: 38, borderRadius: 19, alignItems: "center", justifyContent: "center", borderWidth: 2, borderColor: "transparent" },

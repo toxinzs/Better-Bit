@@ -1,10 +1,16 @@
-import React from "react";
+import React, { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useGameStore } from "../../state/gameStore";
 import MenuScreen from "../../nav/MenuScreen";
 import Card from "../../components/Card";
 import Chip from "../../components/Chip";
 import Avatar, { moodFor } from "../../components/Avatar";
+import Button from "../../components/Button";
+import Customizer from "../../components/Customizer";
+import { Glow } from "../../components/AppBackdrop";
+import { stageTint } from "../../data/stageTint";
+import { appearanceFromSeed } from "../../data/appearance";
+import { useNav } from "../../nav/navStore";
 import Sparkline from "../../components/Sparkline";
 import { getRegion } from "../../data/regions";
 import { cityByKey } from "../../data/cities";
@@ -38,6 +44,29 @@ const SKILL_NAMES: Record<string, string> = SKILL_LABELS;
 
 const money = (n: number) => `${n < 0 ? "-" : ""}$${Math.abs(Math.round(n)).toLocaleString()}`;
 
+// The mirror: change hair, clothes, glasses and so on at any age. Cosmetic only; saved as you go.
+export function LookMenu() {
+  const character = useGameStore((s) => s.character);
+  const setAppearance = useGameStore((s) => s.setAppearance);
+  const [age, setAge] = useState<number | null>(null);
+  if (!character) return null;
+  const ap = character.appearance ?? appearanceFromSeed(character.avatarSeed ?? 0, character.gender, character.originRegion);
+  return (
+    <MenuScreen title="Edit look" icon="color-palette" color={colors.primary} scroll={false}>
+      <Customizer
+        appearance={ap}
+        onChange={setAppearance}
+        onReset={() => setAppearance(appearanceFromSeed(Math.floor(Math.random() * 1e9), character.gender, character.originRegion))}
+        gender={character.gender}
+        region={character.originRegion ?? "us"}
+        seed={character.avatarSeed ?? 0}
+        previewAge={age ?? character.age}
+        onPreviewAge={setAge}
+      />
+    </MenuScreen>
+  );
+}
+
 export function ProfileMenu() {
   const character = useGameStore((s) => s.character);
   const world = useGameStore((s) => s.worldState);
@@ -50,7 +79,10 @@ export function ProfileMenu() {
   return (
     <MenuScreen title="Profile" icon="person" color={colors.primary}>
       <Card style={styles.hero}>
-        <Avatar character={character} size={120} mood={moodFor(character.stats.happiness)} />
+        <View style={styles.heroStage}>
+          <Glow color={stageTint(character.age)} size={300} opacity={0.4} style={styles.heroGlow} />
+          <Avatar character={character} size={230} view="body" mood={moodFor(character.stats.happiness)} />
+        </View>
         <Text style={styles.name}>
           {character.firstName} {character.lastName}
         </Text>
@@ -58,6 +90,11 @@ export function ProfileMenu() {
           {character.alive ? `Age ${character.age}` : `Died at ${character.age}`} · {character.gender === "nonbinary" ? "Nonbinary" : character.gender === "male" ? "Male" : "Female"}
         </Text>
         <Text style={styles.sub}>Born in {cityByKey(character.birthCity)?.name ? `${cityByKey(character.birthCity)!.name}, ` : ""}{getRegion(character.birthRegion ?? character.originRegion).label}</Text>
+        {character.alive && (
+          <View style={{ marginTop: spacing.md }}>
+            <Button label="Edit look" icon="color-palette" variant="secondary" size="sm" onPress={() => useNav.getState().push("customize")} />
+          </View>
+        )}
       </Card>
 
       <Card>
@@ -292,6 +329,8 @@ export function StatDetailMenu({ stat }: { stat: StatKey }) {
 
 const styles = StyleSheet.create({
   hero: { alignItems: "center", gap: 4 },
+  heroStage: { width: "100%", height: 236, alignItems: "center", justifyContent: "center" },
+  heroGlow: { position: "absolute", alignSelf: "center" },
   name: { color: colors.textPrimary, fontFamily: fonts.extraBold, fontSize: fontSize.xl + 2, marginTop: spacing.sm },
   sub: { color: colors.textSecondary, fontFamily: fonts.semiBold, fontSize: fontSize.md },
   big: { fontFamily: fonts.extraBold, fontSize: 52 },
