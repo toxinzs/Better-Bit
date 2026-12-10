@@ -62,6 +62,8 @@ export default function HomeScreen() {
   const worldState = useGameStore((s) => s.worldState);
   const pendingEvent = useGameStore((s) => s.pendingEvent);
   const actionResultLines = useGameStore((s) => s.actionResultLines);
+  const resultChanges = useGameStore((s) => s.resultChanges);
+  const heldEvent = useGameStore((s) => s.heldEvent);
   const clearActionResult = useGameStore((s) => s.clearActionResult);
   const dismissNotice = useGameStore((s) => s.dismissNotice);
   const nameBaby = useGameStore((s) => s.nameBaby);
@@ -325,7 +327,7 @@ export default function HomeScreen() {
       ) : pendingEvent ? (
         <EventModal key={pendingEvent.id} event={pendingEvent} character={character} world={worldState} onChoose={handleChoose} />
       ) : actionResultLines ? (
-        <ActionResultModal lines={actionResultLines} onClose={clearActionResult} />
+        <ActionResultModal lines={actionResultLines} onClose={clearActionResult} changes={resultChanges && resultChanges.for === actionResultLines ? resultChanges.items : undefined} more={!!heldEvent} />
       ) : null}
 
       {viewingThread && (

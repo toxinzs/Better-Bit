@@ -2,7 +2,7 @@
 // Core Update or DLC pack landing, major for something that changes the
 // game in a fundamental way. Add a matching CHANGELOG entry (newest first)
 // whenever the version bumps - that's what WhatsNewModal reads from.
-export const APP_VERSION = "3.0.0-alpha.7";
+export const APP_VERSION = "3.0.0-alpha.8";
 
 export type ChangelogEntry = {
   version: string;
@@ -11,6 +11,15 @@ export type ChangelogEntry = {
 };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "3.0.0-alpha.8",
+    title: "Know How It Turned Out (overhaul beta)",
+    highlights: [
+      "After you pick a choice, you now always see what happened, before the next popup. Before, if another popup was waiting, the outcome was only written to the log",
+      "The result also shows what changed: stats, money and how much closer or further you are to the person involved",
+      "The button says Continue when something else is waiting",
+    ],
+  },
   {
     version: "3.0.0-alpha.7",
     title: "People With Stories (overhaul beta)",

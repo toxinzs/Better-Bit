@@ -140,6 +140,10 @@ type GameState = {
   // card already covers a natural year passing) or while a pendingEvent
   // chain continues (the next EventModal screen covers it instead).
   actionResultLines: string[] | null;
+  // the next popup in a chain, held back while the outcome of the choice just made is shown
+  heldEvent: LifeEvent | null;
+  // what the choice just made changed (stats, money, bonds), tied to the lines it belongs to
+  resultChanges: { for: string[]; items: ChangeChip[] } | null;
   hydrated: boolean;
   hydrate: () => Promise<void>;
   startNewLife: (firstName: string, lastName: string, gender: Gender, region: RegionKey, avatarSeed?: number, options?: CreationOptions) => void;
@@ -320,6 +324,29 @@ function persist(character: Character | null, screen: Screen, worldState: WorldS
   });
 }
 
+
+export type ChangeChip = { label: string; delta: string; good: boolean };
+const STAT_LABEL: Record<string, string> = { health: "Health", happiness: "Happy", smarts: "Smarts", looks: "Looks" };
+function snapshot(c: Character) {
+  return { stats: { ...c.stats } as Record<string, number>, money: c.money, bonds: Object.fromEntries(c.relationships.map((r) => [r.id, [r.name.split(" ")[0], r.level] as [string, number]])) };
+}
+function changesBetween(before: ReturnType<typeof snapshot>, c: Character): ChangeChip[] {
+  const out: ChangeChip[] = [];
+  for (const k of Object.keys(STAT_LABEL)) {
+    const d = Math.round((c.stats as Record<string, number>)[k] - (before.stats[k] ?? 0));
+    if (d !== 0) out.push({ label: STAT_LABEL[k], delta: `${d > 0 ? "+" : "−"}${Math.abs(d)}`, good: d > 0 });
+  }
+  const dm = Math.round(c.money - before.money);
+  if (dm !== 0) out.push({ label: "Money", delta: `${dm > 0 ? "+" : "−"}$${Math.abs(dm).toLocaleString()}`, good: dm > 0 });
+  for (const r of c.relationships) {
+    const b = before.bonds[r.id];
+    if (!b) continue;
+    const d = Math.round(r.level - b[1]);
+    if (Math.abs(d) >= 2) out.push({ label: `${b[0]}`, delta: `${d > 0 ? "+" : "−"}${Math.abs(d)}`, good: d > 0 });
+  }
+  return out.slice(0, 6);
+}
+
 export const useGameStore = create<GameState>((set, get) => {
   // Shared by every simple action below: mutate the character, capture
   // whatever new lines that mutation pushed to yearLog, and surface them
@@ -379,7 +406,7 @@ export const useGameStore = create<GameState>((set, get) => {
     character: null,
     worldState: createInitialWorldState(),
     pendingEvent: null,
-    actionResultLines: null,
+    actionResultLines: null, heldEvent: null, resultChanges: null,
     hydrated: false,
 
     hydrate: async () => {
@@ -407,7 +434,7 @@ export const useGameStore = create<GameState>((set, get) => {
 
     startNewLife: (firstName, lastName, gender, region, avatarSeed, options) => {
       const character = createCharacter(firstName, lastName, gender, region, avatarSeed, options);
-      set({ character, screen: "home", pendingEvent: null, actionResultLines: null });
+      set({ character, screen: "home", pendingEvent: null, actionResultLines: null, heldEvent: null });
       persist(character, "home", get().worldState);
     },
 
@@ -416,12 +443,12 @@ export const useGameStore = create<GameState>((set, get) => {
       if (!prev) return;
       const next = continueFamilyLine(prev, heirId);
       if (!next) return;
-      set({ character: next, screen: "home", pendingEvent: null, actionResultLines: null });
+      set({ character: next, screen: "home", pendingEvent: null, actionResultLines: null, heldEvent: null });
       persist(next, "home", get().worldState);
     },
 
     beginLife: (character) => {
-      set({ character, screen: "home", pendingEvent: null, actionResultLines: null });
+      set({ character, screen: "home", pendingEvent: null, actionResultLines: null, heldEvent: null });
       persist(character, "home", get().worldState);
     },
 
@@ -431,7 +458,7 @@ export const useGameStore = create<GameState>((set, get) => {
       if (!character || !character.alive) return;
       const result = engineAgeUp(character, worldState, { skipRandomEvents: fast });
       if (result.died) {
-        set({ character: { ...character }, worldState: { ...worldState }, screen: "gameover", actionResultLines: null });
+        set({ character: { ...character }, worldState: { ...worldState }, screen: "gameover", actionResultLines: null, heldEvent: null });
         persist(character, "gameover", worldState);
         return;
       }
@@ -439,7 +466,7 @@ export const useGameStore = create<GameState>((set, get) => {
         character: { ...character },
         worldState: { ...worldState },
         pendingEvent: result.pendingEvent ?? null,
-        actionResultLines: null,
+        actionResultLines: null, heldEvent: null,
       });
       persist(character, "home", worldState);
     },
@@ -448,6 +475,7 @@ export const useGameStore = create<GameState>((set, get) => {
       const { character, pendingEvent, worldState } = get();
       if (!character || !pendingEvent) return;
       const before = character.yearLog.length;
+      const snap = snapshot(character);
       // a chained follow-up (e.g. the court sequence) becomes the next
       // pendingEvent instead of clearing it - same EventModal, next screen
       const next = engineResolveEvent(character, worldState, pendingEvent, choiceIndex);
@@ -455,21 +483,33 @@ export const useGameStore = create<GameState>((set, get) => {
       // confirm step) - check the same way attack()'s direct action does,
       // since nothing else here would otherwise notice and route to gameover.
       if (!character.alive) {
-        set({ character: { ...character }, worldState: { ...worldState }, screen: "gameover", pendingEvent: null, actionResultLines: null });
+        set({ character: { ...character }, worldState: { ...worldState }, screen: "gameover", pendingEvent: null, actionResultLines: null, heldEvent: null });
         persist(character, "gameover", worldState);
         return;
       }
       const taken = harvestNotices(character, before);
       const newLines = character.yearLog.slice(before).filter((l) => !taken.includes(l));
-      set({
-        character: { ...character },
-        pendingEvent: next ?? null,
-        actionResultLines: !next && newLines.length > 0 ? newLines : get().actionResultLines,
-      });
+      // Show what the choice did BEFORE the next popup, even when another one follows (a queued
+      // decision, a chained step that said something): hold the next one back until it's read.
+      const chips = changesBetween(snap, character);
+      if (next && newLines.length > 0) {
+        set({ character: { ...character }, pendingEvent: null, heldEvent: next, actionResultLines: newLines, resultChanges: { for: newLines, items: chips } });
+      } else {
+        const show = !next && newLines.length > 0;
+        set({
+          character: { ...character },
+          pendingEvent: next ?? null,
+          actionResultLines: show ? newLines : get().actionResultLines,
+          resultChanges: show ? { for: newLines, items: chips } : get().resultChanges,
+        });
+      }
       persist(character, get().screen, worldState);
     },
 
-    clearActionResult: () => set({ actionResultLines: null }),
+    clearActionResult: () => {
+      const held = get().heldEvent;
+      set({ actionResultLines: null, heldEvent: null, ...(held ? { pendingEvent: held } : {}) });
+    },
 
     // changing your look in the mirror: cosmetic only, saved straight away
     setAppearance: (appearance) => {
@@ -671,7 +711,7 @@ export const useGameStore = create<GameState>((set, get) => {
       // a natural ageUp() death - check for it the same way that path does.
       const followUp = engineAttack(character, relationshipId, get().worldState);
       if (!character.alive) {
-        set({ character: { ...character }, worldState: { ...worldState }, screen: "gameover", actionResultLines: null });
+        set({ character: { ...character }, worldState: { ...worldState }, screen: "gameover", actionResultLines: null, heldEvent: null });
         persist(character, "gameover", worldState);
         return;
       }
@@ -685,7 +725,7 @@ export const useGameStore = create<GameState>((set, get) => {
     },
 
     restart: () => {
-      set({ screen: "start", character: null, pendingEvent: null, actionResultLines: null });
+      set({ screen: "start", character: null, pendingEvent: null, actionResultLines: null, heldEvent: null });
       persist(null, "start", get().worldState);
     },
 
@@ -724,7 +764,7 @@ export const useGameStore = create<GameState>((set, get) => {
       const worldState = r.payload.worldState ?? get().worldState;
       const screen: Screen = r.payload.screen === "gameover" || !c.alive ? "gameover" : "home";
       const pendingEvent = screen === "home" ? nextDecisionEvent(c, worldState) : null;
-      set({ character: c, worldState, screen, pendingEvent, actionResultLines: null });
+      set({ character: c, worldState, screen, pendingEvent, actionResultLines: null, heldEvent: null });
       persist(c, screen, worldState);
       return { ok: true };
     },
