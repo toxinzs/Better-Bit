@@ -165,6 +165,7 @@ export function PersonAvatar({
   region,
   age,
   size = 40,
+  view,
 }: {
   name: string;
   id?: string;
@@ -173,6 +174,7 @@ export function PersonAvatar({
   region?: RegionKey;
   age?: number;
   size?: number;
+  view?: "body" | "fit" | "bust" | "head";
 }) {
   // seeded by id when we have it, so renaming (a newborn getting a real
   // name) never changes someone's face
@@ -180,5 +182,5 @@ export function PersonAvatar({
   const gender: Gender =
     knownGender ??
     (type === "mother" ? "female" : type === "father" ? "male" : (["female", "male", "nonbinary"] as Gender[])[h % 3]);
-  return <Avatar character={{ gender, originRegion: region, avatarSeed: h % 999983, age }} size={size} />;
+  return <Avatar character={{ gender, originRegion: region, avatarSeed: h % 999983, age }} size={size} view={view} />;
 }

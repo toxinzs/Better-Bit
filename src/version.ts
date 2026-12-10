@@ -2,7 +2,7 @@
 // Core Update or DLC pack landing, major for something that changes the
 // game in a fundamental way. Add a matching CHANGELOG entry (newest first)
 // whenever the version bumps - that's what WhatsNewModal reads from.
-export const APP_VERSION = "3.0.0-alpha.5";
+export const APP_VERSION = "3.0.0-alpha.6";
 
 export type ChangelogEntry = {
   version: string;
@@ -11,6 +11,18 @@ export type ChangelogEntry = {
 };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "3.0.0-alpha.6",
+    title: "People, Redesigned (overhaul beta)",
+    highlights: [
+      "Tapping someone opens one full page, no tabs: a full-length portrait, their name, how you stand (a big thin bond number), what's on their mind, about them, everything you can do together, and the history between you",
+      "The People tab opens on a giant count of the people in your life and a three-across grid of your circle, so nobody is hidden off the edge",
+      "'Needs you' and 'This year' are quiet lines with a meaning dot instead of boxed cards",
+      "Family, friends and the other group lists are clean rows with a bond bar and number",
+      "The things you can do together are lighter, with a small colour dot for the kind of thing it is",
+      "Old saves load unchanged",
+    ],
+  },
   {
     version: "3.0.0-alpha.5",
     title: "Things Move (overhaul beta)",

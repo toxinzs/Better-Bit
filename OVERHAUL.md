@@ -211,3 +211,8 @@ Beta note: the beta artifact has its own storage. To bring a life over from the 
 - Death sequence: `GameOverScreen` is paced with `Reveal` (black cover, name, years counting up, scene, line, facts, actions); tap skips; Reduce motion shows it all at once.
 - Not done (part 2, deliberately): avatar idle/reaction poses and any walking. That needs pose variants in `avatar/figure.ts`.
 - `npm run verify`: 18/18.
+
+### Phase 2d (People redesign): done, in the beta artifact as 3.0.0-alpha.6
+- `PersonPage` is one scroll, no tabs: full-body `PersonAvatar view="body"` on an amber-lit stage, Young Serif name, stage stamp, big thin bond numeral, narrator blurb, one raised Messages slip, then On their mind (a paper slip), About (dotted leaders), Do together (`PersonActions`), and Between you (diary spine, latest 6 with Show all).
+- `PeopleHub`: count numeral + 3-column circle grid, nudges and this-year as dot rows; group lists (`PeopleTab`) are hairline rows with bond bar and numeral.
+- `PersonAvatar` gained a `view` prop. `npm run verify`: 18/18.

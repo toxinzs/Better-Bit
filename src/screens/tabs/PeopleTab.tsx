@@ -3,7 +3,6 @@ import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-nati
 import { Ionicons } from "@expo/vector-icons";
 import { useGameStore } from "../../state/gameStore";
 import Card from "../../components/Card";
-import Chip from "../../components/Chip";
 import { FadeInUp } from "../../motion";
 import { PersonAvatar } from "../../components/Avatar";
 import { Character, Relationship, RelationType, RegionKey } from "../../types";
@@ -38,9 +37,9 @@ export const GROUPS: { key: string; title: string; icon: keyof typeof Ionicons.g
 ];
 
 function levelColor(level: number): string {
-  if (level < 35) return colors.danger;
-  if (level < 65) return colors.happiness;
-  return colors.primary;
+  if (level < 35) return colors.ember;
+  if (level < 65) return colors.primary;
+  return colors.mint;
 }
 
 // One group of people (Family, Friends, Exes, Lost touch, In memory...) as a drill-down
@@ -81,8 +80,8 @@ export default function PeopleTab({ group }: { group: string }) {
         {(groupDef || lost) && members.length >= 3 && (
           <View style={styles.sortRow}>
             {SORTS.map((o) => (
-              <TouchableOpacity key={o.key} accessibilityRole="button" activeOpacity={0.8} onPress={() => setSort(o.key)} style={[styles.sortChip, sort === o.key && { backgroundColor: color + "33", borderColor: color }]}>
-                <Text style={[styles.sortText, sort === o.key && { color }]}>{o.label}</Text>
+              <TouchableOpacity key={o.key} accessibilityRole="button" activeOpacity={0.8} onPress={() => setSort(o.key)} style={[styles.sortChip, sort === o.key && styles.sortOn]}>
+                <Text style={[styles.sortText, sort === o.key && { color: colors.ink }]}>{o.label}</Text>
               </TouchableOpacity>
             ))}
           </View>
@@ -102,21 +101,18 @@ export default function PeopleTab({ group }: { group: string }) {
         {!groupDef && !lost &&
           memorial.map((r, idx) => (
             <FadeInUp key={r.id} delay={Math.min(idx, 8) * 50}>
-              <Card style={styles.person}>
-                <TouchableOpacity accessibilityRole="button" activeOpacity={0.7} style={styles.personRow} onPress={() => open(r.id)}>
-                  <View style={[styles.avatarWrap, { borderColor: colors.border, opacity: 0.55 }]}>
-                    <PersonAvatar name={r.name} id={r.id} type={r.type} gender={r.gender} region={character.originRegion} age={r.diedAge} size={46} />
-                  </View>
-                  <View style={styles.personBody}>
-                    <Text style={styles.personName} numberOfLines={1}>{r.name}</Text>
-                    <Text style={styles.subline}>
-                      {(RELATION_META[r.type]?.label ?? r.type)} · died at {r.diedAge}
-                      {r.causeOfDeath ? ` · ${r.causeOfDeath}` : ""}
-                    </Text>
-                  </View>
-                  <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
-                </TouchableOpacity>
-              </Card>
+              <TouchableOpacity accessibilityRole="button" activeOpacity={0.7} style={styles.prow} onPress={() => open(r.id)}>
+                <View style={[styles.avatarWrap, { borderColor: colors.hairline, opacity: 0.55 }]}>
+                  <PersonAvatar name={r.name} id={r.id} type={r.type} gender={r.gender} region={character.originRegion} age={r.diedAge} size={50} />
+                </View>
+                <View style={styles.personBody}>
+                  <Text style={styles.personName} numberOfLines={1}>{r.name}</Text>
+                  <Text style={styles.subline}>
+                    {(RELATION_META[r.type]?.label ?? r.type)} · died at {r.diedAge}
+                    {r.causeOfDeath ? ` · ${r.causeOfDeath}` : ""}
+                  </Text>
+                </View>
+              </TouchableOpacity>
             </FadeInUp>
           ))}
       </ScrollView>
@@ -125,53 +121,47 @@ export default function PeopleTab({ group }: { group: string }) {
 }
 
 function PersonCard({ c, r, region, onOpen }: { c: Character; r: Relationship; region?: RegionKey; onOpen: () => void }) {
-  const meta = RELATION_META[r.type] ?? { label: r.type, color: colors.textSecondary };
   const lc = levelColor(r.level);
   const ledger = r.ledger ?? 0;
   const stage = stageOf(c, r);
+  const tags: string[] = [];
+  if (r.married) tags.push("Married");
+  else if (r.engaged) tags.push("Engaged");
+  if (r.type === "child" || r.type === "grandchild") tags.push(r.gender === "male" ? "Boy" : r.gender === "female" ? "Girl" : "NB");
+  if (r.status === "placed") tags.push("Adopted out");
+  if (ledger !== 0) tags.push(ledger < 0 ? "You owe" : "Owes you");
 
   return (
-    <Card style={styles.person}>
-      <TouchableOpacity accessibilityRole="button" activeOpacity={0.7} style={styles.personRow} onPress={onOpen}>
-        <View style={[styles.avatarWrap, { borderColor: meta.color + "88" }]}>
-          <PersonAvatar name={r.name} id={r.id} type={r.type} gender={r.gender} region={region} age={ageOf(c, r)} size={46} />
+    <TouchableOpacity accessibilityRole="button" activeOpacity={0.7} style={styles.prow} onPress={onOpen}>
+      <View style={[styles.avatarWrap, { borderColor: lc }]}>
+        <PersonAvatar name={r.name} id={r.id} type={r.type} gender={r.gender} region={region} age={ageOf(c, r)} size={50} />
+      </View>
+      <View style={styles.personBody}>
+        <View style={styles.nameRow}>
+          <Text style={styles.personName} numberOfLines={1}>
+            {r.name}
+          </Text>
+          {r.favorite ? <Ionicons name="star" size={12} color={colors.primary} /> : null}
         </View>
-        <View style={styles.personBody}>
-          <View style={styles.nameRow}>
-            <Text style={styles.personName} numberOfLines={1}>
-              {r.name}
-            </Text>
-            {r.favorite ? <Ionicons name="star" size={13} color={colors.gold} /> : null}
-            {r.married ? <Chip label="MARRIED" color={colors.love} /> : r.engaged ? <Chip label="ENGAGED" color={colors.love} /> : null}
-            {r.type === "child" || r.type === "grandchild" ? (
-              <Chip label={r.gender === "male" ? "BOY" : r.gender === "female" ? "GIRL" : "NB"} color={colors.looks} />
-            ) : null}
-            {r.status === "placed" ? <Chip label="ADOPTED OUT" color={colors.textSecondary} /> : null}
-            {ledger !== 0 ? <Chip label={ledger < 0 ? "YOU OWE" : "OWES YOU"} color={ledger < 0 ? colors.danger : colors.primary} /> : null}
-          </View>
-          <View style={styles.metaRow}>
-            <View style={styles.metaLeft}>
-              <Chip label={stage.label.toUpperCase()} color={stage.color} />
-              <Text style={styles.subline} numberOfLines={1}>
-                {jobLine(c, r)}
-              </Text>
-            </View>
-            <Text style={[styles.levelText, { color: lc }]}>{Math.round(r.level)}</Text>
-          </View>
-          <View style={styles.track}>
-            <View style={[styles.fill, { width: `${Math.max(3, Math.min(100, r.level))}%`, backgroundColor: lc }]} />
-          </View>
+        <Text style={styles.subline} numberOfLines={1}>
+          {stage.label} · {jobLine(c, r)}
+          {tags.length ? ` · ${tags.join(" · ")}` : ""}
+        </Text>
+        <View style={styles.track}>
+          <View style={[styles.fill, { width: `${Math.max(3, Math.min(100, r.level))}%`, backgroundColor: lc, shadowColor: lc }]} />
         </View>
-        <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
-      </TouchableOpacity>
-    </Card>
+      </View>
+      <Text style={styles.levelText}>{Math.round(r.level)}</Text>
+    </TouchableOpacity>
   );
 }
 
 const styles = StyleSheet.create({
   sortRow: { flexDirection: "row", gap: 6, marginBottom: spacing.sm },
-  sortChip: { borderWidth: 1, borderColor: colors.border, borderRadius: radii.pill, paddingHorizontal: 12, paddingVertical: 5 },
-  sortText: { color: colors.textSecondary, fontFamily: fonts.bold, fontSize: fontSize.xs },
+  sortChip: { borderWidth: 1, borderColor: colors.hairline, borderRadius: radii.pill, paddingHorizontal: 13, paddingVertical: 6 },
+  sortOn: { backgroundColor: colors.paper, borderColor: colors.paper },
+  prow: { flexDirection: "row", alignItems: "center", gap: spacing.md, paddingVertical: spacing.md, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.hairline },
+  sortText: { color: colors.textSecondary, fontFamily: fonts.semiBold, fontSize: fontSize.xs },
   empty: {
     alignItems: "center",
     gap: 8,
@@ -225,11 +215,10 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   avatarWrap: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
-    borderWidth: 2,
-    backgroundColor: colors.surfaceRaised,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    borderWidth: 1.5,
     alignItems: "center",
     justifyContent: "center",
     overflow: "hidden",
@@ -267,18 +256,24 @@ const styles = StyleSheet.create({
     fontSize: fontSize.sm,
   },
   levelText: {
-    fontFamily: fonts.semiBold,
-    fontSize: fontSize.md,
+    color: colors.textPrimary,
+    fontFamily: fonts.light,
+    fontSize: 26,
+    minWidth: 34,
+    textAlign: "right",
   },
   track: {
-    height: 6,
-    borderRadius: radii.pill,
-    backgroundColor: colors.surfaceRaised,
-    overflow: "hidden",
+    height: 1,
+    backgroundColor: colors.track,
+    marginTop: 4,
   },
   fill: {
-    height: "100%",
-    borderRadius: radii.pill,
+    height: 3,
+    marginTop: -1,
+    borderRadius: 2,
+    shadowOpacity: 0.8,
+    shadowRadius: 5,
+    shadowOffset: { width: 0, height: 0 },
   },
   actions: {
     flexDirection: "row",

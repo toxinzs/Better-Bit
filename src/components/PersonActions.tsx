@@ -9,8 +9,9 @@ import { colors, fonts, fontSize, radii, spacing } from "../theme";
 // person page; the engine decides what's available (engine/interactions.ts actionsFor).
 
 export const CAT_ORDER: ActionCategory[] = ["Connect", "Parenting", "Outings", "Money", "Romance", "Conflict", "Remember"];
+// colour is only ever a small dot: what kind of thing this is
 export const CAT_COLOR: Record<ActionCategory, string> = {
-  Connect: colors.smarts, Outings: colors.happiness, Money: colors.primary, Romance: colors.love, Parenting: colors.smarts, Conflict: colors.danger, Remember: colors.looks,
+  Connect: colors.sky, Outings: colors.primary, Money: colors.mint, Romance: colors.rose, Parenting: colors.sky, Conflict: colors.ember, Remember: colors.textSecondary,
 };
 
 export default function PersonActions({ actions, onPress }: { actions: ActionDef[]; onPress: (a: ActionDef) => void }) {
@@ -21,7 +22,10 @@ export default function PersonActions({ actions, onPress }: { actions: ActionDef
         if (list.length === 0) return null;
         return (
           <View key={cat} style={styles.section}>
-            <Text style={[styles.sectionTitle, { color: CAT_COLOR[cat] }]}>{cat.toUpperCase()}</Text>
+            <View style={styles.catRow}>
+              <View style={[styles.catDot, { backgroundColor: CAT_COLOR[cat] }]} />
+              <Text style={styles.sectionTitle}>{cat.toUpperCase()}</Text>
+            </View>
             <View style={styles.grid}>
               {list.map((a, i) => (
                 <FadeInUp key={a.key} delay={Math.min(i, 6) * 40} distance={6} style={styles.cell}>
@@ -36,7 +40,7 @@ export default function PersonActions({ actions, onPress }: { actions: ActionDef
   );
 }
 
-function ActionButton({ a, color, onPress }: { a: ActionDef; color: string; onPress: () => void }) {
+function ActionButton({ a, onPress }: { a: ActionDef; color?: string; onPress: () => void }) {
   const locked = a.state === "locked";
   const capped = a.state === "capped";
   const dim = locked || capped;
@@ -48,16 +52,16 @@ function ActionButton({ a, color, onPress }: { a: ActionDef; color: string; onPr
       activeOpacity={0.7}
       disabled={dim}
       onPress={onPress}
-      style={[styles.action, { borderColor: dim ? colors.border : color + "55" }, dim && { opacity: 0.5 }]}
+      style={[styles.action, dim && { opacity: 0.45 }]}
     >
-      <Ionicons name={a.icon as keyof typeof Ionicons.glyphMap} size={18} color={dim ? colors.textMuted : color} />
+      <Ionicons name={a.icon as keyof typeof Ionicons.glyphMap} size={17} color={dim ? colors.textMuted : colors.textSecondary} />
       <View style={{ flex: 1 }}>
         <Text style={styles.actionLabel} numberOfLines={2}>{a.label}</Text>
         {locked && a.reason ? <Text style={styles.actionHint} numberOfLines={2}>{a.reason}</Text> : null}
         {!locked && a.cap > 1 ? (
           <View style={styles.pips}>
             {Array.from({ length: Math.min(a.cap, 5) }).map((_, i) => (
-              <View key={i} style={[styles.pip, { backgroundColor: i < a.used ? color : colors.border }]} />
+              <View key={i} style={[styles.pip, { backgroundColor: i < a.used ? colors.primary : colors.track }]} />
             ))}
           </View>
         ) : null}
@@ -69,12 +73,14 @@ function ActionButton({ a, color, onPress }: { a: ActionDef; color: string; onPr
 
 const styles = StyleSheet.create({
   section: { marginTop: spacing.md },
-  sectionTitle: { fontFamily: fonts.semiBold, fontSize: fontSize.xs, letterSpacing: 1, marginBottom: 6 },
+  catRow: { flexDirection: "row", alignItems: "center", gap: 7, marginBottom: 7 },
+  catDot: { width: 6, height: 6, borderRadius: 3 },
+  sectionTitle: { color: colors.textMuted, fontFamily: fonts.semiBold, fontSize: 10, letterSpacing: 2 },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
   cell: { width: "48.5%" },
-  action: { flexDirection: "row", alignItems: "center", gap: spacing.sm, backgroundColor: colors.surfaceRaised, borderWidth: 1, borderRadius: radii.md, paddingVertical: spacing.sm + 2, paddingHorizontal: spacing.sm + 2, minHeight: 46 },
-  actionLabel: { color: colors.textPrimary, fontFamily: fonts.bold, fontSize: fontSize.md },
-  actionHint: { color: colors.textMuted, fontFamily: fonts.semiBold, fontSize: 10, marginTop: 1 },
-  pips: { flexDirection: "row", gap: 3, marginTop: 3 },
-  pip: { width: 12, height: 4, borderRadius: 2 },
+  action: { flexDirection: "row", alignItems: "center", gap: spacing.sm, borderWidth: 1, borderColor: colors.hairline, borderRadius: radii.md + 2, paddingVertical: spacing.sm + 3, paddingHorizontal: spacing.md, minHeight: 50 },
+  actionLabel: { color: colors.textPrimary, fontFamily: fonts.semiBold, fontSize: fontSize.md },
+  actionHint: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 10, marginTop: 1 },
+  pips: { flexDirection: "row", gap: 3, marginTop: 4 },
+  pip: { width: 12, height: 2, borderRadius: 1 },
 });
