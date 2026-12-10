@@ -20,6 +20,7 @@ import { historyFor, stageOf } from "../../engine/bonds";
 import { personaOf, conflictLine } from "../../engine/persona";
 import { storiesWith } from "../../engine/arcs";
 import { knows } from "../../engine/knowing";
+import { kidsStance, planWord } from "../../engine/family";
 import { CONDITIONS } from "../../engine/mortality";
 import { playSound } from "../../sound";
 import { colors, fonts, fontSize, radii, spacing } from "../../theme";
@@ -204,6 +205,12 @@ export function PersonPage({ id }: { id: string }) {
             <Row label="Afraid of" value={knows(c, r, "fear") ? cap(pe.fear) : unknown} />
             <Row label="Comes from" value={knows(c, r, "past") ? cap(pe.past) : unknown} />
             <Row label="Hasn't said" value={knows(c, r, "secret") ? cap(pe.secret) : "Closer, and they might"} />
+            {r.type === "partner" ? (
+              <>
+                <Row label="On having kids" value={knows(c, r, "values") || c.familyPlan?.withId === r.id ? ({ wants: "Wants them", open: "Open to it", doesnt: "Doesn't want them" } as const)[kidsStance(r).stance] : unknown} />
+                {planWord(c) ? <Row label="Your plan" value={planWord(c)!} /> : null}
+              </>
+            ) : null}
             {learned < 5 ? <Text style={styles.note}>Ask about their life, confide in them, or just spend time. You'll learn who they are.</Text> : null}
             {stories.length > 0 ? (
               <View style={{ marginTop: spacing.md }}>

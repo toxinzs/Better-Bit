@@ -35,6 +35,7 @@ import { tickExes, tickSanity } from "./exes";
 import { tickKids } from "./kids";
 import { tickMinds } from "./initiative";
 import { tickArcs } from "./arcs";
+import { familyTick } from "./family";
 import "../data/arcs";
 import { tickAssets } from "./assets";
 import { tickLocation } from "./location";
@@ -248,6 +249,7 @@ export const PIPELINE: Step[] = [
   s("people", "exes", (c) => tickExes(c)),
   s("people", "sanity", (c) => tickSanity(c)),
   s("people", "minds", (c) => tickMinds(c)), // what they remember, what they want, what they bring to you
+  s("people", "family", (c) => familyTick(c)), // waiting turns into trying; trying turns into a baby or a strain
   s("people", "arcs", (c) => tickArcs(c)), // the stories between you and them: anchors every life gets, pursuits a deep life collects
   s("people", "grief", (c) => grief(c)),
 

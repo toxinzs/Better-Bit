@@ -25,8 +25,8 @@ const chk = (o, path, out) => { if (typeof o === "number" && !Number.isFinite(o)
 }
 
 // ---------- 2. every stage, every choice, from a state that makes it eligible ----------
-const ageFor = { bestFriend: 8, theTalk: 15, leavingHome: 19, realTalk: 30, unsaid: 40, reckoning: 70, fallingOut: 30, favour: 30 };
-const typeFor = { bestFriend: "friend", theTalk: "mother", leavingHome: "father", realTalk: "partner", unsaid: "mother", reckoning: "child", fallingOut: "friend", favour: "friend" };
+const ageFor = { bestFriend: 8, theTalk: 15, leavingHome: 19, realTalk: 30, unsaid: 40, reckoning: 70, fallingOut: 30, favour: 30, moveIn: 28, meetThem: 28, kidsTalk: 30, notHappening: 34, adoptionPath: 34, newParents: 30 };
+const typeFor = { bestFriend: "friend", theTalk: "mother", leavingHome: "father", realTalk: "partner", unsaid: "mother", reckoning: "child", fallingOut: "friend", favour: "friend", moveIn: "partner", meetThem: "partner", kidsTalk: "partner", notHappening: "partner", adoptionPath: "partner", newParents: "partner" };
 function setup(def, traits) {
   const c = createCharacter("P", "Test", "female", "us");
   c.age = ageFor[def.key]; c.money = 30000; c.yearLog = []; c.network = 10;
@@ -35,6 +35,7 @@ function setup(def, traits) {
   const r = newPerson(c, { type: t, age: rAge });
   r.level = 60; r.traits = traits; r.name = "Sam Test";
   c.relationships.push(r);
+  if (["notHappening", "adoptionPath", "newParents"].includes(def.key)) { c.familyPlan = { plan: def.key === "adoptionPath" ? "adopt" : "trying", since: c.age - 2, tried: 2, withId: r.id }; c.money = 40000; }
   return { c, r };
 }
 const TRAITSETS = [["warm"], ["grumpy", "competitive"], ["private"], ["frugal", "loyal"], ["adventurous", "funny"], ["romantic", "stubborn"], ["generous", "anxious"], ["dramatic"]];

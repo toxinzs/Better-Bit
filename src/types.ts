@@ -89,6 +89,7 @@ export type Relationship = {
   coParent?: string; // relationship id of the child's other parent, when known
   adoption?: { kind: AdoptionKind; age: number }; // this child was placed for adoption
   hidden?: boolean; // not shown (a closed adoption until they find you)
+  adopted?: boolean; // this child joined your family through adoption
   wealth?: number; // hidden 0-100: how much money they could spare
   harass?: number; // ex: how much unwanted contact you've made lately (decays yearly)
   incidents?: number; // ex: how many times it's escalated (drive-bys, showing up, their own harassment)
@@ -685,6 +686,8 @@ export type Character = {
   flags?: string[];
   pregnant?: boolean; // legacy flag from before pregnancy had a carrier - migrated to `pregnancy`
   pregnancy?: Pregnancy;
+  // where you and a partner stand on kids: set by the talk about it, then lived out year by year
+  familyPlan?: { plan: "open" | "trying" | "later" | "never" | "adopt"; since: number; tried: number; withId?: string };
   bio?: Bio;
   pendingBabyId?: string;
   // hidden stats (never shown as a number)

@@ -96,10 +96,6 @@ export const EVERYDAY_EVENTS: LifeEvent[] = [
     ["Plan a surprise party", (c) => { c.money -= $(c, 250); const p = partner(c); if (p) p.level = clamp(p.level + 8); mood(c, 3, "Making someone happy"); }, "They cried. The good kind."],
     ["A quiet dinner for two", (c) => { c.money -= $(c, 90); const p = partner(c); if (p) p.level = clamp(p.level + 5); }, "It was perfect."],
   ], 1.3, (c) => !!partner(c)),
-  ask("moving-in-together", 20, 45, "You and your partner have been together a while. Do you move in together?", [
-    ["Move in", (c) => { const p = partner(c); if (p) p.level = clamp(p.level + 6); c.stress = clamp((c.stress ?? 25) + 3); }, "Two toothbrushes, one very small bathroom shelf."],
-    ["Not yet", (c) => { const p = partner(c); if (p) p.level = clamp(p.level - 3); }, "You weren't ready, and they noticed."],
-  ], 1.3, (c) => !!partner(c) && !partner(c)!.married, true),
   ask("borrow-car", 20, 70, "A cousin asks to borrow your car for the weekend.", [
     ["Lend it", (c) => { if (random() < 0.2) { c.money -= $(c, 500); c.yearLog.push("It came back with a dent."); } else mood(c, 1, "Being generous"); }, "You held your breath until it came back."],
     ["Say no", (c) => { const k = kin(c); if (k) k.level = clamp(k.level - 3); }, "It's your car. Still, the silence was long."],

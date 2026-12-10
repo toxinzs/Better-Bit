@@ -37,7 +37,7 @@ const familyEvent = (id: string, minAge: number, maxAge: number, weight: number,
   minAge,
   maxAge,
   weight,
-  condition: (c) => couplePossible(c, partner(c)) && extra(c),
+  condition: (c) => couplePossible(c, partner(c)) && extra(c) && (!c.familyPlan || c.familyPlan.plan === "open"),
   text: () => text,
   choices: [
     {

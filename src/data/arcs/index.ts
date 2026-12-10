@@ -1,3 +1,4 @@
+import "./family";
 import type { Character, Relationship } from "../../types";
 import { registerArc, arcDoneWith, arcsOf, type ArcCtx, type ArcChoice, type ArcOutcome } from "../../engine/arcs";
 import { ageOf } from "../../engine/people";

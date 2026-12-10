@@ -2,7 +2,7 @@
 // Core Update or DLC pack landing, major for something that changes the
 // game in a fundamental way. Add a matching CHANGELOG entry (newest first)
 // whenever the version bumps - that's what WhatsNewModal reads from.
-export const APP_VERSION = "3.0.0-alpha.11";
+export const APP_VERSION = "3.0.0-alpha.12";
 
 export type ChangelogEntry = {
   version: string;
@@ -11,6 +11,18 @@ export type ChangelogEntry = {
 };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "3.0.0-alpha.12",
+    title: "Love & Family (overhaul beta)",
+    highlights: [
+      "Whether someone wants children is part of who they are. You find out in a real conversation (The Question of Kids), and if you want different things you have to decide what to do about it, up to and including parting ways",
+      "What you decide becomes a plan you live out: trying for a baby is a real yearly chance that depends on both your ages and health, waiting turns into trying, and a plan ends when the person does",
+      "Two years of trying without luck starts its own story: keep trying, see a specialist (IVF or insemination, with real costs and a result you actually see), look into adoption, or stop and choose each other",
+      "Adoption is a real road now: the agency, an infant or an older child, the match, and the first year as a new family",
+      "The first year as parents has its own story: who takes the nights, and what it does to you both",
+      "Moving in together and meeting their family are stories now, shaped by who your partner is. A partner's page shows where they stand on kids and what the two of you have planned",
+    ],
+  },
   {
     version: "3.0.0-alpha.11",
     title: "Do Right By Them (overhaul beta)",

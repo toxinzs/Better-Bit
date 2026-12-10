@@ -47,10 +47,25 @@ land differently on different people (`engine/styles.ts`), what you know about a
 context-aware Spend Time (`engine/deeds.ts`), the person page showing only what you've learned,
 `scripts/sim-talk.mjs` in verify. Events that claimed a friend but made none now create one.
 
+**Slice 2b (3.0.0-alpha.11): do right by them.** Advice by topic and by who is giving it, favours
+you do and ask (a loan creates a real debt), outings scored against who they are with a place that
+is really theirs once you know them, gifts that weigh temper, values and circumstance
+(`engine/helping.ts`, `engine/venues.ts`, `engine/gifts.ts`).
+
+**Slice 3a (3.0.0-alpha.12): love and family.** Whether someone wants kids is part of who they are
+(`engine/family.ts` `kidsStance`), you find out in The Question of Kids (an anchor) and the answer
+becomes a plan (`Character.familyPlan`: trying / later / adopt / never) that the year tick lives out.
+Trying for a baby is a real yearly roll; two years without one starts Trying (a specialist, IVF,
+adoption or stopping); adoption is now a real road (an adopted child joins the family); the first
+year as parents is an arc. Moving In and Meeting Their People are arcs too. Person page shows
+their stance on kids and your plan. `scripts/sim-family.mjs` is in verify.
+
+**Dating is the next piece of this**, kept separate: how you meet, compatibility, the early
+dates, exclusivity, the proposal as a thread (right now "Met someone" makes a partner in one click).
+
 ## Next slices (in this order)
 
-2. ~~Interactions~~ done in slice 2. Still to tailor: Give a Gift, Ask for Advice, Go Out venues, Do/Ask a Favour.
-3. **Family.** Siblings, grandparents, in-laws, raising a child as arcs (the toddler years, the
+3. **Family (rest).** Siblings, grandparents, in-laws, raising a child as arcs (the toddler years, the
    teenager who stops talking, the child who leaves, a grandchild).
 4. **School.** A year of school as a thread: a teacher who notices, a rival, a subject you're good
    at, a group you fall into; ties into who your friends become.
