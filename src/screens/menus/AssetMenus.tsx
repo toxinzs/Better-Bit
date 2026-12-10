@@ -6,7 +6,6 @@ import { useNav } from "../../nav/navStore";
 import MenuScreen, { MenuRow, SectionLabel } from "../../nav/MenuScreen";
 import Card from "../../components/Card";
 import Button from "../../components/Button";
-import GradientBg from "../../components/GradientBg";
 import NetWorthChart from "../../components/NetWorthChart";
 import { availableCars } from "../../data/assets";
 import { homeListingsFor } from "../../engine/location";
@@ -57,23 +56,26 @@ export function AssetsHub() {
 
   return (
     <ScrollView contentContainerStyle={tabStyles.scroll} showsVerticalScrollIndicator={false}>
-      <GradientBg id="moneyHero" from={colors.gradMoney} to={colors.surface} radius={radii.lg} style={styles.hero}>
+      <View style={styles.hero}>
         <Text style={styles.netWorthLabel}>NET WORTH</Text>
-        <Text style={styles.netWorthValue}>{netWorth < 0 ? "-" : ""}${Math.abs(netWorth).toLocaleString()}</Text>
+        <Text style={[styles.netWorthValue, netWorth < 0 && { color: colors.ember }]}>{netWorth < 0 ? "-" : ""}${Math.abs(netWorth).toLocaleString()}</Text>
         {change !== null ? (
-          <Text style={[styles.netWorthChange, { color: change >= 0 ? colors.primary : colors.danger }]}>
-            {change >= 0 ? "▲" : "▼"} ${Math.abs(change).toLocaleString()} since last year
-          </Text>
+          <View style={styles.changeRow}>
+            <View style={[styles.dot, { backgroundColor: change >= 0 ? colors.mint : colors.ember }]} />
+            <Text style={styles.netWorthChange}>
+              {change >= 0 ? "Up" : "Down"} ${Math.abs(change).toLocaleString()} since last year
+            </Text>
+          </View>
         ) : null}
-        <View style={{ marginTop: spacing.md }}>
-          <NetWorthChart points={[...(character.wealthHistory ?? []).slice(-40)]} color={netWorth >= 0 ? colors.primary : colors.danger} />
+        <View style={{ marginTop: spacing.lg, alignSelf: "stretch" }}>
+          <NetWorthChart points={[...(character.wealthHistory ?? []).slice(-40)]} color={netWorth >= 0 ? colors.primary : colors.ember} />
         </View>
-        <View style={styles.heroTiles}>
-          <Tile label="Cash" value={`$${character.money.toLocaleString()}`} />
-          <Tile label="Invested" value={`$${(investTotal + retirement.balance).toLocaleString()}`} />
-          <Tile label="Debt" value={debtTotal > 0 ? `-$${debtTotal.toLocaleString()}` : "$0"} danger={debtTotal > 0} />
+        <View style={styles.leaders}>
+          <Leader dot={colors.mint} label="Cash" value={`${character.money < 0 ? "-" : ""}$${Math.abs(character.money).toLocaleString()}`} />
+          <Leader dot={colors.sky} label="Invested" value={`$${(investTotal + retirement.balance).toLocaleString()}`} />
+          <Leader dot={colors.ember} label="Debt" value={debtTotal > 0 ? `-$${debtTotal.toLocaleString()}` : "$0"} danger={debtTotal > 0} />
         </View>
-      </GradientBg>
+      </View>
 
       {b && (b.income > 0 || spent > 0) ? (
         <View style={styles.flowCard}>
@@ -119,7 +121,7 @@ function WorryCard() {
   const character = useGameStore((s) => s.character);
   if (!character) return null;
   const w = Math.round(character.worry ?? 0);
-  const col = w >= 65 ? colors.danger : w >= 40 ? colors.gold : colors.primary;
+  const col = w >= 65 ? colors.ember : w >= 40 ? colors.primary : colors.mint;
   const months = cushionMonths(character);
   return (
     <View style={styles.flowCard}>
@@ -139,11 +141,14 @@ function WorryCard() {
   );
 }
 
-function Tile({ label, value, danger }: { label: string; value: string; danger?: boolean }) {
+// A dotted-leader row: label ........ value, with a small meaning dot.
+function Leader({ label, value, dot, danger }: { label: string; value: string; dot: string; danger?: boolean }) {
   return (
-    <View style={styles.heroTile}>
-      <Text style={styles.heroTileLabel}>{label}</Text>
-      <Text style={[styles.heroTileValue, danger && { color: colors.danger }]}>{value}</Text>
+    <View style={styles.leader}>
+      <View style={[styles.dot, { backgroundColor: dot }]} />
+      <Text style={styles.leaderLabel}>{label}</Text>
+      <View style={styles.leaderDots} />
+      <Text style={[styles.leaderValue, danger && { color: colors.ember }]}>{value}</Text>
     </View>
   );
 }
@@ -624,22 +629,25 @@ export function RetireMenu() {
 }
 
 const styles = StyleSheet.create({
-  hero: { padding: spacing.lg, borderWidth: 1, borderColor: colors.border, marginBottom: spacing.md, alignItems: "center" },
-  heroTiles: { alignSelf: "stretch", flexDirection: "row", gap: spacing.sm, marginTop: spacing.lg },
-  heroTile: { flex: 1, backgroundColor: colors.shade, borderRadius: radii.md, padding: spacing.md, alignItems: "center" },
-  heroTileLabel: { color: colors.textSecondary, fontFamily: fonts.semiBold, fontSize: fontSize.xs },
-  heroTileValue: { color: colors.textPrimary, fontFamily: fonts.extraBold, fontSize: fontSize.base, marginTop: 2 },
-  netWorthLabel: { color: colors.textSecondary, fontFamily: fonts.bold, fontSize: fontSize.xs, letterSpacing: 1.5, marginBottom: 4 },
-  netWorthValue: { color: colors.primary, fontFamily: fonts.extraBold, fontSize: fontSize.display },
-  netWorthChange: { fontFamily: fonts.bold, fontSize: fontSize.md, marginTop: 2 },
-  flowCard: { backgroundColor: colors.surface, borderRadius: radii.lg, borderWidth: 1, borderColor: colors.border, padding: spacing.lg, marginTop: spacing.sm },
+  hero: { paddingTop: spacing.md, paddingBottom: spacing.lg, marginBottom: spacing.md, alignItems: "center" },
+  dot: { width: 6, height: 6, borderRadius: 3 },
+  changeRow: { flexDirection: "row", alignItems: "center", gap: 7, marginTop: 4 },
+  leaders: { alignSelf: "stretch", marginTop: spacing.lg, gap: 2 },
+  leader: { flexDirection: "row", alignItems: "center", gap: 9, paddingVertical: 7 },
+  leaderLabel: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: fontSize.base },
+  leaderDots: { flex: 1, height: 1, borderBottomWidth: 1, borderStyle: "dotted", borderColor: colors.hairline, marginTop: 6 },
+  leaderValue: { color: colors.textPrimary, fontFamily: fonts.light, fontSize: fontSize.lg },
+  netWorthLabel: { color: colors.textMuted, fontFamily: fonts.semiBold, fontSize: fontSize.xs, letterSpacing: 3, marginBottom: 2 },
+  netWorthValue: { color: colors.textPrimary, fontFamily: fonts.thin, fontSize: 64, letterSpacing: -2 },
+  netWorthChange: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: fontSize.md },
+  flowCard: { borderRadius: radii.lg, borderWidth: 1, borderColor: colors.hairline, padding: spacing.lg, marginTop: spacing.sm },
   flowHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", marginBottom: spacing.sm },
-  flowTitle: { color: colors.textSecondary, fontFamily: fonts.bold, fontSize: fontSize.sm, letterSpacing: 0.6, textTransform: "uppercase" },
-  flowLeft: { fontFamily: fonts.extraBold, fontSize: fontSize.lg },
-  flowBar: { flexDirection: "row", height: 10, borderRadius: 5, overflow: "hidden", backgroundColor: colors.surfaceRaised, gap: 2 },
-  flowSpent: { backgroundColor: colors.danger + "cc", borderRadius: 5 },
-  flowKept: { backgroundColor: colors.primary, borderRadius: 5 },
+  flowTitle: { color: colors.textMuted, fontFamily: fonts.semiBold, fontSize: fontSize.xs, letterSpacing: 2, textTransform: "uppercase" },
+  flowLeft: { fontFamily: fonts.light, fontSize: fontSize.xl },
+  flowBar: { flexDirection: "row", height: 3, borderRadius: 2, overflow: "hidden", backgroundColor: colors.track, gap: 2 },
+  flowSpent: { backgroundColor: colors.ember, borderRadius: 2 },
+  flowKept: { backgroundColor: colors.mint, borderRadius: 2 },
   flowRow: { flexDirection: "row", justifyContent: "space-between", marginTop: spacing.sm },
   flowSub: { color: colors.textMuted, fontFamily: fonts.semiBold, fontSize: fontSize.sm },
-  flowNum: { color: colors.textPrimary, fontFamily: fonts.extraBold },
+  flowNum: { color: colors.textPrimary, fontFamily: fonts.semiBold },
 });

@@ -2,7 +2,7 @@
 // Core Update or DLC pack landing, major for something that changes the
 // game in a fundamental way. Add a matching CHANGELOG entry (newest first)
 // whenever the version bumps - that's what WhatsNewModal reads from.
-export const APP_VERSION = "3.0.0-alpha.2";
+export const APP_VERSION = "3.0.0-alpha.3";
 
 export type ChangelogEntry = {
   version: string;
@@ -11,6 +11,20 @@ export type ChangelogEntry = {
 };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "3.0.0-alpha.3",
+    title: "The Look (overhaul beta)",
+    highlights: [
+      "One defined look for the whole game: a night-violet ground with a single amber lamp, and cream paper slips for anything you read, choose or press",
+      "The Life screen leads with a giant hair-thin age over a lit dusk scene; this year's diary is a paper slip, and every year in your story is one more slip on a dotted spine",
+      "Life events are polaroid memory cards with a Young Serif narrator; the choice you're about to pick lifts into a paper slip with an amber shadow",
+      "Money is quiet: a thin net-worth numeral, an amber sparkline and dotted-leader rows with small meaning dots (mint in, ember out, sky for investing)",
+      "People wear a thin cream outline and a warm rim light so they pop off every scene; the Age Up button is an amber wax seal that fills as the year goes",
+      "Two themes, designed rather than inverted: Night and a warm Day. Old saved themes map across",
+      "Prison and bankruptcy drain the colour from the whole app, and the death screen is a single quiet page",
+      "Old saves load unchanged",
+    ],
+  },
   {
     version: "3.0.0-alpha.2",
     title: "A New Look (overhaul beta)",

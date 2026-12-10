@@ -32,13 +32,25 @@ export default function GameOverScreen() {
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={styles.scroll}>
         <View style={styles.headerWrap}>
-          <View style={{ width: "100%" }}>
+          <Text style={styles.kicker}>A LIFE</Text>
+          <Text style={styles.name}>
+            {character.firstName} {character.lastName}
+          </Text>
+          <Text style={styles.years}>{`${character.age} years`}</Text>
+          <View style={styles.sceneWrap}>
             <LifeScene character={character} world={worldState} scrollY={zeroScroll} ending />
           </View>
-          <Text style={styles.title}>End of the line</Text>
-          <Text style={styles.subtitle}>
-            {character.firstName} {character.lastName} lived to {character.age}
-            {character.causeOfDeath ? ` (${character.causeOfDeath})` : ""}.
+          <Text style={styles.line2}>
+            {character.causeOfDeath ? `${character.firstName} died of ${character.causeOfDeath.toLowerCase()}.` : `${character.firstName} lived a whole life.`}
+          </Text>
+          <View style={styles.facts}>
+            <Fact label="NET WORTH" value={`$${totalNetWorth(character, worldState).toLocaleString()}`} />
+            <Fact label="LIFE SCORE" value={String(lifeScore(character))} />
+            <Fact label="LEFT BEHIND" value={String(character.relationships.filter((r) => r.alive).length)} />
+          </View>
+          <Button label="Start another life" variant="primary" size="lg" onPress={() => beginLife(lifeFromSpec(rollLifeSpec()))} style={styles.heroBtn} />
+          <Text style={styles.link} onPress={restart} accessibilityRole="button">
+            Create a new life instead
           </Text>
         </View>
 
@@ -130,10 +142,17 @@ export default function GameOverScreen() {
           </Card>
         )}
 
-        <Button label="Live another random life" icon="dice" variant="primary" size="lg" onPress={() => beginLife(lifeFromSpec(rollLifeSpec()))} style={styles.restartBtn} />
-        <Button label="Create a new life" icon="create" variant="secondary" size="lg" onPress={restart} style={styles.restartBtn} />
       </ScrollView>
     </SafeAreaView>
+  );
+}
+
+function Fact({ label, value }: { label: string; value: string }) {
+  return (
+    <View style={{ alignItems: "center", flex: 1 }}>
+      <Text style={styles.factValue}>{value}</Text>
+      <Text style={styles.factLabel}>{label}</Text>
+    </View>
   );
 }
 
@@ -162,27 +181,16 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: spacing.xl,
   },
-  badge: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
-    backgroundColor: colors.surfaceRaised,
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: spacing.sm,
-  },
-  title: {
-    fontSize: fontSize.xxl,
-    fontFamily: fonts.extraBold,
-    color: colors.textPrimary,
-  },
-  subtitle: {
-    fontSize: fontSize.base,
-    fontFamily: fonts.regular,
-    color: colors.textSecondary,
-    textAlign: "center",
-    marginTop: spacing.xs,
-  },
+  kicker: { color: colors.textMuted, fontFamily: fonts.semiBold, fontSize: fontSize.xs, letterSpacing: 4, marginTop: spacing.lg },
+  name: { color: colors.textPrimary, fontFamily: fonts.story, fontSize: 30, textAlign: "center", marginTop: spacing.sm },
+  years: { color: colors.textSecondary, fontFamily: fonts.thin, fontSize: 22, letterSpacing: 3, marginTop: 2 },
+  sceneWrap: { width: "100%", marginTop: spacing.md },
+  line2: { color: colors.textPrimary, fontFamily: fonts.story, fontSize: fontSize.lg, textAlign: "center", marginTop: spacing.sm, paddingHorizontal: spacing.lg },
+  facts: { flexDirection: "row", width: "100%", marginTop: spacing.xl, marginBottom: spacing.xl },
+  factValue: { color: colors.textPrimary, fontFamily: fonts.light, fontSize: 24 },
+  factLabel: { color: colors.textMuted, fontFamily: fonts.semiBold, fontSize: 10, letterSpacing: 2, marginTop: 4 },
+  heroBtn: { alignSelf: "stretch" },
+  link: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: fontSize.base, marginTop: spacing.lg, textDecorationLine: "underline" },
   sectionTitle: {
     color: colors.textPrimary,
     fontFamily: fonts.bold,

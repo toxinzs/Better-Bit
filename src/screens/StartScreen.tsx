@@ -99,7 +99,7 @@ function Orb({ size, color, x, y, delay }: { size: number; color: string; x: str
     <Animated.View
       pointerEvents="none"
       style={{
-        position: "absolute", left: x as never, top: y as never, width: size, height: size, borderRadius: size / 2, backgroundColor: color, opacity: 0.16,
+        position: "absolute", left: x as never, top: y as never, width: size, height: size, borderRadius: size / 2, backgroundColor: color, opacity: 0.07,
         transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [0, -26] }) }, { translateX: v.interpolate({ inputRange: [0, 1], outputRange: [0, 16] }) }],
       }}
     />
@@ -480,9 +480,9 @@ const styles = StyleSheet.create({
   parentsRow: { flexDirection: "row", gap: spacing.md },
   parentMini: { flex: 1, alignItems: "center", gap: 2 },
   logoWrap: { alignItems: "center", marginBottom: spacing.xl },
-  logoBadge: { width: 52, height: 52, borderRadius: 18, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center", marginBottom: spacing.md, shadowColor: colors.primary, shadowOpacity: 0.6, shadowRadius: 22, shadowOffset: { width: 0, height: 8 }, elevation: 8 },
-  title: { fontSize: 40, fontFamily: fonts.extraBold, color: colors.textPrimary, letterSpacing: -1.2 },
-  subtitle: { fontSize: fontSize.base, fontFamily: fonts.regular, color: colors.textSecondary, marginTop: 2 },
+  logoBadge: { width: 52, height: 52, borderRadius: 26, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center", marginBottom: spacing.md, shadowColor: colors.primary, shadowOpacity: 0.35, shadowRadius: 18, shadowOffset: { width: 0, height: 0 } },
+  title: { fontSize: 44, fontFamily: fonts.light, color: colors.textPrimary, letterSpacing: -1 },
+  subtitle: { fontSize: fontSize.lg, fontFamily: fonts.story, color: colors.textSecondary, marginTop: 4 },
   previewWrap: {
     width: 150, height: 196, borderRadius: radii.xl, backgroundColor: colors.glass, borderWidth: 1, borderColor: colors.hairline,
     overflow: "hidden", alignItems: "center", justifyContent: "flex-end", paddingBottom: 6,

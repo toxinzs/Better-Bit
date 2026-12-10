@@ -26,13 +26,13 @@ export default function NetWorthChart({ points, color = colors.primary, height =
         <Svg width="100%" height="100%" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none">
           <Defs>
             <LinearGradient id="nwfill" x1="0" y1="0" x2="0" y2="1">
-              <Stop offset="0" stopColor={color} stopOpacity={0.32} />
+              <Stop offset="0" stopColor={color} stopOpacity={0.18} />
               <Stop offset="1" stopColor={color} stopOpacity={0} />
             </LinearGradient>
           </Defs>
           {lo < 0 ? <Line x1={pad} x2={W - pad} y1={y(0)} y2={y(0)} stroke={colors.textMuted} strokeWidth={1} strokeDasharray="4 4" opacity={0.6} /> : null}
           <Path d={area} fill="url(#nwfill)" />
-          <Path d={line} fill="none" stroke={color} strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
+          <Path d={line} fill="none" stroke={color} strokeWidth={1.5} strokeLinejoin="round" strokeLinecap="round" />
         </Svg>
         <View pointerEvents="none" style={[styles.dot, { left: `${dotX}%`, top: `${dotY}%`, backgroundColor: color }]} />
       </View>
@@ -46,7 +46,7 @@ export default function NetWorthChart({ points, color = colors.primary, height =
 
 const styles = StyleSheet.create({
   note: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: fontSize.sm, marginTop: 8 },
-  dot: { position: "absolute", width: 10, height: 10, borderRadius: 5, marginLeft: -5, marginTop: -5, borderWidth: 2, borderColor: colors.surface },
+  dot: { position: "absolute", width: 8, height: 8, borderRadius: 4, marginLeft: -4, marginTop: -4, borderWidth: 2, borderColor: colors.background },
   axis: { flexDirection: "row", justifyContent: "space-between", marginTop: 2 },
-  axisText: { color: colors.textMuted, fontFamily: fonts.semiBold, fontSize: fontSize.xs },
+  axisText: { color: colors.textMuted, fontFamily: fonts.light, fontSize: fontSize.xs, letterSpacing: 1 },
 });

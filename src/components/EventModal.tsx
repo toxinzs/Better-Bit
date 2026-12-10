@@ -1,8 +1,9 @@
 import React from "react";
-import { Platform, ScrollView, StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from "react-native";
+import { Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { Character, LifeEvent, WorldState } from "../types";
-import { colors, fonts, fontSize, radii, spacing } from "../theme";
+import { colors, fonts, fontSize, radii, slipShadow, spacing } from "../theme";
+import { slipText } from "./Slip";
 import ModalBase from "./ModalBase";
 import { FadeInUp } from "../motion";
 import { PersonAvatar } from "./Avatar";
@@ -40,7 +41,7 @@ export default function EventModal({
       {event.banner && (
         <View style={styles.banner}>
           <View style={styles.bannerIcon}>
-            <Ionicons name={(event.banner.icon as keyof typeof Ionicons.glyphMap) ?? "briefcase"} size={20} color={colors.smarts} />
+            <Ionicons name={(event.banner.icon as keyof typeof Ionicons.glyphMap) ?? "briefcase"} size={20} color={colors.sky} />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={styles.bannerTitle} numberOfLines={1}>
@@ -83,30 +84,35 @@ export default function EventModal({
             const good = choice.tone === "good";
             return (
               <FadeInUp key={i} delay={stagger(i)} distance={10}>
-                <TouchableOpacity
+                <Pressable
                   accessibilityRole="button"
                   accessibilityState={{ disabled: !!choice.disabled }}
                   disabled={choice.disabled}
-                  activeOpacity={0.7}
-                  style={[
+                  onPress={() => onChoose(i)}
+                  style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [
                     styles.choiceBtn,
-                    danger && { borderColor: colors.danger + "88" },
+                    danger && { borderColor: colors.ember + "99" },
                     good && { borderColor: colors.primary + "88" },
+                    (pressed || hovered) && styles.choiceOn,
+                    pressed && { transform: [{ translateX: 2 }, { translateY: 2 }], shadowOffset: { width: 1, height: 2 } },
                     choice.disabled && { opacity: 0.4 },
                   ]}
-                  onPress={() => onChoose(i)}
                 >
-                  {Platform.OS === "web" && settings.shortcuts && i < 9 ? (
-                    <View style={styles.keycap}>
-                      <Text style={styles.keycapText}>{i + 1}</Text>
-                    </View>
-                  ) : null}
-                  <View style={{ flex: 1 }}>
-                    <Text style={[styles.choiceText, danger && { color: colors.danger }]}>{choice.label}</Text>
-                    {choice.sublabel ? <Text style={styles.choiceSub}>{choice.sublabel}</Text> : null}
-                  </View>
-                  <Ionicons name="chevron-forward" size={16} color={colors.textSecondary} />
-                </TouchableOpacity>
+                  {({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => {
+                    const on = pressed || hovered;
+                    return (
+                      <>
+                        {Platform.OS === "web" && settings.shortcuts && i < 9 ? (
+                          <Text style={[styles.keycapText, on && { color: slipText.dim }]}>{i + 1}</Text>
+                        ) : null}
+                        <View style={{ flex: 1 }}>
+                          <Text style={[styles.choiceText, danger && { color: colors.ember }, on && { color: slipText.ink }]}>{choice.label}</Text>
+                          {choice.sublabel ? <Text style={[styles.choiceSub, on && { color: slipText.dim }]}>{choice.sublabel}</Text> : null}
+                        </View>
+                      </>
+                    );
+                  }}
+                </Pressable>
               </FadeInUp>
             );
           })}
@@ -131,26 +137,28 @@ const styles = StyleSheet.create({
     height: 42,
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: colors.smarts + "44",
-    backgroundColor: colors.smarts + "22",
+    borderColor: colors.hairline,
+    backgroundColor: "transparent",
     alignItems: "center",
     justifyContent: "center",
   },
   bannerTitle: {
     color: colors.textPrimary,
-    fontFamily: fonts.extraBold,
+    fontFamily: fonts.story,
     fontSize: fontSize.lg,
   },
   stepChip: {
-    backgroundColor: colors.smarts + "22",
+    borderWidth: 1,
+    borderColor: colors.hairline,
     borderRadius: radii.pill,
     paddingHorizontal: 10,
     paddingVertical: 4,
   },
   stepText: {
-    color: colors.smarts,
-    fontFamily: fonts.bold,
+    color: colors.sky,
+    fontFamily: fonts.semiBold,
     fontSize: fontSize.xs,
+    letterSpacing: 1,
   },
   whoRow: {
     flexDirection: "row",
@@ -162,7 +170,7 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: colors.glassStrong,
+    backgroundColor: "transparent",
     borderWidth: 1,
     borderColor: colors.hairline,
     alignItems: "center",
@@ -181,40 +189,35 @@ const styles = StyleSheet.create({
   },
   text: {
     color: colors.textPrimary,
-    fontFamily: fonts.semiBold,
+    fontFamily: fonts.story,
     fontSize: fontSize.xl,
-    lineHeight: 26,
+    lineHeight: 29,
     marginBottom: spacing.lg,
   },
   choices: {
-    gap: spacing.sm,
+    gap: spacing.sm + 2,
   },
   choiceBtn: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
-    backgroundColor: colors.glassStrong,
     borderWidth: 1,
     borderColor: colors.hairline,
     paddingVertical: 14,
     paddingHorizontal: spacing.md,
-    borderRadius: radii.lg,
+    borderRadius: radii.md + 2,
   },
-  keycap: {
-    width: 22,
-    height: 22,
-    borderRadius: 7,
-    borderWidth: 1,
-    borderColor: colors.hairline,
-    backgroundColor: colors.glass,
-    alignItems: "center",
-    justifyContent: "center",
-    marginRight: spacing.sm,
+  // The row you're about to pick turns into a paper slip with the amber hard shadow.
+  choiceOn: {
+    backgroundColor: colors.paper,
+    borderColor: colors.paper,
+    ...slipShadow,
+    marginRight: 3,
   },
   keycapText: {
     color: colors.textMuted,
-    fontFamily: fonts.bold,
-    fontSize: fontSize.xs,
+    fontFamily: fonts.light,
+    fontSize: fontSize.base,
+    width: 26,
   },
   choiceText: {
     color: colors.textPrimary,
@@ -223,7 +226,7 @@ const styles = StyleSheet.create({
   },
   choiceSub: {
     color: colors.textSecondary,
-    fontFamily: fonts.semiBold,
+    fontFamily: fonts.regular,
     fontSize: fontSize.sm,
     marginTop: 2,
   },

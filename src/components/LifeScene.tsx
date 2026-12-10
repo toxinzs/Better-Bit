@@ -366,7 +366,17 @@ export default function LifeScene({ character, world, scrollY, ending = false, c
             <G transform={`translate(${W} 0) scale(-1 1)`}>
               <PlaceMemo kind={kind} sky={sky} />
             </G>
-            {colors.mode === "dark" ? <Rect x={-20} y={30} width={W + 40} height={110} fill="#1a1030" opacity={0.32} /> : null}
+            {colors.mode === "dark" ? (
+              <>
+                <Defs>
+                  <LinearGradient id="scene-plum" x1="0" y1="0" x2="0" y2="1">
+                    <Stop offset="0" stopColor="#1a1030" stopOpacity={0} />
+                    <Stop offset="1" stopColor="#1a1030" stopOpacity={0.4} />
+                  </LinearGradient>
+                </Defs>
+                <Rect x={-20} y={0} width={W + 40} height={140} fill="url(#scene-plum)" />
+              </>
+            ) : null}
             <Rect x={-20} y={138} width={W + 40} height={H + 40} fill={sky.ground} />
             <Rect x={-20} y={138} width={W + 40} height={3} fill="#000" opacity={0.12} />
             {[[24, 150], [110, 156], [170, 152], [232, 158], [300, 152], [372, 156]].map(([x, y], i) => <Ellipse key={i} cx={x} cy={y} rx={14} ry={2.4} fill="#000" opacity={0.08} />)}

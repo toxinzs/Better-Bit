@@ -25,7 +25,7 @@ function Hero({ c, world, push }: { c: Character; world: WorldState; push: (id: 
   const job = c.job;
   if (c.inJail) {
     return (
-      <GradientBg id="workHeroJail" from={mixColors(colors.surface, colors.danger, 0.25)} to={colors.surface} radius={radii.lg} style={styles.hero}>
+      <GradientBg id="workHeroJail" from={mixColors(colors.surface, colors.danger, 0.12)} to={colors.surface} radius={radii.lg} style={styles.hero}>
         <Text style={styles.kicker}>RIGHT NOW</Text>
         <Text style={styles.heroTitle}>Incarcerated</Text>
         <Text style={styles.heroSub}>You can't work from behind bars.</Text>
@@ -39,7 +39,7 @@ function Hero({ c, world, push }: { c: Character; world: WorldState; push: (id: 
     const years = Math.max(0, c.age - (job.since ?? c.age));
     return (
       <TouchableOpacity accessibilityRole="button" activeOpacity={0.9} onPress={() => push("career")}>
-        <GradientBg id="workHero" from={mixColors(colors.surface, colors.smarts, 0.3)} to={colors.surface} radius={radii.lg} style={styles.hero}>
+        <GradientBg id="workHero" from={mixColors(colors.surface, colors.sky, 0.1)} to={colors.surface} radius={radii.lg} style={styles.hero}>
           <View style={styles.rowBetween}>
             <Text style={styles.kicker}>{(job.kind === "parttime" ? "PART-TIME" : job.field ?? "FULL-TIME").toUpperCase()}</Text>
             <Text style={styles.heroTenure}>{years === 0 ? "New role" : `${years} yr in role`}</Text>
@@ -87,7 +87,7 @@ function Hero({ c, world, push }: { c: Character; world: WorldState; push: (id: 
   }
   if (c.retired) {
     return (
-      <GradientBg id="workHeroRet" from={mixColors(colors.surface, colors.gold, 0.22)} to={colors.surface} radius={radii.lg} style={styles.hero}>
+      <GradientBg id="workHeroRet" from={mixColors(colors.surface, colors.primary, 0.1)} to={colors.surface} radius={radii.lg} style={styles.hero}>
         <Text style={styles.kicker}>RETIRED</Text>
         <Text style={styles.heroTitle}>Enjoying it</Text>
         <Text style={styles.heroSub}>Your pension and savings are doing the work now.</Text>
@@ -194,9 +194,9 @@ export function WorkHub() {
 const styles = StyleSheet.create({
   hero: { padding: spacing.lg, borderWidth: 1, borderColor: colors.border, marginBottom: spacing.sm },
   rowBetween: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  kicker: { color: colors.textSecondary, fontFamily: fonts.bold, fontSize: fontSize.xs, letterSpacing: 1.3 },
+  kicker: { color: colors.textMuted, fontFamily: fonts.semiBold, fontSize: fontSize.xs, letterSpacing: 2.5 },
   heroTenure: { color: colors.textMuted, fontFamily: fonts.semiBold, fontSize: fontSize.sm },
-  heroTitle: { color: colors.textPrimary, fontFamily: fonts.extraBold, fontSize: fontSize.xxl, marginTop: 2 },
+  heroTitle: { color: colors.textPrimary, fontFamily: fonts.story, fontSize: fontSize.xxl, marginTop: 2 },
   heroSub: { color: colors.textSecondary, fontFamily: fonts.semiBold, fontSize: fontSize.md, marginTop: 2 },
   rungs: { flexDirection: "row", alignItems: "center", marginTop: spacing.lg },
   rung: { flexDirection: "row", alignItems: "center", flex: 1 },

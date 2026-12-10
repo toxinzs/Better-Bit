@@ -218,8 +218,11 @@ export default function HomeScreen() {
   const region = getRegion(character.originRegion);
   const activeTab = TABS.find((t) => t.key === tab)!;
 
+  // Quiet mode: prison and bankruptcy drain the colour out of the whole app.
+  const quiet = Platform.OS === "web" && !!(character.inJail || character.bankruptAge === character.age);
+
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={[styles.container, quiet && ({ filter: "saturate(0.55)" } as object)]}>
       <AppBackdrop tint={mixColors(colors.gradHeader, stageTint(character.age), colors.mode === "light" ? 0.3 : 0.55)} />
       <Animated.View style={{ flex: 1, transform: [{ translateX: shakeX }] }}>
       <View style={styles.header}>

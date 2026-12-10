@@ -1,47 +1,66 @@
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import Svg, { Circle } from "react-native-svg";
 import GradientBg from "./GradientBg";
+import { Grain } from "./AppBackdrop";
 import { Scene } from "../data/eventScenes";
-import { colors, fonts, fontSize, mixColors, radii, spacing } from "../theme";
+import { colors, fonts, fontSize, mixColors, spacing } from "../theme";
+import { slipText } from "./Slip";
 
-// The picture at the top of a life-event popup: a tinted gradient, a few soft shapes and a big
-// icon for the kind of moment it is.
+// The memory card at the top of a life-event popup: a polaroid. One photo (a dusk wash in the
+// moment's colour with its icon), one caption, a strip of tape. It is the only place a polaroid
+// is used, so an event always reads as "something to remember".
 let uid = 0;
 export default function SceneBanner({ scene, age }: { scene: Scene; age: number }) {
   const id = React.useRef(`scene-${uid++}`).current;
-  const from = mixColors(colors.surface, scene.color, 0.38);
-  const to = mixColors(colors.surface, scene.color, 0.1);
+  const from = mixColors(colors.ink, scene.color, 0.5);
+  const to = mixColors(colors.ink, scene.color, 0.12);
   return (
-    <GradientBg id={id} from={from} to={to} radius={radii.lg} style={styles.wrap}>
-      <View style={StyleSheet.absoluteFill} pointerEvents="none">
-        <Svg width="100%" height="100%" viewBox="0 0 300 76" preserveAspectRatio="xMaxYMid slice">
-          <Circle cx={262} cy={28} r={46} fill={scene.color} opacity={0.16} />
-          <Circle cx={226} cy={64} r={26} fill={scene.color} opacity={0.12} />
-          <Circle cx={292} cy={72} r={20} fill={scene.color} opacity={0.14} />
-          <Circle cx={188} cy={14} r={8} fill={scene.color} opacity={0.2} />
-        </Svg>
-      </View>
-      <View style={styles.row}>
-        <View style={[styles.iconWrap, { backgroundColor: scene.color + "33", borderColor: scene.color + "66" }]}>
-          <Ionicons name={scene.icon as keyof typeof Ionicons.glyphMap} size={22} color={scene.color} />
-        </View>
-        <View style={{ flex: 1 }}>
-          <Text style={[styles.label, { color: scene.color }]}>{scene.label.toUpperCase()}</Text>
+    <View style={styles.wrap}>
+      <View style={styles.card}>
+        <View style={[styles.tape, { backgroundColor: scene.color }]} />
+        <GradientBg id={id} from={from} to={to} radius={6} vertical style={styles.photo}>
+          <Grain />
+          <Ionicons name={scene.icon as keyof typeof Ionicons.glyphMap} size={44} color={colors.paper} style={styles.icon} />
+        </GradientBg>
+        <View style={styles.caption}>
+          <Text style={styles.label} numberOfLines={1}>
+            {scene.label}
+          </Text>
           <Text style={styles.age}>Age {age}</Text>
         </View>
-        <Ionicons name={scene.icon as keyof typeof Ionicons.glyphMap} size={46} color={scene.color} style={styles.big} />
       </View>
-    </GradientBg>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: { marginBottom: spacing.md, borderWidth: 1, borderColor: colors.border },
-  row: { flexDirection: "row", alignItems: "center", gap: spacing.md, padding: spacing.md },
-  iconWrap: { width: 42, height: 42, borderRadius: 14, alignItems: "center", justifyContent: "center", borderWidth: 1 },
-  label: { fontFamily: fonts.extraBold, fontSize: fontSize.sm, letterSpacing: 1.4 },
-  age: { color: colors.textSecondary, fontFamily: fonts.semiBold, fontSize: fontSize.sm, marginTop: 1 },
-  big: { opacity: 0.28, marginRight: spacing.xs },
+  wrap: { alignItems: "center", marginBottom: spacing.lg, marginTop: spacing.xs },
+  card: {
+    width: 220,
+    backgroundColor: colors.paper,
+    padding: 9,
+    paddingBottom: 8,
+    borderRadius: 4,
+    transform: [{ rotate: "-2deg" }],
+    shadowColor: "#000",
+    shadowOpacity: 0.35,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 6 },
+  },
+  tape: {
+    position: "absolute",
+    top: -9,
+    alignSelf: "center",
+    width: 58,
+    height: 16,
+    opacity: 0.85,
+    transform: [{ rotate: "3deg" }],
+    zIndex: 2,
+  },
+  photo: { height: 96, alignItems: "center", justifyContent: "center", overflow: "hidden" },
+  icon: { opacity: 0.9 },
+  caption: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", paddingTop: 8, paddingHorizontal: 2 },
+  label: { flex: 1, color: slipText.ink, fontFamily: fonts.story, fontSize: fontSize.base },
+  age: { color: slipText.dim, fontFamily: fonts.light, fontSize: fontSize.sm, letterSpacing: 1 },
 });

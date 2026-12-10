@@ -192,3 +192,11 @@ Beta note: the beta artifact has its own storage. To bring a life over from the 
 - Shell: transparent header, glass stat strip, floating dock, raised Age Up orb with an age-progress ring. Same five tabs on purpose (IA change is a later decision).
 - Creator (`components/Customizer.tsx`): pinned preview, age chips, Face/Hair/Body/Clothes/Extras tabs of picture tiles that each render the user's own character. Used on the start screen and in-game (Profile, Edit look; `setAppearance` in the store, cosmetic only).
 - Saves: every new Appearance field is optional with defaults, so old saves load unchanged. `npm run verify`: 18/18.
+
+### Phase 2b (the defined look): done, in the beta artifact as 3.0.0-alpha.3
+- Replaced the glass look with the blended "Better Bit look" (guide artifact): night ground, one amber lamp, cream paper slips (`components/Slip.tsx`) for anything read / chosen / pressed, hairline Outfit numerals, Young Serif only for the narrator. Two themes, Night and Day (day is designed, not inverted); old saved themes map across (`light` becomes `day`).
+- The tell: giant thin age numeral over a lit dusk scene, paper slips, and a cream outline plus warm rim light on people only (`outlineFilter()` in `components/Avatar.tsx`, ink outline by day).
+- Event popups are polaroid memory cards (`SceneBanner`); the hovered/pressed choice becomes a raised paper slip. Notices, the death screen (quiet, one slip action), Money (thin net-worth numeral, amber sparkline, dotted-leader rows), the Age Up wax seal and the dock were rebuilt.
+- Quiet mode (web): prison and bankruptcy-year drain saturation from the whole app. Death screen is a single page.
+- Still on the old surface styling inside deeper menus (they pick up the new tokens but weren't individually redesigned): Activities, most hub-local cards, Customizer chrome. A menu sweep belongs to Phase 7.
+- Saves untouched; `npm run verify`: 18/18.
