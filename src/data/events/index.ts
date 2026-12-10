@@ -1,4 +1,5 @@
 import { LifeEvent, StatusKey } from "../../types";
+import { applyOutcomes } from "./outcomes";
 import { CHILDHOOD_EVENTS } from "./childhood";
 import { CHILDHOOD_EXTRA_EVENTS } from "./childhood-extra";
 import { TEEN_EVENTS } from "./teen";
@@ -33,7 +34,7 @@ function withStatus(list: LifeEvent[], rules: { needs?: StatusKey[]; blockedBy?:
   return list.map((e) => ({ ...e, needs: e.needs ?? rules.needs, blockedBy: e.blockedBy ?? rules.blockedBy }));
 }
 
-export const EVENTS: LifeEvent[] = [
+export const EVENTS: LifeEvent[] = applyOutcomes([
   ...CHILDHOOD_EVENTS,
   ...CHILDHOOD_EXTRA_EVENTS,
   ...TEEN_EVENTS,
@@ -66,4 +67,4 @@ export const EVENTS: LifeEvent[] = [
   ...EVERYDAY_EVENTS,
   ...CREATOR_EVENTS,
   ...RIPPLE_EVENTS,
-];
+]);
