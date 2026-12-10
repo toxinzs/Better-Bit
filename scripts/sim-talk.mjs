@@ -70,14 +70,14 @@ for (const sc of TAILORED_SCENES) {
 console.log(fails ? `scenes: ${fails} failures` : `scenes: ${TAILORED_SCENES.length} tailored scenes, ${sceneRuns} choice runs, all clean`);
 
 // ---------- 2. the new actions, on every kind of person ----------
-const NEW = ["askLife", "confide", "reminisce", "apologise", "spendTime", "talk"];
+const NEW = ["askLife", "confide", "reminisce", "apologise", "spendTime", "talk", "askAdvice", "doFavor", "askFavor", "gift", "goOut"];
 let actionRuns = 0, offered = {};
 for (const type of TYPES) for (const traits of TRAITSETS) {
   for (const key of NEW) {
     const { c, r } = base(type, traits);
     r.history = [{ age: 20, text: "You took the blame for something they did." }, { age: 25, text: "You told them what that time meant." }];
     tell(r, 30, "turned_down", "You turned them down.", -3);
-    r.ledger = -400;
+    r.ledger = -400; r.known = ["values", "quirk"]; c.money = 5000;
     const list = actionsFor(c, r); const a = list.find((x) => x.key === key);
     if (!a || a.state === "locked") continue;
     offered[key] = (offered[key] ?? 0) + 1;
@@ -88,7 +88,7 @@ for (const type of TYPES) for (const traits of TRAITSETS) {
     for (let i = 0; i < ev.choices.length; i++) for (let rep = 0; rep < 8; rep++) {
       const c2 = structuredClone(c); const r2 = c2.relationships[0];
       const e2 = runPersonAction(c2, world, r2.id, key); if (!e2) break;
-      const ch = e2.choices[i]; if (!ch || ch.disabled) break;
+      const ch = e2.choices[i]; if (!ch || ch.disabled || ch.label === "Never mind") break;
       try { ch.effect(c2, world); actionRuns++; const t = ch.resultText?.(c2, world); if (bad(t)) { console.log("BAD RESULT", type, key, i, (t ?? "").slice(0, 100)); fails++; break; } const b = []; chk(c2, "c", b); if (b.length) { console.log("NaN", type, key, i, b[0]); fails++; } }
       catch (e) { console.log("THROW", type, key, i, e.message); fails++; break; }
     }
@@ -117,7 +117,7 @@ for (let i = 0; i < N; i++) {
       const answer = () => { while (ev && g++ < 20) { const o = (ev.choices ?? []).map((ch, idx) => ({ ch, idx })).filter((x) => !x.ch.disabled); if (!o.length) break; ev = resolveEvent(c, w, ev, o[Math.floor(Math.random() * o.length)].idx); } };
       answer();
       if (c.age >= 12) for (const r of c.relationships.filter((x) => x.alive && !x.hidden).slice(0, 4)) {
-        for (const key of ["talk", "spendTime", "askLife", "confide", "reminisce", "apologise"]) {
+        for (const key of ["talk", "spendTime", "askLife", "confide", "reminisce", "apologise", "askAdvice", "doFavor", "askFavor", "gift", "goOut"]) {
           if (Math.random() < 0.5) continue;
           const a = actionsFor(c, r).find((x) => x.key === key); if (!a || a.state !== "available") continue;
           const ev2 = runPersonAction(c, w, r.id, key);

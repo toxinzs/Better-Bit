@@ -20,8 +20,8 @@ const first = (r: Relationship) => r.name.split(" ")[0];
 const money = (n: number) => `$${Math.round(n).toLocaleString()}`;
 const rel = (c: Character, id: string) => c.relationships.find((x) => x.id === id);
 
-type Opt = { label: string; sublabel?: string; tone?: EventChoice["tone"]; disabled?: boolean; run: (c: Character, r: Relationship) => string };
-function scene(r: Relationship, kind: string, text: string, opts: Opt[]): LifeEvent {
+export type Opt = { label: string; sublabel?: string; tone?: EventChoice["tone"]; disabled?: boolean; run: (c: Character, r: Relationship) => string };
+export function scene(r: Relationship, kind: string, text: string, opts: Opt[]): LifeEvent {
   let result = "";
   return {
     id: uid(kind),

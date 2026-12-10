@@ -10,6 +10,9 @@ import {
 } from "./exes";
 import { ageOf, uid } from "./people";
 import { buildTalkEvent, categoryOf, dim, fillTokens, hasScene } from "./conversations";
+import { maybeLearn } from "./knowing";
+import { venueScore, venueHint, fitMult, fitLine, personalVenue, type TheirVenue } from "./venues";
+import { buildAdviceEvent, buildFavourEvent, buildAskFavourEvent } from "./helping";
 import { askLife as askLifeScene, confide, reminisce, apologise, canAskLife, canConfide, canReminisce, whatToMendWith, spendTimeLine, spendTimeExtras } from "./deeds";
 import { buildGiftEvent } from "./gifts";
 import { Protection, bothAdults, canConceive, makeLove, partnerParty, playerParty, visitPlacedChild, writeToPlacedChild } from "./intimacy";
@@ -402,7 +405,9 @@ function bond(r: Relationship, delta: number): string {
 function venueEvent(c: Character, r: Relationship, key: ActionKey, prompt: string, venues: Venue[]): LifeEvent {
   const usedBefore = usedThisYear(c, r, key);
   let result = "";
-  const list = venues.filter((v) => !v.partnerOnly || r.type === "partner");
+  const adult = c.age >= 18 && ageOf(c, r) >= 18;
+  const theirs = key === "goOut" && adult ? personalVenue(c, r) : null;
+  const list: TheirVenue[] = [...(theirs ? [theirs] : []), ...venues.filter((v) => !v.partnerOnly || r.type === "partner")];
   return {
     id: uid("out"),
     minAge: 0,
@@ -411,9 +416,12 @@ function venueEvent(c: Character, r: Relationship, key: ActionKey, prompt: strin
     text: () => prompt,
     logText: () => "",
     choices: [
-      ...list.map((v) => ({
+      ...list.map((v) => {
+        const hint = venueHint(c, r, v);
+        return {
         label: v.name,
-        sublabel: v.cost > 0 ? money(v.cost) : "Free",
+        sublabel: `${v.cost > 0 ? money(v.cost) : "Free"}${hint ? " · " + hint : ""}`,
+        tone: hint === "they'd love this" || hint === "really them" ? ("good" as const) : undefined,
         disabled: c.money < v.cost,
         effect: (cc: Character) => {
           // resolve-time character (the store copies it after the popup opens)
@@ -421,18 +429,23 @@ function venueEvent(c: Character, r: Relationship, key: ActionKey, prompt: strin
           r = cc.relationships.find((x) => x.id === r.id) ?? r;
           bump(c, r, key);
           c.money -= v.cost;
-          const meh = random() < 0.18;
-          const mult = dim(usedBefore) * (meh ? 0.5 : 1);
+          const fit = venueScore(c, r, v);
+          const meh = random() < (fit <= -1 ? 0.4 : fit >= 1 ? 0.08 : 0.18);
+          const mult = dim(usedBefore) * (meh ? 0.5 : 1) * fitMult(fit);
           const lvl = Math.max(1, Math.round(randomInt(v.lvl[0], v.lvl[1]) * mult));
-          const hap = Math.max(1, Math.round(randomInt(v.hap[0], v.hap[1]) * (meh ? 0.5 : 1)));
+          const hap = Math.max(1, Math.round(randomInt(v.hap[0], v.hap[1]) * (meh ? 0.5 : 1) * (fit >= 1 ? 1.2 : fit <= -1 ? 0.8 : 1)));
           r.level = clamp(r.level + lvl);
           c.stats.happiness = clamp(c.stats.happiness + hap);
           if (v.health) c.stats.health = clamp(c.stats.health + v.health);
           if (r.type === "partner") r.dates = (r.dates ?? 0) + 1;
-          result = `${meh ? v.meh : v.blurb}  ${bond(r, lvl)}${v.cost > 0 ? ` (-${money(v.cost)})` : ""}`;
+          // people open up where they feel at home
+          const learned = fit >= 1 && !meh && random() < 0.4 ? maybeLearn(c, r, 1) : null;
+          if (v.theirs) tell(r, c.age, "theirplace", `You took them somewhere that was really theirs.`, 1);
+          result = fillTokens(`${meh ? v.meh : v.blurb} ${fitLine(fit, !!v.theirs)}${learned ? ` ${learned}` : ""}`, r).replace(/\s+/g, " ").trim() + `  ${bond(r, lvl)}${v.cost > 0 ? ` (-${money(v.cost)})` : ""}`;
         },
         resultText: () => result,
-      })),
+      };
+      }),
       { label: "Never mind", effect: () => {} },
     ],
   };
@@ -663,17 +676,11 @@ function runPersonActionInner(
       return ev;
     }
     case "askAdvice":
-      bump(c, r, key);
-      c.yearLog.push(askAdvice(c, r, dim(used)));
-      return null;
+      return buildAdviceEvent(c, r, () => bump(c, r, key));
     case "doFavor":
-      bump(c, r, key);
-      c.yearLog.push(doFavor(c, r, dim(used)));
-      return null;
+      return buildFavourEvent(c, r, () => bump(c, r, key));
     case "askFavor":
-      bump(c, r, key);
-      c.yearLog.push(askFavor(c, r));
-      return null;
+      return buildAskFavourEvent(c, r, () => bump(c, r, key));
     case "hobbyTogether":
       bump(c, r, key);
       c.yearLog.push(hobbyTogether(c, r, dim(used)));

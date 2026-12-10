@@ -2,6 +2,9 @@ import { Character, LifeEvent, Relationship } from "../types";
 import { Audience, GIFTS, GiftDef, TASTE_LABEL, TASTE_TAGS, TasteTag } from "../data/gifts";
 import { ageOf, uid } from "./people";
 import { clamp } from "./util";
+import { personaOf, type Value } from "./persona";
+import { situationOf } from "./situation";
+import { noteHistory } from "./personMemory";
 
 // Gifts: ten offers per person per year (seeded by who + which year, so they
 // rotate but are stable within a year) and each person has hidden tastes, so
@@ -101,6 +104,39 @@ function basePoints(price: number): number {
   return clamp(Math.round(2 + Math.log2(Math.max(price, 5) / 5) * 1.6), 2, 16);
 }
 
+
+// ---- what a gift MEANS to this person, beyond whether it's their taste ----
+// Who they are (values, temper), what they're going through (ill, jobless, old) and what the gift
+// costs against what they'd be comfortable with. A $20 book can beat a $400 watch.
+const VALUE_TAGS: Record<Value, TasteTag[]> = {
+  loyalty: ["jewelry", "home"],
+  ambition: ["tech", "books", "tools"],
+  freedom: ["travel", "outdoors", "music"],
+  family: ["home", "food", "toys", "pets"],
+  money: ["jewelry", "tech", "fashion"],
+  honesty: ["books", "art"],
+  fun: ["games", "music", "sports", "food"],
+  faith: ["books", "wellness", "art"],
+};
+
+export function giftSense(c: Character, r: Relationship, gift: GiftDef): { mult: number; note: string } {
+  const p = personaOf(r);
+  const t = situationOf(c, r);
+  let mult = 1;
+  let note = "";
+  const hit = p.values.some((v) => VALUE_TAGS[v].some((tg) => gift.tags.includes(tg)));
+  if (hit) { mult *= 1.2; note = "It fit who they are."; }
+  if (t.has("ill") && gift.tags.some((x) => ["wellness", "home", "food", "books"].includes(x))) { mult *= 1.5; note = "It was just what they needed while they're unwell."; }
+  if (t.has("jobless") && gift.price >= 200 && p.temper === "proud") { mult *= 0.6; note = "It was too much for them to accept comfortably, and it showed."; }
+  else if (t.has("jobless") && gift.tags.some((x) => ["food", "home", "tools"].includes(x))) { mult *= 1.3; note = "Something useful, right when it counted."; }
+  if (p.temper === "proud" && gift.price >= 400) { mult *= 0.75; if (!note) note = "A bit much, and they let you know it."; }
+  if (p.temper === "guarded" && gift.romantic && r.level < 50) { mult *= 0.6; note = "A little much too soon for someone who plays it close."; }
+  if (p.temper === "anxious" && gift.price <= 30 && r.level >= 40) { mult *= 1.2; note = note || "The small, thoughtful kind of gift is the one that gets them."; }
+  if (p.values.includes("money") && gift.price >= 150) { mult *= 1.15; note = note || "They noticed the price tag, and weren't sorry they did."; }
+  if ((r.traits ?? []).includes("frugal") && gift.price >= 300) { mult *= 0.8; note = note || "\"You shouldn't have spent that,\" they said, and meant it."; }
+  return { mult, note };
+}
+
 const REPEAT_WINDOW_YEARS = 3;
 
 export type GiftOutcome = { delta: number; pref: Pref; line: string };
@@ -110,7 +146,8 @@ export function giveGift(c: Character, r: Relationship, gift: GiftDef): GiftOutc
   const pref = preferenceFor(r, gift);
   const repeat = (r.giftLog ?? []).some((g) => g.item === gift.name && c.age - g.age < REPEAT_WINDOW_YEARS);
   const typeBoost = r.type === "partner" ? 1.1 : 1;
-  const mult = (pref === "loved" ? 2 : pref === "disliked" ? 0.4 : 1) * (repeat ? 0.5 : 1) * typeBoost;
+  const sense = giftSense(c, r, gift);
+  const mult = (pref === "loved" ? 2 : pref === "disliked" ? 0.4 : 1) * (repeat ? 0.5 : 1) * typeBoost * sense.mult;
   const delta = Math.max(1, Math.round(basePoints(gift.price) * mult));
   r.level = clamp(r.level + delta);
   if (pref === "loved") r.favor = clamp((r.favor ?? 50) + Math.max(2, Math.round(basePoints(gift.price) / 2)));
@@ -129,16 +166,18 @@ export function giveGift(c: Character, r: Relationship, gift: GiftDef): GiftOutc
   if (pref === "disliked") learn("-", gift.tags.filter((t) => dislikes.includes(t)));
 
   const first = r.name.split(" ")[0];
+  const thing = gift.name.replace(/^(a|an|the|some)\s+/i, "").toLowerCase();
   const why = (list: TasteTag[]) => gift.tags.find((t) => list.includes(t));
   const line =
     pref === "loved"
-      ? `${first} absolutely loved the ${gift.name.toLowerCase()} - clearly they're into ${TASTE_LABEL[why(likes) ?? gift.tags[0]]}.`
+      ? `${first} absolutely loved the ${thing} - clearly they're into ${TASTE_LABEL[why(likes) ?? gift.tags[0]]}.`
       : pref === "disliked"
-        ? `${first} thanked you for the ${gift.name.toLowerCase()}, but it wasn't really their thing.`
+        ? `${first} thanked you for the ${thing}, but it wasn't really their thing.`
         : repeat
-          ? `${first} smiled - a ${gift.name.toLowerCase()}, again, but it's the thought that counts.`
-          : `${first} liked the ${gift.name.toLowerCase()}. Thoughtful!`;
-  return { delta, pref, line };
+          ? `${first} smiled - a ${thing}, again, but it's the thought that counts.`
+          : `${first} liked the ${thing}. Thoughtful!`;
+  if (pref === "loved" && delta >= 8) noteHistory(r, c.age, `You gave them ${gift.name.toLowerCase()} and they loved it.`, "gift");
+  return { delta, pref, line: sense.note ? `${line} ${sense.note}` : line };
 }
 
 // The picker, as a popup with one choice per offer.

@@ -2,7 +2,7 @@
 // Core Update or DLC pack landing, major for something that changes the
 // game in a fundamental way. Add a matching CHANGELOG entry (newest first)
 // whenever the version bumps - that's what WhatsNewModal reads from.
-export const APP_VERSION = "3.0.0-alpha.10";
+export const APP_VERSION = "3.0.0-alpha.11";
 
 export type ChangelogEntry = {
   version: string;
@@ -11,6 +11,17 @@ export type ChangelogEntry = {
 };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "3.0.0-alpha.11",
+    title: "Do Right By Them (overhaul beta)",
+    highlights: [
+      "Ask for Advice now starts with what you want advice about: money, work or school, love, or how you're doing. What they say comes from who they are, and how good it is depends on whether they're the right person to ask",
+      "Do a Favour asks what they actually need. Looking after someone who's ill, forgiving a debt, helping someone out of work find a job, running errands for an elderly relative, covering a shift. Proud people take help stiffly; generous ones want to pay it back",
+      "Ask a Favour asks what you need from them: a loan (you'll owe them, and it shows), a word with their boss, somewhere to stay, someone to mind the kids, an introduction. Whether they say yes depends on who they are and what you already owe",
+      "Go Out reads the person. A loud night is perfect for a fun-loving friend and a long evening for an anxious one. Once you know what someone cares about you can see which places they'd love, and there's a place that's really theirs",
+      "Gifts mean more than taste: a get-well gift to someone ill lands hard, an expensive gift to a proud person who is out of work goes badly, a small thoughtful one wins over someone anxious",
+    ],
+  },
   {
     version: "3.0.0-alpha.10",
     title: "Outcomes That Matter (overhaul beta)",
