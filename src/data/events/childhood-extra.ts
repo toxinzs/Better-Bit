@@ -1,5 +1,7 @@
 import { Character, LifeEvent } from "../../types";
 import { clamp, randomInt } from "../../engine/util";
+import { addPerson } from "../../engine/people";
+import { noteHistory } from "../../engine/personMemory";
 import { changeStat } from "../../engine/stats";
 import { gainFitness } from "../../engine/health";
 import { CLASSES } from "../../data/traits";
@@ -27,6 +29,7 @@ const milestone = (id: string, minAge: number, maxAge: number, text: (c: Charact
   autoEffect: effect,
 });
 
+let nextDoor = "they";
 export const CHILDHOOD_EXTRA_EVENTS: LifeEvent[] = [
   // ------------------------------------------------ 0-4: things happen to you
   milestone("teething", 0, 1, () => "Your first teeth came in. It was a loud few weeks for everyone.", (c) => {
@@ -190,7 +193,7 @@ export const CHILDHOOD_EXTRA_EVENTS: LifeEvent[] = [
     weight: 1.2,
     text: () => "A new family moves in next door. There's a kid about your age.",
     choices: [
-      { label: "Go and say hi", effect: (c) => { c.popularity = clamp((c.popularity ?? 50) + 2); changeStat(c, "happiness", 4, "A new friend"); c.yearLog.push("You made friends with the kid next door."); }, resultText: () => "By dinner time you were best friends." },
+      { label: "Go and say hi", effect: (c) => { c.popularity = clamp((c.popularity ?? 50) + 2); changeStat(c, "happiness", 4, "A new friend"); const kid = addPerson(c, { type: "friend", age: clamp(c.age + randomInt(-1, 1), 3, 17), level: 48 }); kid.met = c.age; noteHistory(kid, c.age, "You went over and said hi the day they moved in next door.", "heart"); nextDoor = kid.name.split(" ")[0]; c.yearLog.push(`You made friends with ${kid.name}, the kid next door.`); }, resultText: () => `By dinner time you and ${nextDoor} were best friends.` },
       { label: "Watch from the window", effect: (c) => { if (c.personality) c.personality.e = clamp(c.personality.e - 1); }, resultText: () => "Maybe tomorrow." },
     ],
   },

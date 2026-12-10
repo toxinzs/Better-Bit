@@ -3,6 +3,7 @@ import { clamp, randomInt } from "../../engine/util";
 import { randomClassmate, randomTeacher, bumpGpa } from "../../engine/school";
 
 import { random } from "../../engine/rng";
+let firstFriend: string | null = null;
 export const SCHOOL_ELEMENTARY_EVENTS: LifeEvent[] = [
   {
     id: "first-day-of-school",
@@ -17,12 +18,10 @@ export const SCHOOL_ELEMENTARY_EVENTS: LifeEvent[] = [
         effect: (c) => {
           const cm = randomClassmate(c);
           if (cm) cm.level = clamp(cm.level + 15);
+          firstFriend = cm?.name ?? null;
           c.stats.happiness = clamp(c.stats.happiness + 8);
         },
-        resultText: (c) => {
-          const cm = randomClassmate(c);
-          return cm ? `You hit it off with ${cm.name}.` : "You made a friend.";
-        },
+        resultText: () => (firstFriend ? `You hit it off with ${firstFriend}.` : "You made a friend, though you never learned their name."),
       },
       {
         label: "Stick close to the wall",

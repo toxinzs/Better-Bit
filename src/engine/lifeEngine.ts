@@ -255,10 +255,19 @@ export function resolveEvent(c: Character, world: WorldState, event: LifeEvent, 
   if (!choice) return undefined;
   if (event.once) c.triggeredEvents.push(event.id);
   rememberEvent(c, event.id);
+  const knownIds = new Set(c.relationships.map((r) => r.id));
   const next = choice.effect(c, world);
   const baseText = event.logText ? event.logText(c, world) : event.text(c, world);
   const resultText = choice.resultText?.(c, world);
-  const line = resultText ? `${baseText} ${resultText}`.trim() : baseText;
+  let line = resultText ? `${baseText} ${resultText}`.trim() : baseText;
+  // anyone a choice brought into your life is named, so "you made a friend" is never a mystery
+  const roles: Record<string, string> = { friend: "a friend now", partner: "your partner now", coworker: "a coworker", sibling: "your sibling", classmate: "a classmate", child: "your child", mother: "your mother", father: "your father" };
+  for (const r of c.relationships) {
+    if (knownIds.has(r.id) || !r.alive || r.hidden || !roles[r.type]) continue;
+    if (line.includes(r.name.split(" ")[0])) continue;
+    line = `${line} You met ${r.name}, ${roles[r.type]}.`.trim();
+    r.met ??= c.age;
+  }
   if (line) {
     c.yearLog.push(line);
     c.fullLog.push({ age: c.age, text: line });

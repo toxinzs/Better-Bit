@@ -7,6 +7,8 @@ import { randomClassmate } from "../../engine/school";
 import { CLASSES } from "../../data/traits";
 
 import { random } from "../../engine/rng";
+import { addPerson } from "../../engine/people";
+import { noteHistory } from "../../engine/personMemory";
 // School life that plugs into the school system: what you do about exams,
 // teachers, bullies and trouble changes your grades, conduct, popularity.
 
@@ -20,6 +22,7 @@ const conduct = (c: Character, n: number) => {
   c.conduct = clamp((c.conduct ?? 80) + n);
 };
 
+let newKid = "They";
 export const SCHOOL_EXTRA_EVENTS: LifeEvent[] = [
   {
     id: "exam-week",
@@ -154,7 +157,7 @@ export const SCHOOL_EXTRA_EVENTS: LifeEvent[] = [
     condition: school,
     text: () => "A new student joins your class halfway through the term. They're sitting alone at lunch.",
     choices: [
-      { label: "Sit with them", effect: (c) => { changeStat(c, "happiness", 3, "Making a friend"); pop(c, -1); const cm = randomClassmate(c); if (cm) cm.level = clamp(cm.level + 12); c.yearLog.push("You befriended the new kid."); }, resultText: () => "By Friday they were telling you their whole life story." },
+      { label: "Sit with them", effect: (c) => { changeStat(c, "happiness", 3, "Making a friend"); pop(c, -1); const nk = addPerson(c, { type: "friend", age: clamp(c.age + randomInt(-1, 1), 6, 18), level: 42 }); nk.met = c.age; noteHistory(nk, c.age, "You sat with them on their first day, when nobody else did.", "heart"); newKid = nk.name.split(" ")[0]; c.yearLog.push(`You befriended the new kid, ${nk.name}.`); }, resultText: () => `By Friday ${newKid} was telling you their whole life story.` },
       { label: "Stay with your usual group", effect: () => {}, resultText: () => "Somebody else sat with them." },
       { label: "Make fun of their accent", tone: "danger", effect: (c) => { pop(c, 3); conduct(c, -6); if (random() < 0.3) misbehave(c, 1, "picking on a new student"); }, resultText: () => "A few of the others laughed. You weren't proud of it later." },
     ],

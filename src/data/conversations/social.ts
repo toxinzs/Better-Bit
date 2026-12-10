@@ -208,7 +208,7 @@ export const SOCIAL_SCENES: Scene[] = [
     id: "cl-college", who: ["classmate"], age: [18, 30],
     text: "{n} invites you to a study group that's half studying and half snacks.",
     choices: [
-      { label: "Join in", lvl: 6, smarts: 2, hap: 2, result: "You passed the exam, and made two new friends." },
+      { label: "Join in", lvl: 6, smarts: 2, hap: 2, result: "You passed the exam, and the study group became a regular thing." },
       { label: "Bring the good snacks", lvl: 8, hap: 3, money: -10, result: "You're the group's favorite now." },
     ],
   },

@@ -492,7 +492,9 @@ export const useGameStore = create<GameState>((set, get) => {
       // Show what the choice did BEFORE the next popup, even when another one follows (a queued
       // decision, a chained step that said something): hold the next one back until it's read.
       const chips = changesBetween(snap, character);
-      if (next && newLines.length > 0) {
+      // only story beats and decisions hold the next popup back; small events keep their old pace
+      const big = /^arc-/.test(pendingEvent.id) || pendingEvent.id.includes("-dec-") || /^ripple-/.test(pendingEvent.id);
+      if (big && next && newLines.length > 0) {
         set({ character: { ...character }, pendingEvent: null, heldEvent: next, actionResultLines: newLines, resultChanges: { for: newLines, items: chips } });
       } else {
         const show = !next && newLines.length > 0;

@@ -1,5 +1,7 @@
 import { Character, LifeEvent } from "../../types";
 import { clamp, randomInt } from "../../engine/util";
+import { addPerson } from "../../engine/people";
+import { noteHistory } from "../../engine/personMemory";
 import { changeStat } from "../../engine/stats";
 import { gainFitness } from "../../engine/health";
 import { gainInternship, addStudentLoan } from "../../engine/higher";
@@ -15,6 +17,7 @@ const yearsLeft = (c: Character) => (c.higher ? c.higher.years - c.higher.done :
 const teacher = (c: Character) => c.relationships.find((r) => r.type === "teacher" && r.alive);
 const rich = (c: Character) => ["comfortable", "wealthy"].includes(c.background?.wealthClass ?? "middle");
 
+let hallmate = "They";
 export const COLLEGE_EXTRA_EVENTS: LifeEvent[] = [
   {
     id: "career-fair",
@@ -127,7 +130,7 @@ export const COLLEGE_EXTRA_EVENTS: LifeEvent[] = [
     text: () => "It's a few weeks in. You're eating dinner alone and you suddenly miss home very much.",
     choices: [
       { label: "Call home", effect: (c) => { for (const r of c.relationships) if (r.alive && (r.type === "mother" || r.type === "father")) r.level = clamp(r.level + 6); changeStat(c, "happiness", 2, "A call home"); }, resultText: () => "You talked for two hours." },
-      { label: "Knock on your neighbour's door", effect: (c) => { const p = c.relationships.find((r) => r.type === "classmate" && r.alive); if (p) p.level = clamp(p.level + 12); changeStat(c, "happiness", 4, "A new friend"); }, resultText: () => "They had pasta and a very loud opinion about football." },
+      { label: "Knock on your neighbour's door", effect: (c) => { const p = addPerson(c, { type: "friend", age: clamp(c.age + randomInt(-2, 4), 17, 30), level: 50 }); p.met = c.age; noteHistory(p, c.age, "You knocked on their door your first week, and they fed you.", "heart"); hallmate = p.name.split(" ")[0]; changeStat(c, "happiness", 4, "A new friend"); c.yearLog.push(`You met ${p.name} next door.`); }, resultText: () => `${hallmate} had pasta and a very loud opinion about football.` },
       { label: "Tough it out", effect: (c) => { changeStat(c, "happiness", -4, "Loneliness"); if (c.personality) c.personality.n = clamp(c.personality.n + 1); }, resultText: () => "You watched three films alone." },
     ],
   },
