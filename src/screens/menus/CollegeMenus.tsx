@@ -538,9 +538,9 @@ export function TranscriptMenu() {
 }
 
 const styles = StyleSheet.create({
-  heroTitle: { color: colors.textPrimary, fontFamily: fonts.extraBold, fontSize: fontSize.xxl - 4 },
+  heroTitle: { color: colors.textPrimary, fontFamily: fonts.semiBold, fontSize: fontSize.xxl - 4 },
   heroSub: { color: colors.textSecondary, fontFamily: fonts.semiBold, fontSize: fontSize.md, marginBottom: 4 },
-  bigNumber: { color: colors.textPrimary, fontFamily: fonts.extraBold, fontSize: 40 },
+  bigNumber: { color: colors.textPrimary, fontFamily: fonts.semiBold, fontSize: 40 },
   track: { height: 6, borderRadius: 3, backgroundColor: colors.surfaceRaised, overflow: "hidden" },
   fill: { height: "100%", borderRadius: 3 },
   chipWrap: { flexDirection: "row", flexWrap: "wrap", gap: 6 },

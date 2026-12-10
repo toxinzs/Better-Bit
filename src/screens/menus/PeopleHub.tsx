@@ -195,7 +195,7 @@ const styles = StyleSheet.create({
   hintText: { flex: 1, color: colors.textSecondary, fontFamily: fonts.semiBold, fontSize: fontSize.md, lineHeight: 19 },
   circleCard: { backgroundColor: colors.surface, borderRadius: radii.lg, borderWidth: 1, borderColor: colors.border, paddingVertical: spacing.md, marginBottom: spacing.sm },
   circleHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", paddingHorizontal: spacing.lg, marginBottom: spacing.md },
-  circleTitle: { color: colors.textPrimary, fontFamily: fonts.extraBold, fontSize: fontSize.lg },
+  circleTitle: { color: colors.textPrimary, fontFamily: fonts.semiBold, fontSize: fontSize.lg },
   circleSub: { color: colors.textMuted, fontFamily: fonts.semiBold, fontSize: fontSize.sm },
   circleRow: { paddingHorizontal: spacing.lg, gap: spacing.md },
   person: { width: 72, alignItems: "center" },

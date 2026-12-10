@@ -51,7 +51,7 @@ function Line({ label, value, bold, color }: { label: string; value: string; bol
   return (
     <View style={styles.line}>
       <Text style={[styles.lineLabel, bold && { color: colors.textPrimary, fontFamily: fonts.bold }]}>{label}</Text>
-      <Text style={[styles.lineValue, color ? { color } : null, bold && { fontFamily: fonts.extraBold }]}>{value}</Text>
+      <Text style={[styles.lineValue, color ? { color } : null, bold && { fontFamily: fonts.semiBold }]}>{value}</Text>
     </View>
   );
 }
@@ -793,9 +793,9 @@ const styles = StyleSheet.create({
   lineLabel: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: fontSize.md, flexShrink: 1 },
   lineValue: { color: colors.textPrimary, fontFamily: fonts.semiBold, fontSize: fontSize.md },
   rowBetween: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: spacing.sm },
-  big: { color: colors.textPrimary, fontFamily: fonts.extraBold, fontSize: 34, marginTop: spacing.sm },
-  handle: { color: colors.textPrimary, fontFamily: fonts.extraBold, fontSize: fontSize.lg },
-  count: { color: colors.textPrimary, fontFamily: fonts.extraBold, fontSize: fontSize.lg },
+  big: { color: colors.textPrimary, fontFamily: fonts.semiBold, fontSize: 34, marginTop: spacing.sm },
+  handle: { color: colors.textPrimary, fontFamily: fonts.semiBold, fontSize: fontSize.lg },
+  count: { color: colors.textPrimary, fontFamily: fonts.semiBold, fontSize: fontSize.lg },
   meters: { flexDirection: "row", gap: spacing.md, marginTop: spacing.md },
   meterLabel: { color: colors.textSecondary, fontFamily: fonts.semiBold, fontSize: fontSize.xs },
   channel: { flexDirection: "row", alignItems: "center", gap: spacing.md, backgroundColor: colors.surface, borderRadius: radii.lg, borderWidth: 1, borderColor: colors.border, padding: spacing.md, marginBottom: spacing.sm },

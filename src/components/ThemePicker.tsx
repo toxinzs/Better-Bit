@@ -81,7 +81,7 @@ const styles = StyleSheet.create({
   title: {
     flex: 1,
     color: colors.textPrimary,
-    fontFamily: fonts.extraBold,
+    fontFamily: fonts.semiBold,
     fontSize: fontSize.xl,
   },
   closeBtn: {

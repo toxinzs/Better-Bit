@@ -28,9 +28,9 @@ export default function SegmentedControl<T extends string>({
             accessibilityRole="button"
             activeOpacity={0.8}
             onPress={() => onChange(o.key)}
-            style={[styles.seg, active && { backgroundColor: accent }]}
+            style={[styles.seg, active && styles.segOn]}
           >
-            {o.icon && <Ionicons name={o.icon} size={15} color={active ? colors.primaryText : colors.textSecondary} />}
+            {o.icon && <Ionicons name={o.icon} size={15} color={active ? colors.ink : colors.textSecondary} />}
             <Text style={[styles.label, active && styles.labelActive]}>{o.label}</Text>
           </TouchableOpacity>
         );
@@ -42,13 +42,12 @@ export default function SegmentedControl<T extends string>({
 const styles = StyleSheet.create({
   wrap: {
     flexDirection: "row",
-    backgroundColor: colors.surface,
     borderRadius: radii.pill,
     padding: 4,
     marginHorizontal: spacing.lg,
     marginTop: spacing.md,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.hairline,
   },
   seg: {
     flex: 1,
@@ -59,12 +58,13 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm + 1,
     borderRadius: radii.pill,
   },
+  segOn: { backgroundColor: colors.paper },
   label: {
     color: colors.textSecondary,
-    fontFamily: fonts.bold,
+    fontFamily: fonts.semiBold,
     fontSize: fontSize.md,
   },
   labelActive: {
-    color: colors.primaryText,
+    color: colors.ink,
   },
 });

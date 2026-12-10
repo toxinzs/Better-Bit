@@ -78,7 +78,7 @@ export default function Customizer({
   return (
     <View style={styles.wrap}>
       <View style={styles.stage}>
-        <Glow color={tint} size={330} opacity={0.4} style={{ top: -50 }} />
+        <Glow color={colors.primary} size={330} opacity={colors.mode === "dark" ? 0.16 : 0.22} style={{ top: -50 }} />
         <View style={styles.stageBtns}>
           <TouchableOpacity accessibilityRole="button" accessibilityLabel="Undo" disabled={!canUndo} activeOpacity={0.7} style={[styles.stageBtn, !canUndo && { opacity: 0.4 }]} onPress={undo}>
             <Ionicons name="arrow-undo" size={15} color={colors.textPrimary} />
@@ -271,7 +271,7 @@ const styles = StyleSheet.create({
   tabText: { color: colors.textMuted, fontFamily: fonts.bold, fontSize: 11 },
   panel: { padding: spacing.lg, paddingBottom: spacing.xxl },
   labelRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", marginTop: spacing.md, marginBottom: spacing.sm },
-  label: { color: colors.textMuted, fontFamily: fonts.extraBold, fontSize: fontSize.xs, letterSpacing: 1.5, textTransform: "uppercase" },
+  label: { color: colors.textMuted, fontFamily: fonts.semiBold, fontSize: fontSize.xs, letterSpacing: 1.5, textTransform: "uppercase" },
   labelValue: { color: colors.textPrimary, fontFamily: fonts.bold, fontSize: fontSize.md },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
   tile: {

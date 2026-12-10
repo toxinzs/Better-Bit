@@ -206,7 +206,7 @@ const styles = StyleSheet.create({
   },
   groupTitle: {
     color: colors.textPrimary,
-    fontFamily: fonts.extraBold,
+    fontFamily: fonts.semiBold,
     fontSize: fontSize.base,
     letterSpacing: 0.5,
   },
@@ -267,7 +267,7 @@ const styles = StyleSheet.create({
     fontSize: fontSize.sm,
   },
   levelText: {
-    fontFamily: fonts.extraBold,
+    fontFamily: fonts.semiBold,
     fontSize: fontSize.md,
   },
   track: {

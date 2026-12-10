@@ -176,7 +176,7 @@ const styles = StyleSheet.create({
   sizes: { flexDirection: "row", gap: spacing.sm, marginBottom: spacing.sm },
   size: { flex: 1, alignItems: "center", paddingVertical: spacing.md, borderRadius: radii.md, backgroundColor: colors.surfaceRaised, borderWidth: 1, borderColor: "transparent" },
   sizeOn: { borderColor: colors.primary },
-  sizeText: { color: colors.textPrimary, fontFamily: fonts.extraBold },
+  sizeText: { color: colors.textPrimary, fontFamily: fonts.semiBold },
   sizeLabel: { color: colors.textMuted, fontFamily: fonts.semiBold, fontSize: fontSize.xs, marginTop: 2 },
   input: { backgroundColor: colors.surfaceRaised, color: colors.textPrimary, borderRadius: radii.md, padding: spacing.md, fontFamily: fonts.regular, fontSize: fontSize.sm, marginVertical: spacing.sm, borderWidth: 1, borderColor: colors.border, textAlignVertical: "top" },
 });

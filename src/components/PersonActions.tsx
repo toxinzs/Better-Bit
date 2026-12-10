@@ -69,7 +69,7 @@ function ActionButton({ a, color, onPress }: { a: ActionDef; color: string; onPr
 
 const styles = StyleSheet.create({
   section: { marginTop: spacing.md },
-  sectionTitle: { fontFamily: fonts.extraBold, fontSize: fontSize.xs, letterSpacing: 1, marginBottom: 6 },
+  sectionTitle: { fontFamily: fonts.semiBold, fontSize: fontSize.xs, letterSpacing: 1, marginBottom: 6 },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
   cell: { width: "48.5%" },
   action: { flexDirection: "row", alignItems: "center", gap: spacing.sm, backgroundColor: colors.surfaceRaised, borderWidth: 1, borderRadius: radii.md, paddingVertical: spacing.sm + 2, paddingHorizontal: spacing.sm + 2, minHeight: 46 },

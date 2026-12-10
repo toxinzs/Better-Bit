@@ -90,7 +90,7 @@ const styles = StyleSheet.create({
     overflow: "hidden",
     marginBottom: spacing.sm,
   },
-  headline: { color: colors.textPrimary, fontFamily: fonts.extraBold, fontSize: fontSize.xl + 4 },
+  headline: { color: colors.textPrimary, fontFamily: fonts.semiBold, fontSize: fontSize.xl + 4 },
   text: {
     color: colors.textSecondary,
     fontFamily: fonts.semiBold,

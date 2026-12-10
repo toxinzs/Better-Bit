@@ -80,7 +80,7 @@ export function ProfileMenu() {
     <MenuScreen title="Profile" icon="person" color={colors.primary}>
       <Card style={styles.hero}>
         <View style={styles.heroStage}>
-          <Glow color={stageTint(character.age)} size={300} opacity={0.4} style={styles.heroGlow} />
+          <Glow color={colors.primary} size={300} opacity={colors.mode === "dark" ? 0.16 : 0.22} style={styles.heroGlow} />
           <Avatar character={character} size={230} view="body" mood={moodFor(character.stats.happiness)} />
         </View>
         <Text style={styles.name}>
@@ -331,9 +331,9 @@ const styles = StyleSheet.create({
   hero: { alignItems: "center", gap: 4 },
   heroStage: { width: "100%", height: 236, alignItems: "center", justifyContent: "center" },
   heroGlow: { position: "absolute", alignSelf: "center" },
-  name: { color: colors.textPrimary, fontFamily: fonts.extraBold, fontSize: fontSize.xl + 2, marginTop: spacing.sm },
+  name: { color: colors.textPrimary, fontFamily: fonts.semiBold, fontSize: fontSize.xl + 2, marginTop: spacing.sm },
   sub: { color: colors.textSecondary, fontFamily: fonts.semiBold, fontSize: fontSize.md },
-  big: { fontFamily: fonts.extraBold, fontSize: 52 },
+  big: { fontFamily: fonts.semiBold, fontSize: 52 },
   heading: { color: colors.textMuted, fontFamily: fonts.bold, fontSize: fontSize.sm, textTransform: "uppercase", marginBottom: spacing.sm },
   row: {
     flexDirection: "row",

@@ -402,7 +402,7 @@ const styles = StyleSheet.create({
   },
   newsTitle: {
     color: colors.gold,
-    fontFamily: fonts.extraBold,
+    fontFamily: fonts.semiBold,
     fontSize: fontSize.sm,
     letterSpacing: 0.5,
     marginBottom: 2,

@@ -2,7 +2,7 @@
 // Core Update or DLC pack landing, major for something that changes the
 // game in a fundamental way. Add a matching CHANGELOG entry (newest first)
 // whenever the version bumps - that's what WhatsNewModal reads from.
-export const APP_VERSION = "3.0.0-alpha.3";
+export const APP_VERSION = "3.0.0-alpha.4";
 
 export type ChangelogEntry = {
   version: string;
@@ -11,6 +11,16 @@ export type ChangelogEntry = {
 };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "3.0.0-alpha.4",
+    title: "Menu Sweep (overhaul beta)",
+    highlights: [
+      "Every menu now follows the same look: tab switchers are cream paper slips instead of bright blue pills, and headings are lighter instead of heavy bold",
+      "Crime cards lost their coloured side stripes and brown buttons; risky actions are ember outlines",
+      "The avatar stage in Profile and Edit look glows warm amber instead of a stage-coloured blue",
+      "Old saves load unchanged",
+    ],
+  },
   {
     version: "3.0.0-alpha.3",
     title: "The Look (overhaul beta)",

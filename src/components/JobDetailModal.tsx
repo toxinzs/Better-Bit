@@ -168,7 +168,7 @@ export function GigDetailModal({
 }
 
 const styles = StyleSheet.create({
-  title: { color: colors.textPrimary, fontFamily: fonts.extraBold, fontSize: fontSize.xxl - 4, textAlign: "center", marginTop: spacing.sm },
+  title: { color: colors.textPrimary, fontFamily: fonts.semiBold, fontSize: fontSize.xxl - 4, textAlign: "center", marginTop: spacing.sm },
   coRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginTop: 2, marginBottom: spacing.sm },
   coName: { color: colors.textSecondary, fontFamily: fonts.bold, fontSize: fontSize.base },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 6, justifyContent: "center", marginBottom: spacing.sm },
@@ -176,7 +176,7 @@ const styles = StyleSheet.create({
   tiles: { flexDirection: "row", gap: spacing.md, marginBottom: spacing.sm },
   tile: { flex: 1, backgroundColor: colors.shade, borderRadius: radii.md, padding: spacing.md },
   tileLabel: { color: colors.textSecondary, fontFamily: fonts.semiBold, fontSize: fontSize.sm },
-  tileValue: { color: colors.textPrimary, fontFamily: fonts.extraBold, fontSize: fontSize.xl, marginTop: 2 },
+  tileValue: { color: colors.textPrimary, fontFamily: fonts.semiBold, fontSize: fontSize.xl, marginTop: 2 },
   tileSub: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: fontSize.xs },
   heading: { color: colors.textMuted, fontFamily: fonts.bold, fontSize: fontSize.sm, textTransform: "uppercase", marginTop: spacing.md, marginBottom: 6 },
   body: { color: colors.textPrimary, fontFamily: fonts.regular, fontSize: fontSize.md, lineHeight: 20 },

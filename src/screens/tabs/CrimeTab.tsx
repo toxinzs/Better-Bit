@@ -18,9 +18,9 @@ import { tabStyles } from "./sharedStyles";
 import { PrisonCard, StandingCard } from "../menus/UnderworldMenus";
 
 const TIER_META: Record<CrimeDef["tier"], { label: string; color: string }> = {
-  petty: { label: "Petty", color: colors.gold },
-  moderate: { label: "Moderate", color: colors.danger },
-  serious: { label: "Serious", color: colors.danger },
+  petty: { label: "Petty", color: colors.primary },
+  moderate: { label: "Moderate", color: colors.ember },
+  serious: { label: "Serious", color: colors.ember },
 };
 
 export default function CrimeTab() {
@@ -106,7 +106,7 @@ export default function CrimeTab() {
         const oddsColor = chance >= 65 ? colors.primary : chance >= 45 ? colors.gold : colors.danger;
         return (
           <FadeInUp key={crime.id} delay={Math.min(idx, 8) * 50}>
-          <Card style={{ ...styles.crimeCard, borderLeftColor: tier.color }}>
+          <Card style={styles.crimeCard}>
             <View style={styles.headerRow}>
               <Text style={styles.crimeLabel}>{crime.label}</Text>
               <View style={[styles.tierBadge, { borderColor: tier.color }]}>
@@ -161,7 +161,7 @@ const styles = StyleSheet.create({
   },
   jailTitle: {
     color: colors.textPrimary,
-    fontFamily: fonts.extraBold,
+    fontFamily: fonts.semiBold,
     fontSize: fontSize.xl,
     marginTop: spacing.sm,
   },
@@ -206,9 +206,7 @@ const styles = StyleSheet.create({
     fontFamily: fonts.bold,
     fontSize: fontSize.xs,
   },
-  crimeCard: {
-    borderLeftWidth: 4,
-  },
+  crimeCard: {},
   oddsRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -233,7 +231,7 @@ const styles = StyleSheet.create({
     borderRadius: radii.pill,
   },
   oddsValue: {
-    fontFamily: fonts.extraBold,
+    fontFamily: fonts.semiBold,
     fontSize: fontSize.md,
     width: 40,
     textAlign: "right",
@@ -258,14 +256,15 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 6,
-    backgroundColor: colors.dangerDark,
-    paddingVertical: spacing.sm,
+    borderWidth: 1,
+    borderColor: colors.ember + "aa",
+    paddingVertical: spacing.sm + 2,
     paddingHorizontal: spacing.md,
     borderRadius: radii.md,
     marginTop: spacing.sm,
   },
   commitBtnText: {
-    color: colors.textPrimary,
+    color: colors.ember,
     fontFamily: fonts.bold,
     fontSize: fontSize.base,
   },

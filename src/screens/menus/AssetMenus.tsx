@@ -599,7 +599,7 @@ export function RetireMenu() {
             <TouchableOpacity accessibilityRole="button" accessibilityLabel="Decrease" activeOpacity={0.7} style={ms.stepper} onPress={() => setRate(Math.max(0, pct - 1))}>
               <Ionicons name="remove" size={16} color={colors.textPrimary} />
             </TouchableOpacity>
-            <Text style={{ color: colors.textPrimary, fontFamily: fonts.extraBold, fontSize: fontSize.lg, minWidth: 42, textAlign: "center" }}>{pct}%</Text>
+            <Text style={{ color: colors.textPrimary, fontFamily: fonts.semiBold, fontSize: fontSize.lg, minWidth: 42, textAlign: "center" }}>{pct}%</Text>
             <TouchableOpacity accessibilityRole="button" accessibilityLabel="Increase" activeOpacity={0.7} style={ms.stepper} onPress={() => setRate(Math.min(50, pct + 1))}>
               <Ionicons name="add" size={16} color={colors.textPrimary} />
             </TouchableOpacity>

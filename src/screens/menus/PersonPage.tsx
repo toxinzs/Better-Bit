@@ -264,7 +264,7 @@ const styles = StyleSheet.create({
   star: { padding: 6 },
   hero: { alignItems: "center", paddingVertical: spacing.lg },
   avatarClip: { width: 84, height: 84, borderRadius: 42, overflow: "hidden", alignItems: "center", justifyContent: "center", backgroundColor: colors.surfaceRaised },
-  name: { color: colors.textPrimary, fontFamily: fonts.extraBold, fontSize: fontSize.xl, marginTop: spacing.sm, textAlign: "center" },
+  name: { color: colors.textPrimary, fontFamily: fonts.semiBold, fontSize: fontSize.xl, marginTop: spacing.sm, textAlign: "center" },
   sub: { color: colors.textSecondary, fontFamily: fonts.semiBold, fontSize: fontSize.md, marginTop: 2, textAlign: "center" },
   chips: { flexDirection: "row", gap: 6, flexWrap: "wrap", justifyContent: "center", marginTop: spacing.sm },
   blurb: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: fontSize.sm, marginTop: spacing.sm, textAlign: "center" },

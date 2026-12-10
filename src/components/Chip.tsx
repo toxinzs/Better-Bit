@@ -12,5 +12,5 @@ export default function Chip({ label, color = colors.textSecondary }: { label: s
 
 const styles = StyleSheet.create({
   chip: { borderWidth: 1, borderRadius: radii.pill, paddingHorizontal: 9, paddingVertical: 3, alignSelf: "flex-start" },
-  text: { fontFamily: fonts.extraBold, fontSize: fontSize.xs, letterSpacing: 0.4 },
+  text: { fontFamily: fonts.semiBold, fontSize: fontSize.xs, letterSpacing: 0.4 },
 });

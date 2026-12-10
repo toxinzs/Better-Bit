@@ -200,3 +200,7 @@ Beta note: the beta artifact has its own storage. To bring a life over from the 
 - Quiet mode (web): prison and bankruptcy-year drain saturation from the whole app. Death screen is a single page.
 - Still on the old surface styling inside deeper menus (they pick up the new tokens but weren't individually redesigned): Activities, most hub-local cards, Customizer chrome. A menu sweep belongs to Phase 7.
 - Saves untouched; `npm run verify`: 18/18.
+
+### Phase 2c (menu sweep): done, in the beta artifact as 3.0.0-alpha.4
+- Screenshot-swept 40+ menus in night and day (`scratchpad/_sweep.mjs` style: push each MenuId through `window.__nav`). Fixed what was off-palette: `SegmentedControl` active state is a paper slip, Crime cards lose the coloured left border and brown button (ember outline), `fonts.extraBold` removed from menus/tabs/modals (semiBold), Profile/Edit-look stage glow is amber.
+- Remaining: deeper per-menu layouts still use the generic Card/MenuRow; any menu that needs its own composition (Activities, Social, Empire) is a Phase 7 content/design pass.

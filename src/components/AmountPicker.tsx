@@ -151,11 +151,11 @@ export default function AmountPicker({
 }
 
 const styles = StyleSheet.create({
-  title: { color: colors.textPrimary, fontFamily: fonts.extraBold, fontSize: fontSize.xl, textAlign: "center" },
+  title: { color: colors.textPrimary, fontFamily: fonts.semiBold, fontSize: fontSize.xl, textAlign: "center" },
   subtitle: { color: colors.textSecondary, fontFamily: fonts.semiBold, fontSize: fontSize.md, textAlign: "center", marginTop: 4 },
   amount: {
     color: colors.primary,
-    fontFamily: fonts.extraBold,
+    fontFamily: fonts.semiBold,
     fontSize: 44,
     textAlign: "center",
     marginTop: spacing.lg,

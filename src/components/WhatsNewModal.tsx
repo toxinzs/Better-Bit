@@ -58,7 +58,7 @@ const styles = StyleSheet.create({
   },
   title: {
     color: colors.textPrimary,
-    fontFamily: fonts.extraBold,
+    fontFamily: fonts.semiBold,
     fontSize: fontSize.xl,
     flex: 1,
   },
@@ -79,7 +79,7 @@ const styles = StyleSheet.create({
   },
   versionTag: {
     color: colors.primary,
-    fontFamily: fonts.extraBold,
+    fontFamily: fonts.semiBold,
     fontSize: fontSize.base,
   },
   entryTitle: {

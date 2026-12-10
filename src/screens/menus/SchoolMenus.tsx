@@ -450,9 +450,9 @@ export function TeachersMenu() {
 }
 
 const styles = StyleSheet.create({
-  heroTitle: { color: colors.textPrimary, fontFamily: fonts.extraBold, fontSize: fontSize.xxl - 4 },
+  heroTitle: { color: colors.textPrimary, fontFamily: fonts.semiBold, fontSize: fontSize.xxl - 4 },
   heroSub: { color: colors.textSecondary, fontFamily: fonts.semiBold, fontSize: fontSize.md, marginBottom: 4 },
-  bigGpa: { color: colors.textPrimary, fontFamily: fonts.extraBold, fontSize: 54 },
+  bigGpa: { color: colors.textPrimary, fontFamily: fonts.semiBold, fontSize: 54 },
   subjHead: { flexDirection: "row", justifyContent: "space-between", marginBottom: 4 },
   track: { height: 6, borderRadius: 3, backgroundColor: colors.surfaceRaised, overflow: "hidden" },
   fill: { height: "100%", borderRadius: 3 },
