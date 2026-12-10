@@ -1,9 +1,11 @@
 import type { Character, WorldState } from "../types";
+import { SAVE_VERSION, parseSaveObject } from "./saveSchema";
 
 // Moving a life between devices or browsers: the save becomes a block of text you can copy
 // and paste. Plain JSON wrapped in base64 so it survives chat apps and notes.
 
-const PREFIX = "BB1:";
+const PREFIX = "BB2:";
+const OLD_PREFIX = "BB1:"; // codes made before the overhaul still load
 export type SavePayload = { character: Character; worldState: WorldState; screen: "home" | "gameover" };
 
 const b64 = (s: string): string => {
@@ -21,20 +23,18 @@ const unb64 = (s: string): string => {
 };
 
 export function encodeSave(p: SavePayload): string {
-  return PREFIX + b64(JSON.stringify({ v: 1, ...p }));
+  return PREFIX + b64(JSON.stringify({ v: SAVE_VERSION, ...p }));
 }
 
 export function decodeSave(text: string): { ok: true; payload: SavePayload } | { ok: false; error: string } {
   const t = text.trim().replace(/\s+/g, "");
   if (!t) return { ok: false, error: "Paste a save first." };
   try {
-    const json = t.startsWith(PREFIX) ? unb64(t.slice(PREFIX.length)) : text.trim();
-    const o = JSON.parse(json);
-    const c = o?.character;
-    if (!c || typeof c.firstName !== "string" || typeof c.age !== "number" || !c.stats || !Array.isArray(c.relationships)) {
-      return { ok: false, error: "That doesn't look like a Better Bit save." };
-    }
-    return { ok: true, payload: { character: c, worldState: o.worldState ?? undefined, screen: o.screen === "gameover" ? "gameover" : "home" } };
+    const json = t.startsWith(PREFIX) ? unb64(t.slice(PREFIX.length)) : t.startsWith(OLD_PREFIX) ? unb64(t.slice(OLD_PREFIX.length)) : text.trim();
+    const r = parseSaveObject(JSON.parse(json));
+    if (!r.ok || !r.file.character) return { ok: false, error: "That doesn't look like a Better Bit save." };
+    const f = r.file;
+    return { ok: true, payload: { character: f.character as Character, worldState: f.worldState, screen: f.screen === "gameover" ? "gameover" : "home" } };
   } catch {
     return { ok: false, error: "That save is damaged or incomplete. Copy it again in full." };
   }

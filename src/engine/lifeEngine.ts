@@ -54,6 +54,7 @@ import { tickFamilyMoney } from "./estate";
 import { totalNetWorth } from "./ledger";
 import { die } from "./death";
 import { allows } from "./status";
+import { SAVE_VERSION } from "./saveSchema";
 import { runYear } from "./pipeline";
 import { directYear, rememberEvent } from "./director";
 import { tickAmbition } from "./ambitions";
@@ -190,6 +191,7 @@ export function createCharacter(
     yearLog: [`You were born! ${motherName} and ${fatherName} welcomed you into the world.`],
     fullLog: [{ age: 0, text: "You were born." }],
     triggeredEvents: [],
+    saveVersion: SAVE_VERSION,
   };
 
   // the family you're born into shapes what your parents do and have

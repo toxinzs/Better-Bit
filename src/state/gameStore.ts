@@ -114,10 +114,17 @@ import { buyFollowers as engineBuyFollowers, closeChannel as engineCloseChannel,
 import type { Role } from "../engine/creator";
 import { ensureSocial } from "../engine/creatorCore";
 import { decodeSave, encodeSave } from "../engine/saveio";
+import { parseSave, serializeSave } from "../engine/saveSchema";
+import { APP_VERSION } from "../version";
 import { answerInbox as engineAnswerInbox } from "../engine/inbox";
 import type { Cadence, PlatformKey, PostStyle, QualityTier } from "../types";
 
-const STORAGE_KEY = "@better-bit/save/v1";
+// Save slots: the v2 envelope is the live save; a rolling backup is kept from the
+// last time the player aged up; the original v1 key is only ever read (never
+// written or removed) so a life saved by an older version still loads.
+const STORAGE_KEY = "@better-bit/save/v2";
+const BACKUP_KEY = "@better-bit/save/backup";
+const LEGACY_KEY = "@better-bit/save/v1";
 
 export type Screen = "start" | "home" | "gameover";
 
@@ -294,8 +301,20 @@ type GameState = {
   importSave: (text: string) => { ok: boolean; error?: string };
 };
 
+let lastWritten: string | null = null;
+let lastWrittenAge = -1;
+
 function persist(character: Character | null, screen: Screen, worldState: WorldState) {
-  AsyncStorage.setItem(STORAGE_KEY, JSON.stringify({ character, screen, worldState })).catch(() => {
+  const text = serializeSave(character, screen, worldState, APP_VERSION);
+  // keep the save from before this birthday as a backup, so one bad year (or a bug)
+  // never costs a whole life
+  const age = character?.age ?? -1;
+  if (lastWritten && age !== lastWrittenAge && lastWrittenAge >= 0) {
+    AsyncStorage.setItem(BACKUP_KEY, lastWritten).catch(() => {});
+  }
+  lastWritten = text;
+  lastWrittenAge = age;
+  AsyncStorage.setItem(STORAGE_KEY, text).catch(() => {
     // best-effort; ignore storage errors
   });
 }
@@ -363,34 +382,24 @@ export const useGameStore = create<GameState>((set, get) => {
     hydrated: false,
 
     hydrate: async () => {
-      try {
-        const raw = await AsyncStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw) as {
-            character: Character | null;
-            screen: Screen;
-            worldState?: WorldState;
-          };
-          const worldState = parsed.worldState ?? createInitialWorldState();
-          if (parsed.character) {
-            // saves from before people had ages/genders/etc. get them
-            // backfilled deterministically; a decision the player still owed
-            // an answer to when they closed the app comes back too
-            ensurePeople(parsed.character);
-            ensureSchool(parsed.character);
-            ensureLocation(parsed.character);
-            ensureAbroad(parsed.character);
-            ensureBody(parsed.character);
-            ensureSocial(parsed.character);
-            const pendingEvent = parsed.screen === "home" ? nextDecisionEvent(parsed.character, worldState) : null;
-            set({ character: parsed.character, screen: parsed.screen, worldState, pendingEvent, hydrated: true });
+      // newest first: the live save, then the rolling backup, then a pre-overhaul save
+      for (const key of [STORAGE_KEY, BACKUP_KEY, LEGACY_KEY]) {
+        try {
+          const r = parseSave(await AsyncStorage.getItem(key));
+          if (!r.ok) continue;
+          const { character, worldState, screen } = r.file;
+          if (!character) {
+            set({ worldState, hydrated: true });
             return;
           }
-          set({ worldState, hydrated: true });
+          // a decision the player still owed an answer to when they closed the app comes back too
+          const pendingEvent = screen === "home" ? nextDecisionEvent(character, worldState) : null;
+          set({ character, screen, worldState, pendingEvent, hydrated: true });
+          if (key !== STORAGE_KEY) persist(character, screen, worldState); // promote what we recovered
           return;
+        } catch {
+          // ignore a corrupt slot and try the next
         }
-      } catch {
-        // ignore corrupt/missing save
       }
       set({ hydrated: true });
     },
@@ -702,12 +711,6 @@ export const useGameStore = create<GameState>((set, get) => {
       const r = decodeSave(text);
       if (!r.ok) return { ok: false, error: r.error };
       const c = r.payload.character;
-      ensurePeople(c);
-      ensureSchool(c);
-      ensureLocation(c);
-      ensureAbroad(c);
-      ensureBody(c);
-      ensureSocial(c);
       const worldState = r.payload.worldState ?? get().worldState;
       const screen: Screen = r.payload.screen === "gameover" || !c.alive ? "gameover" : "home";
       const pendingEvent = screen === "home" ? nextDecisionEvent(c, worldState) : null;

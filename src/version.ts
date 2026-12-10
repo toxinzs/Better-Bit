@@ -2,7 +2,7 @@
 // Core Update or DLC pack landing, major for something that changes the
 // game in a fundamental way. Add a matching CHANGELOG entry (newest first)
 // whenever the version bumps - that's what WhatsNewModal reads from.
-export const APP_VERSION = "2.23.0";
+export const APP_VERSION = "3.0.0-alpha.1";
 
 export type ChangelogEntry = {
   version: string;
@@ -11,6 +11,19 @@ export type ChangelogEntry = {
 };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "3.0.0-alpha.1",
+    title: "The Foundation (overhaul beta)",
+    highlights: [
+      "This is the first build of the BetterBit 3.0 overhaul. From the outside it plays like 2.23 on purpose: the work is underneath, so everything built on top is solid",
+      "One way to die. Old age, ill health, a fight and the surrender choice all settle your estate now. Before, dying in a fight or by choice skipped the will, so your heirs got nothing and the family line broke",
+      "A Life Status layer: one place that knows whether you're on the run, on parole, broke, homeless, ill or famous. Romance and community events no longer happen while you're a fugitive",
+      "A Director that paces your year. Urgent things (a death, an arrest, a foreclosure) come first, and optional offers (introductions, nudges, ambition offers) are limited to two a year so a busy life isn't buried in popups",
+      "One ledger for money: a balance sheet that separates clean cash from cash you can't explain, and a single net worth every screen agrees on",
+      "The year now runs as an ordered pipeline of named steps instead of a hard-coded chain, and every random roll can be replayed from a seed",
+      "Saves are versioned with migrations, a rolling backup from your last birthday, and a fallback to the old save slot. Old saves and old share codes still load",
+    ],
+  },
   {
     version: "2.23.0",
     title: "The Life",

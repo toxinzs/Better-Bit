@@ -29,7 +29,9 @@
     "web": "expo start --web",
     "sim:creator": "node --import ./scripts/register-ts.mjs scripts/sim-creator-growth.mjs",
     "sim:lives": "node --import ./scripts/register-ts.mjs scripts/sim-creator-lives.mjs",
-    "test:creator-events": "node --import ./scripts/register-ts.mjs scripts/test-creator-events.mjs"
+    "test:creator-events": "node --import ./scripts/register-ts.mjs scripts/test-creator-events.mjs",
+    "verify": "node scripts/verify.mjs",
+    "golden": "node --import ./scripts/register-ts.mjs scripts/golden.mjs"
   },
   "private": true
 }

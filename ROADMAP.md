@@ -1417,3 +1417,8 @@ Planned, in this order:
    (a network of favours with named people), and a deeper business/fame loop (launches, scandals).
 4. **Stardom.** Actor, musician, model, presenter, talent shows, agents, awards (v2.10 in FAME.md).
 5. **A tactile theme.** An optional journal/scrapbook theme with paper texture and handwritten accents.
+
+
+## v3.0 overhaul (in progress, on the `overhaul` branch)
+
+See `OVERHAUL.md` for the master plan and progress log. Phase 0 (seeded RNG, golden lives) and Phase 1 (status layer, ledger, one death path, year pipeline, Director, save v2, `npm run verify`) are done as 3.0.0-alpha.1. Next: Phase 2, the new UI shell and design system.

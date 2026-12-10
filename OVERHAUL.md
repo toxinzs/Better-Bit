@@ -169,3 +169,19 @@ Proposed direction:
 5. **UI language:** a 4/8 spacing grid, one icon set (no mixed emoji and icon fonts), three elevation levels, a bigger type scale, solid layered surfaces instead of stacking glass cards, dark and light themes, and a palette that shifts with life stage.
 6. **Motion:** shared spring transitions, number counters, meter fills, card flips for events, a proper age-up moment, birthday and death sequences. Reduced-motion respected.
 
+
+## 12. Progress log
+
+### Phase 0 and Phase 1 (foundation): done, on the `overhaul` branch, in the beta artifact as 3.0.0-alpha.1
+- Seeded RNG (`engine/rng.ts`): every gameplay roll and in-game timestamp is replayable from a seed. 600+ `Math.random` calls moved.
+- `scripts/golden.mjs`: 40 fixed-seed lives (a third criminal) fingerprinted; the refactors in 1a and the pipeline half of 1b were proven identical before the Director deliberately changed play and the goldens were re-recorded.
+- Life Status layer (`engine/status.ts`): 16 statuses, tiers, and `needs`/`blockedBy` on events (romance, teen romance and community events blocked while wanted).
+- Ledger (`engine/ledger.ts`): single `totalNetWorth`, `balanceSheet` with clean vs dirty cash. Read model only; routing every transaction through it is Phase 4.
+- One death path (`engine/death.ts`): fights and the surrender choice now settle the estate. This fixed a real bug.
+- Year pipeline (`engine/pipeline.ts`, 7 phases, ~55 named steps) and Director (`engine/director.ts`, `engine/decisionQueue.ts`: urgent / normal / soft priority, two soft decisions answered a year, a shelf life for stale offers).
+- Save v2 (`engine/saveSchema.ts`): versioned envelope, numbered migrations, rolling backup, the original v1 key kept read-only as a fallback, `BB2` share codes (`BB1` still load).
+- Tooling: `npm run verify` (types, golden, saves, invariants, 12 sims, ripples, creator events) and `scripts/test-invariants.mjs` (ledger agrees with net worth, every death has an estate, pacing holds, pipeline order).
+
+Honest limits of Phase 1: the Ledger is a read model, the Director paces decisions but does not yet weigh story arcs, and only three event groups use Life Status. Those deepen in Phase 4 and Phase 7.
+
+Beta note: the beta artifact has its own storage. To bring a life over from the live game, use Settings > Copy my save there and paste it into the beta.
