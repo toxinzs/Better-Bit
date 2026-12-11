@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { ageOf } from "../../engine/people";
 import { ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useGameStore } from "../../state/gameStore";
@@ -8,7 +9,7 @@ import Card from "../../components/Card";
 import Button from "../../components/Button";
 import StatBar from "../../components/StatBar";
 import CrimeTab from "../tabs/CrimeTab";
-import { generateDatingCandidates, DatingCandidate } from "../../engine/lifeEngine";
+import { makeProspect, friendsToIntroduce, courting, feeling, Prospect } from "../../engine/lifeEngine";
 import {
   availableVenues, availableLessons, VACATIONS, CONCEPTION_METHODS, STERILIZATION_COST, VenueKey, LessonDef,
 } from "../../data/activities";
@@ -237,13 +238,17 @@ export function LessonsMenu() {
 
 export function DatingMenu() {
   const character = useGameStore((s) => s.character);
-  const pursue = useGameStore((s) => s.pursueDatingCandidate);
+  const approach = useGameStore((s) => s.approachProspect);
   const blind = useGameStore((s) => s.goOnBlindDate);
+  const setUp = useGameStore((s) => s.setUpByFriend);
   const hookup = useGameStore((s) => s.hookup);
-  const [candidates, setCandidates] = useState<DatingCandidate[] | null>(null);
+  const [prospects, setProspects] = useState<Prospect[] | null>(null);
+  const [asking, setAsking] = useState(false);
   if (!character) return null;
   const partnered = character.relationships.some((r) => r.type === "partner" && r.alive);
   const canDate = character.age >= 18;
+  const seeing = courting(character);
+  const friends = friendsToIntroduce(character);
   return (
     <MenuScreen title="Love & Dating" icon="heart" color={colors.love}>
       <Card>
@@ -255,21 +260,48 @@ export function DatingMenu() {
           <Text style={tabStyles.logLine}>You're already seeing someone - open People to spend time together.</Text>
         ) : (
           <>
-            <View style={ms.btnRow}>
-              <Button label="Browse Dating App" icon="heart" size="sm" variant="secondary" onPress={() => setCandidates(generateDatingCandidates(character.originRegion))} />
-              <Button label="Blind Date" icon="help-circle" size="sm" variant="secondary" onPress={blind} />
-            </View>
-            {candidates && (
+            {seeing.length > 0 && (
               <View style={ms.list}>
-                {candidates.map((cand, i) => (
-                  <View key={i} style={ms.rowBlock}>
+                <Text style={ms.subheading}>Seeing</Text>
+                {seeing.map((r) => (
+                  <Text key={r.id} style={tabStyles.logLine}>
+                    {r.name} - {r.courtship!.dates} {r.courtship!.dates === 1 ? "date" : "dates"}{r.courtship!.dates > 0 ? `, ${feeling(r.courtship!.spark).toLowerCase()}` : ""}. Take them out from People.
+                  </Text>
+                ))}
+              </View>
+            )}
+            <View style={ms.btnRow}>
+              <Button label="Browse Dating App" icon="heart" size="sm" variant="secondary" onPress={() => { setAsking(false); setProspects(Array.from({ length: 4 }, () => makeProspect(character))); }} />
+              <Button label="Blind Date" icon="help-circle" size="sm" variant="secondary" onPress={blind} />
+              {friends.length > 0 && <Button label="Ask a Friend" icon="people" size="sm" variant="secondary" onPress={() => { setProspects(null); setAsking(!asking); }} />}
+            </View>
+            {asking && (
+              <View style={ms.list}>
+                <Text style={ms.subheading}>Who do you trust to pick?</Text>
+                {friends.slice(0, 6).map((f) => (
+                  <View key={f.id} style={ms.rowBlock}>
                     <View style={ms.rowHead}>
-                      <Text style={ms.ownedName}>{cand.name}</Text>
-                      <Text style={ms.ownedValue}>{cand.appeal}% appeal</Text>
+                      <Text style={ms.ownedName}>{f.name}</Text>
                     </View>
-                    <Text style={tabStyles.logLine}>{cand.vibe}</Text>
                     <View style={ms.btnRow}>
-                      <Button label="Pursue" icon="heart" size="sm" onPress={() => { pursue(cand); setCandidates(null); }} />
+                      <Button label="Ask them" icon="chatbubbles" size="sm" onPress={() => { setUp(f.id); setAsking(false); }} />
+                    </View>
+                  </View>
+                ))}
+              </View>
+            )}
+            {prospects && (
+              <View style={ms.list}>
+                {prospects.map((p) => (
+                  <View key={p.rel.id} style={ms.rowBlock}>
+                    <View style={ms.rowHead}>
+                      <Text style={ms.ownedName}>{p.rel.name.split(" ")[0]}, {ageOf(character, p.rel)}</Text>
+                      <Text style={ms.ownedValue}>{p.appeal}% match</Text>
+                    </View>
+                    <Text style={tabStyles.logLine}>{p.job}. "{p.bio}"</Text>
+                    <Text style={tabStyles.logLine}>{p.tell}</Text>
+                    <View style={ms.btnRow}>
+                      <Button label="Message" icon="chatbubble" size="sm" onPress={() => { approach(p); setProspects(null); }} />
                     </View>
                   </View>
                 ))}

@@ -90,6 +90,9 @@ export type Relationship = {
   adoption?: { kind: AdoptionKind; age: number }; // this child was placed for adoption
   hidden?: boolean; // not shown (a closed adoption until they find you)
   adopted?: boolean; // this child joined your family through adoption
+  // someone you are seeing but haven't made official: how far it's got and how it feels
+  courtship?: { stage: "talking" | "dating"; dates: number; spark: number; since: number; seen?: number; via: "app" | "friend" | "work" | "out" | "chance" | "school"; setUpBy?: string };
+  noticed?: string[]; // things you noticed about them on dates: "+ kind to the staff", "- talks over you"
   wealth?: number; // hidden 0-100: how much money they could spare
   harass?: number; // ex: how much unwanted contact you've made lately (decays yearly)
   incidents?: number; // ex: how many times it's escalated (drive-bys, showing up, their own harassment)

@@ -2,7 +2,7 @@
 // Core Update or DLC pack landing, major for something that changes the
 // game in a fundamental way. Add a matching CHANGELOG entry (newest first)
 // whenever the version bumps - that's what WhatsNewModal reads from.
-export const APP_VERSION = "3.0.0-alpha.12";
+export const APP_VERSION = "3.0.0-alpha.13";
 
 export type ChangelogEntry = {
   version: string;
@@ -11,6 +11,18 @@ export type ChangelogEntry = {
 };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "3.0.0-alpha.13",
+    title: "Dating, properly (overhaul beta)",
+    highlights: [
+      "Meeting someone is a scene now, not a switch. You notice them, you decide whether to walk over, and they may or may not be interested. The dating app shows real profiles (a job, a bio, a tell), and messaging someone is a gamble",
+      "Friends can set you up, and a friend who vouches for someone gives you better odds, but they'll want to know how it went. Blind dates are a stranger from nowhere",
+      "Asking someone out at 18+ starts a courtship, not a relationship. You go on dates, and each date is three short scenes: how you talk, something you notice about them, and how the night ends",
+      "Over the dates you learn their green flags and red flags, and you can say something or let it go. How well you fit (kids, ambition, money, how they like to live) shows in how it feels: Electric, Warm, Pleasant, Uncertain, Flat",
+      "Where you take someone matters. A place that suits them warms things up, and a place that really is theirs is better still. If you stop seeing someone, the spark fades and it ends quietly",
+      "Being exclusive is a question you ask once it has earned it. 'What are we?' is a story that finds you when it's gone on long enough, and so is the proposal: ask quietly, make it a moment, or test the water first. They can say not yet",
+    ],
+  },
   {
     version: "3.0.0-alpha.12",
     title: "Love & Family (overhaul beta)",

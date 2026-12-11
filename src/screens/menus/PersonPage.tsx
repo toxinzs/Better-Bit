@@ -21,6 +21,7 @@ import { personaOf, conflictLine } from "../../engine/persona";
 import { storiesWith } from "../../engine/arcs";
 import { knows } from "../../engine/knowing";
 import { kidsStance, planWord } from "../../engine/family";
+import { feeling, isCourting, noticedList } from "../../engine/dating";
 import { CONDITIONS } from "../../engine/mortality";
 import { playSound } from "../../sound";
 import { colors, fonts, fontSize, radii, spacing } from "../../theme";
@@ -210,6 +211,26 @@ export function PersonPage({ id }: { id: string }) {
                 <Row label="On having kids" value={knows(c, r, "values") || c.familyPlan?.withId === r.id ? ({ wants: "Wants them", open: "Open to it", doesnt: "Doesn't want them" } as const)[kidsStance(r).stance] : unknown} />
                 {planWord(c) ? <Row label="Your plan" value={planWord(c)!} /> : null}
               </>
+            ) : null}
+            {isCourting(r) ? (
+              <>
+                <Row label="On having kids" value={knows(c, r, "values") ? ({ wants: "Wants them", open: "Open to it", doesnt: "Doesn't want them" } as const)[kidsStance(r).stance] : unknown} />
+              </>
+            ) : null}
+            {isCourting(r) || noticedList(r).length > 0 ? (
+              <View style={{ marginTop: spacing.md }}>
+                <Text style={styles.label}>{isCourting(r) ? "SEEING EACH OTHER" : "WHAT YOU'VE NOTICED"}</Text>
+                {isCourting(r) ? (
+                  <>
+                    <Row label="Where it's at" value={r.courtship!.dates === 0 ? "Just getting started" : r.courtship!.stage === "dating" ? "Dating" : "Getting to know each other"} />
+                    <Row label="Dates" value={String(r.courtship!.dates)} />
+                    {r.courtship!.dates >= 1 ? <Row label="It feels" value={feeling(r.courtship!.spark)} /> : null}
+                  </>
+                ) : null}
+                {noticedList(r).map((f, i) => (
+                  <Row key={i} label={f.good ? "A good sign" : "A flag"} value={f.text.charAt(0).toUpperCase() + f.text.slice(1)} />
+                ))}
+              </View>
             ) : null}
             {learned < 5 ? <Text style={styles.note}>Ask about their life, confide in them, or just spend time. You'll learn who they are.</Text> : null}
             {stories.length > 0 ? (

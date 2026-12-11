@@ -17,6 +17,7 @@
 
 import type { Character, WorldState } from "../types";
 import { clamp, randomInt } from "./util";
+import { datingTick } from "./dating";
 import { random } from "./rng";
 import { resetStatNotes } from "./stats";
 import { tickWork } from "./jobs";
@@ -250,6 +251,7 @@ export const PIPELINE: Step[] = [
   s("people", "sanity", (c) => tickSanity(c)),
   s("people", "minds", (c) => tickMinds(c)), // what they remember, what they want, what they bring to you
   s("people", "family", (c) => familyTick(c)), // waiting turns into trying; trying turns into a baby or a strain
+  s("people", "dating", (c) => datingTick(c)), // courtships cool without dates
   s("people", "arcs", (c) => tickArcs(c)), // the stories between you and them: anchors every life gets, pursuits a deep life collects
   s("people", "grief", (c) => grief(c)),
 

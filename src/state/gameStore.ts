@@ -39,9 +39,10 @@ import {
   applyVenue as engineApplyVenue,
   visitDoctor as engineVisitDoctor,
   takeLesson as engineTakeLesson,
-  pursueDatingCandidate as enginePursueDatingCandidate,
-  goOnBlindDate as engineGoOnBlindDate,
   hookup as engineHookup,
+  approachProspect as engineApproachProspect,
+  blindDateEvent as engineBlindDate,
+  setUpByFriend as engineSetUpByFriend,
   toggleBirthControl as engineToggleBirthControl,
   getSterilized as engineGetSterilized,
   tryConception as engineTryConception,
@@ -57,6 +58,7 @@ import {
   runPersonAction as engineRunPersonAction,
   ActionKey,
   DatingCandidate,
+  Prospect,
 } from "../engine/lifeEngine";
 
 import { ensurePeople } from "../engine/people";
@@ -264,8 +266,9 @@ type GameState = {
   doVenue: (venue: VenueKey) => void;
   visitDoctor: () => void;
   takeLesson: (skill: SkillKey) => void;
-  pursueDatingCandidate: (candidate: DatingCandidate) => void;
+  approachProspect: (p: Prospect) => void;
   goOnBlindDate: () => void;
+  setUpByFriend: (friendId: string) => void;
   hookup: () => void;
   toggleBirthControl: () => void;
   getSterilized: () => void;
@@ -664,8 +667,9 @@ export const useGameStore = create<GameState>((set, get) => {
     treatCondition: (key) => applyToCharacter((c) => engineTreatCondition(c, key)),
     buyInsurance: () => applyToCharacter((c) => engineBuyInsurance(c)),
     takeLesson: (skill) => applyToCharacter((c) => engineTakeLesson(c, skill)),
-    pursueDatingCandidate: (candidate) => applyToCharacter((c) => enginePursueDatingCandidate(c, candidate)),
-    goOnBlindDate: () => applyToCharacter((c) => engineGoOnBlindDate(c)),
+    approachProspect: (p) => applyChained((c) => engineApproachProspect(c, p)),
+    goOnBlindDate: () => applyChained((c) => engineBlindDate(c)),
+    setUpByFriend: (friendId) => applyChained((c) => { const f = c.relationships.find((x) => x.id === friendId); return f ? engineSetUpByFriend(c, f) : null; }),
     toggleBirthControl: () => applyToCharacter((c) => engineToggleBirthControl(c)),
     getSterilized: () => applyToCharacter((c) => engineGetSterilized(c)),
     tryConception: (method) => applyToCharacter((c) => engineTryConception(c, method)),

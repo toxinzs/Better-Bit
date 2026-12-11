@@ -19,11 +19,6 @@ const parents = (c: Character) => {
 
 const OUTCOMES: Record<string, Record<string, Line>> = {
   // ---- love ----
-  "met-someone": {
-    "Ask them out": (c) => `You ask. ${mate(c)} says yes before you finish the sentence, and you walk away grinning.`,
-    "Not right now": () => "You let the moment go by. They smile, you smile, and that's all it ever is.",
-  },
-  "blind-date": { "Cancel last minute": () => "You text something about being sick. It's easier than walking in, and a little worse once it's sent." },
   "cheating-temptation": { "Stay loyal": (c) => `You turn it down and go home to ${mate(c)}. It stays a thing that almost happened, and you're glad it only almost did.` },
   "got-cheated-on": {
     "End it": (c) => `You tell ${ex(c)} it's over, and you mean it. The apartment is very quiet that night.`,
@@ -32,10 +27,6 @@ const OUTCOMES: Record<string, Record<string, Line>> = {
   breakup: {
     "Break up": (c) => `You say it out loud and ${ex(c)} goes quiet. It's over, and the relief and the grief show up at the same time.`,
     "Try to fix it": (c) => `You and ${mate(c)} talk it all the way through. Nothing is solved yet, but you're on the same side again.`,
-  },
-  engagement: {
-    Propose: (c) => `${mate(c)} says yes. You've got a ring on a finger and a very long grin.`,
-    "Not ready yet": (c) => `The ring stays in the drawer. ${mate(c)} doesn't ask why, and that tells you something good about them.`,
   },
   "wedding-day": { "Start planning": (c) => `You and ${mate(c)} sit down with a calendar and a list that's already too long.` },
   anniversary: {

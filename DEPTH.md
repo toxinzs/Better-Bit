@@ -60,6 +60,8 @@ adoption or stopping); adoption is now a real road (an adopted child joins the f
 year as parents is an arc. Moving In and Meeting Their People are arcs too. Person page shows
 their stance on kids and your plan. `scripts/sim-family.mjs` is in verify.
 
+**Slice 3b (3.0.0-alpha.13): dating.** Meeting someone, courting them, becoming a couple and the question are stories now. `engine/dating.ts` holds courtship (`stage`, `dates`, `spark`, flags noticed), compatibility (kids, ambition, money, how they like to live), the three-beat date scene, the meeting sources (app prospect, friend set-up, blind date, someone catches your eye) and the yearly cooling. Adults ask out into a courtship; teens keep the old flow. `Ask to Be Exclusive` is gated on dates and spark. Arcs: `whatAreWe` (courting, 3+ dates) and `proposal` (partner, a few years in; quiet, public or test the water; "not yet" leads to a second ask). The old instant-partner events (`met-someone`, `blind-date`, `engagement`) and the dating-app one-click partner are gone. `sim-dating` is in verify. Next: siblings, grandparents, in-laws and the teen years.
+
 **Dating is the next piece of this**, kept separate: how you meet, compatibility, the early
 dates, exclusivity, the proposal as a thread (right now "Met someone" makes a partner in one click).
 

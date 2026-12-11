@@ -2,6 +2,7 @@ import { LifeEvent } from "../../types";
 import { clamp } from "../../engine/util";
 import { partner, hasPartner } from "./helpers";
 import { addPerson } from "../../engine/people";
+import { courting, friendsToIntroduce, meetSomeoneEvent, setUpByFriend } from "../../engine/dating";
 import { weddingPlanning } from "./wedding";
 import { buildPregnancyEvent, couplePossible, partnerParty, playerParty } from "../../engine/intimacy";
 import { randomInt } from "../../engine/util";
@@ -13,22 +14,10 @@ export const ROMANCE_EVENTS: LifeEvent[] = [
     minAge: 18,
     maxAge: 40,
     weight: 3,
-    condition: (c) => !hasPartner(c),
-    text: () => "You met someone who actually makes you laugh.",
+    condition: (c) => !hasPartner(c) && courting(c).length < 2,
+    text: () => "Somebody catches your eye.",
     choices: [
-      {
-        label: "Ask them out",
-        effect: (c) => {
-          addPerson(c, { type: "partner", age: Math.max(18, c.age + randomInt(-5, 6)), level: 65 });
-          c.stats.happiness = clamp(c.stats.happiness + 12);
-        },
-      },
-      {
-        label: "Not right now",
-        effect: (c) => {
-          c.stats.happiness = clamp(c.stats.happiness - 1);
-        },
-      },
+      { label: "Take a look", effect: (c) => meetSomeoneEvent(c, "chance", ["At a friend's party,", "In the queue for coffee,", "On the train,", "At the gym,", "At a wedding you only half wanted to attend,"][Math.floor(random() * 5)]) },
     ],
   },
   {
@@ -36,28 +25,11 @@ export const ROMANCE_EVENTS: LifeEvent[] = [
     minAge: 19,
     maxAge: 45,
     weight: 0.6,
-    condition: (c) => !hasPartner(c),
-    text: () => "A friend set you up on a blind date. Low expectations, honestly.",
+    condition: (c) => !hasPartner(c) && friendsToIntroduce(c).length > 0 && courting(c).length < 2,
+    text: (c) => `${friendsToIntroduce(c)[0]?.name.split(" ")[0] ?? "A friend"} wants to set you up with someone. "Trust me," they say. That has never once been a good sign.`,
     choices: [
-      {
-        label: "Give it a shot",
-        effect: (c) => {
-          const goes_well = random() > 0.5;
-          if (goes_well) {
-            addPerson(c, { type: "partner", age: Math.max(18, c.age + randomInt(-5, 6)), level: 60 });
-            c.stats.happiness = clamp(c.stats.happiness + 10);
-          } else {
-            c.stats.happiness = clamp(c.stats.happiness - 3);
-          }
-        },
-        resultText: (c) => (hasPartner(c) ? "It actually clicked." : "Awkward silence for an hour. Never again."),
-      },
-      {
-        label: "Cancel last minute",
-        effect: (c) => {
-          c.stats.happiness = clamp(c.stats.happiness - 1);
-        },
-      },
+      { label: "Go on the date", effect: (c) => { const f = friendsToIntroduce(c)[0]; return f ? setUpByFriend(c, f) : null; } },
+      { label: "Cancel last minute", effect: (c) => { c.stats.happiness = clamp(c.stats.happiness - 1); const f = friendsToIntroduce(c)[0]; if (f) f.level = clamp(f.level - 3); } },
     ],
   },
   {
@@ -177,35 +149,6 @@ export const ROMANCE_EVENTS: LifeEvent[] = [
           const p = partner(c);
           if (p) p.level = clamp(p.level + 15);
         },
-      },
-    ],
-  },
-  {
-    id: "engagement",
-    minAge: 22,
-    maxAge: 45,
-    weight: 6,
-    once: true,
-    condition: (c) => {
-      const p = partner(c);
-      return p !== undefined && p.level > 70 && !p.engaged && !p.married;
-    },
-    text: () => "Things with your partner have been serious for a while now.",
-    choices: [
-      {
-        label: "Propose",
-        effect: (c) => {
-          const p = partner(c);
-          if (p) {
-            p.engaged = true;
-            p.level = clamp(p.level + 15);
-          }
-          c.stats.happiness = clamp(c.stats.happiness + 20);
-        },
-      },
-      {
-        label: "Not ready yet",
-        effect: () => {},
       },
     ],
   },

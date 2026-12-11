@@ -17,6 +17,7 @@ import { askLife as askLifeScene, confide, reminisce, apologise, canAskLife, can
 import { buildGiftEvent } from "./gifts";
 import { Protection, bothAdults, canConceive, makeLove, partnerParty, playerParty, visitPlacedChild, writeToPlacedChild } from "./intimacy";
 import { clamp, randomInt } from "./util";
+import { isCourting, startCourtship, buildDateScene, endCourtship, makeOfficial, readiness, feeling } from "./dating";
 import { askAdvice, askFavor, checkIn, counselling, counsellingCost, doFavor, hobbyTogether } from "./social";
 
 import { random } from "./rng";
@@ -33,7 +34,7 @@ export type ActionKey =
   | "playWith" | "readStory" | "helpHomework" | "discipline" | "payCollege"
   | "pushJob" | "pushCollege" | "pushSettle" | "pushMarriage"
   | "askLife" | "confide" | "reminisce" | "apologise"
-  | "askAdvice" | "doFavor" | "askFavor" | "hobbyTogether" | "counselling" | "checkIn";
+  | "askExclusive" | "endCourt" | "askAdvice" | "doFavor" | "askFavor" | "hobbyTogether" | "counselling" | "checkIn";
 
 export type ActionCategory = "Connect" | "Outings" | "Money" | "Romance" | "Parenting" | "Conflict" | "Remember";
 
@@ -49,13 +50,13 @@ export type ActionDef = {
 };
 
 const CAPS: Record<ActionKey, number> = {
-  talk: 3, spendTime: 3, goOut: 2, party: 1, sleepover: 2, gift: 3, giveMoney: 3, askMoney: 2,
+  talk: 3, spendTime: 3, goOut: 3, party: 1, sleepover: 2, gift: 3, giveMoney: 3, askMoney: 2,
   holdHands: 1, firstKiss: 1, askOut: 1, breakUp: 1, leaveFlowers: 1, remember: 1,
   makeLove: 3, writeLetter: 2, visitChild: 1,
   exText: 3, exCall: 2, argue: 2, stalk: 2, askBack: 1, bootyCall: 2, block: 1, unblock: 1,
   playWith: 3, readStory: 2, helpHomework: 2, discipline: 2, payCollege: 1, pushJob: 1, pushCollege: 1, pushSettle: 1, pushMarriage: 1,
   askLife: 2, confide: 1, reminisce: 1, apologise: 1,
-  askAdvice: 2, doFavor: 2, askFavor: 1, hobbyTogether: 2, counselling: 1, checkIn: 2,
+  askExclusive: 1, endCourt: 1, askAdvice: 2, doFavor: 2, askFavor: 1, hobbyTogether: 2, counselling: 1, checkIn: 2,
 };
 
 const KID_KEYS: ActionKey[] = [
@@ -66,7 +67,7 @@ const EX_ONLY: ActionKey[] = ["exText", "exCall", "argue", "stalk", "askBack", "
 // anything that reaches out to the person (so an order against you forbids it)
 const CONTACT_KEYS: ActionKey[] = [
   "talk", "spendTime", "goOut", "party", "sleepover", "gift", "giveMoney", "askMoney", "makeLove", "holdHands", "firstKiss",
-  "askOut", "exText", "exCall", "argue", "stalk", "askBack", "bootyCall",
+  "askOut", "askExclusive", "endCourt", "exText", "exCall", "argue", "stalk", "askBack", "bootyCall",
   "playWith", "readStory", "helpHomework", "discipline", "payCollege", "pushJob", "pushCollege", "pushSettle", "pushMarriage",
   "askLife", "confide", "reminisce", "apologise",
   "askAdvice", "doFavor", "askFavor", "hobbyTogether", "counselling", "checkIn",
@@ -224,8 +225,18 @@ function lockFor(c: Character, r: Relationship, key: ActionKey): string | null {
       if ((r.dates ?? 0) < 2) return "A couple of dates first";
       if (r.level < 60) return "Get closer first";
       return null;
+    case "askExclusive": {
+      if (!isCourting(r)) return "n/a";
+      if (blocked) return blocked;
+      const cs = r.courtship!;
+      if (cs.dates < 3 && !(cs.dates >= 2 && cs.spark >= 70)) return "A few more dates first";
+      return null;
+    }
+    case "endCourt":
+      return isCourting(r) ? null : "n/a";
     case "askOut":
       if (!["classmate", "friend", "coworker"].includes(r.type)) return "n/a";
+      if (isCourting(r)) return "n/a";
       if (hasPartner(c)) return "You're already seeing someone";
       if (!romanceAllowed(c, r)) return "n/a";
       return blocked;
@@ -298,6 +309,8 @@ const META: Record<ActionKey, { label: string; icon: string; cat: ActionCategory
   holdHands: { label: "Hold Hands", icon: "heart-half", cat: "Romance" },
   firstKiss: { label: "First Kiss", icon: "heart", cat: "Romance" },
   askOut: { label: "Ask Out", icon: "heart-circle", cat: "Romance" },
+  askExclusive: { label: "Ask to Be Exclusive", icon: "heart-circle", cat: "Romance" },
+  endCourt: { label: "Stop Seeing Them", icon: "heart-dislike", cat: "Romance" },
   breakUp: { label: "Break Up", icon: "heart-dislike", cat: "Romance" },
   makeLove: { label: "Make Love", icon: "heart", cat: "Romance" },
   writeLetter: { label: "Write to Them", icon: "mail", cat: "Connect" },
@@ -335,12 +348,12 @@ const META: Record<ActionKey, { label: string; icon: string; cat: ActionCategory
 
 const ORDER: ActionKey[] = [
   "talk", "spendTime", "goOut", "party", "sleepover", "gift", "giveMoney", "askMoney",
-  "exText", "exCall", "askOut", "holdHands", "firstKiss", "makeLove", "askBack", "bootyCall",
+  "exText", "exCall", "askOut", "askExclusive", "holdHands", "firstKiss", "makeLove", "askBack", "bootyCall",
   "writeLetter", "visitChild", "argue", "stalk", "block", "unblock",
   "playWith", "readStory", "helpHomework", "discipline", "payCollege", "pushJob", "pushCollege", "pushSettle", "pushMarriage",
   "askLife", "confide", "reminisce", "apologise",
   "askAdvice", "doFavor", "askFavor", "hobbyTogether", "checkIn", "counselling",
-  "breakUp",
+  "endCourt", "breakUp",
 ];
 
 const MEMORY_LINES = [
@@ -378,7 +391,7 @@ export function actionsFor(c: Character, r: Relationship): ActionDef[] {
     const cap = CAPS[key];
     const meta = META[key];
     // "Go Out" reads as a date when the person is a partner
-    const label = key === "goOut" && r.type === "partner" ? "Go on a Date" : meta.label;
+    const label = key === "goOut" && (r.type === "partner" || isCourting(r)) ? "Go on a Date" : meta.label;
     out.push({
       key,
       label,
@@ -400,6 +413,39 @@ const money = (n: number) => `$${Math.round(n).toLocaleString()}`;
 
 function bond(r: Relationship, delta: number): string {
   return `(${sign(delta)} bond)`;
+}
+
+// Where to take someone you're seeing: each place is a different evening, and a place that suits them warms things up.
+function courtVenueEvent(c: Character, r: Relationship): LifeEvent {
+  const n = first(r);
+  const theirs = personalVenue(c, r);
+  const list: TheirVenue[] = [...(theirs ? [theirs] : []), ...ADULT_VENUES.filter((v) => !v.partnerOnly)];
+  return {
+    id: uid("date"),
+    minAge: 0,
+    maxAge: 999,
+    who: r.id,
+    text: () => `Where do you want to take ${n}? (${(r.courtship?.dates ?? 0) === 0 ? "A first date" : `Date ${(r.courtship?.dates ?? 0) + 1}`}, ${feeling(r.courtship?.spark ?? 50).toLowerCase()} so far)`,
+    logText: () => "",
+    choices: [
+      ...list.map((v): EventChoice => {
+        const hint = venueHint(c, r, v);
+        return {
+          label: v.name,
+          sublabel: `${v.cost > 0 ? money(v.cost) : "Free"}${hint ? " · " + hint : ""}`,
+          tone: hint === "they'd love this" || hint === "really them" ? "good" : undefined,
+          disabled: c.money < v.cost,
+          effect: (cc: Character) => {
+            const rr = cc.relationships.find((x) => x.id === r.id) ?? r;
+            bump(cc, rr, "goOut");
+            if (rr.courtship) rr.courtship.spark = clamp(rr.courtship.spark + venueScore(cc, rr, v) * 3, 0, 100);
+            return buildDateScene(cc, rr, { name: v.name, cost: v.cost, hap: Math.round((v.hap[0] + v.hap[1]) / 4) });
+          },
+        };
+      }),
+      { label: "Never mind", effect: () => {} },
+    ],
+  };
 }
 
 function venueEvent(c: Character, r: Relationship, key: ActionKey, prompt: string, venues: Venue[]): LifeEvent {
@@ -721,6 +767,7 @@ function runPersonActionInner(
       return null;
     }
     case "goOut": {
+      if (isCourting(r) && bothAdults(c, r)) return courtVenueEvent(c, r);
       const teen = c.age < 18 || ageOf(c, r) < 18;
       const venues = teen ? [...MINOR_VENUES, ...(r.type === "partner" ? MINOR_DATE_VENUES : [])] : ADULT_VENUES;
       return venueEvent(c, r, "goOut", r.type === "partner" ? `Where do you want to take ${n}?` : `Where do you and ${n} want to go?`, venues);
@@ -807,6 +854,20 @@ function runPersonActionInner(
     case "askOut": {
       bump(c, r, "askOut");
       const p = clamp(0.25 + r.level / 200 + c.stats.looks / 500 + (r.favor ?? 50) / 400, 0.15, 0.8);
+      if (bothAdults(c, r)) {
+        // adults: yes means "let's see what this is", not "we're a couple"
+        if (random() < p) {
+          startCourtship(c, r, r.type === "coworker" ? "work" : "out");
+          c.stats.happiness = clamp(c.stats.happiness + 6);
+          c.yearLog.push(`You asked ${n} out and ${fillTokens("{he}", r)} said yes. Not "we're together", just "let's see". It's a good start.`);
+        } else {
+          r.level = clamp(r.level - 6);
+          c.stats.happiness = clamp(c.stats.happiness - 4);
+          if (r.type === "coworker" && c.job) c.job.rapport = clamp((c.job.rapport ?? 50) - 8);
+          c.yearLog.push(`You asked ${n} out. ${fillTokens("{He}", r)} said ${fillTokens("{he}", r)} just sees you as a ${r.type === "coworker" ? "colleague" : "friend"}.${r.type === "coworker" ? " It's going to be awkward at work for a while." : " It stings."} ${bond(r, -6)}`);
+        }
+        return null;
+      }
       if (random() < p) {
         r.type = "partner";
         r.level = clamp(Math.max(r.level, 55) + 5);
@@ -821,6 +882,23 @@ function runPersonActionInner(
       }
       return null;
     }
+    case "askExclusive": {
+      bump(c, r, "askExclusive");
+      const ready = readiness(c, r);
+      if (random() < ready) {
+        makeOfficial(c, r);
+        c.yearLog.push(`You asked ${n} whether you could stop seeing other people. ${fillTokens("{He}", r)} grinned. "I thought you'd never ask." You're official.`);
+      } else if (r.courtship) {
+        r.courtship.spark = clamp(r.courtship.spark - 4, 0, 100);
+        c.yearLog.push(`You asked ${n} to be exclusive. ${fillTokens("{He}", r)} wasn't ready: "Can we keep going like this a bit longer?" It was fair, and it stung a little.`);
+        if (r.courtship.spark <= 12) c.yearLog.push(endCourtship(c, r, "they"));
+      }
+      return null;
+    }
+    case "endCourt":
+      bump(c, r, "endCourt");
+      c.yearLog.push(endCourtship(c, r, "you"));
+      return null;
     case "breakUp":
       return confirmBreakUp(c, r);
   }

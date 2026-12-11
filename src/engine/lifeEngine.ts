@@ -69,9 +69,6 @@ import {
   applyVenue,
   visitDoctor,
   takeLesson,
-  generateDatingCandidates,
-  pursueDatingCandidate,
-  goOnBlindDate,
   hookup,
   toggleBirthControl,
   getSterilized,
@@ -106,9 +103,6 @@ export {
   applyVenue,
   visitDoctor,
   takeLesson,
-  generateDatingCandidates,
-  pursueDatingCandidate,
-  goOnBlindDate,
   hookup,
   toggleBirthControl,
   getSterilized,
@@ -116,6 +110,8 @@ export {
   takeVacation,
 } from "./activities";
 export type { DatingCandidate } from "./activities";
+export { approachProspect, blindDateEvent, setUpByFriend, makeProspect, friendsToIntroduce, isCourting, courting, noticedList, feeling } from "./dating";
+export type { Prospect } from "./dating";
 export {
   hasFlag,
   joinClub,
