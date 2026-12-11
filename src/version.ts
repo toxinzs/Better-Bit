@@ -2,7 +2,7 @@
 // Core Update or DLC pack landing, major for something that changes the
 // game in a fundamental way. Add a matching CHANGELOG entry (newest first)
 // whenever the version bumps - that's what WhatsNewModal reads from.
-export const APP_VERSION = "3.0.0-alpha.13";
+export const APP_VERSION = "3.0.0-alpha.14";
 
 export type ChangelogEntry = {
   version: string;
@@ -11,6 +11,16 @@ export type ChangelogEntry = {
 };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "3.0.0-alpha.14",
+    title: "The Wedding & Their Family (overhaul beta)",
+    highlights: [
+      "Once you're engaged, the wedding finds you the year after, and it's a story now: the kind of day (and whether it's the day they were hoping for), whose names go on the guest list, the day itself, the vows, and the honeymoon",
+      "Your partner has a family now: a mother and a father with names, and a view of you that runs from 'adore you' to 'don't think you're good enough'. It shows on your partner's page, and it moves with what you do",
+      "Their family becomes real stories: winning over a disapproving mother-in-law (lunch, patience, or a standoff), the fight over whose family gets the holidays, and the call when one of their parents can't manage alone",
+      "Choices have consequences on both sides of the family: giving in to their list upsets yours, eloping hurts everyone but you two, and taking in a parent earns something that doesn't wear off",
+    ],
+  },
   {
     version: "3.0.0-alpha.13",
     title: "Dating, properly (overhaul beta)",

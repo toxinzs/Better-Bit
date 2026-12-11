@@ -39,6 +39,7 @@ for (let i = 0; i < N; i++) {
   for (const [type, age] of [["friend", c.age], ["friend", c.age + 2], ["coworker", c.age + 1], ["classmate", c.age]]) { const r = newPerson(c, { type, age }); r.level = 60; c.relationships.push(r); }
   T.lives++;
   try {
+    let stopAt = null;
     for (let y = 0; y < 22 && c.alive; y++) {
       const ev0 = [];
       const before = courting(c).length;
@@ -71,13 +72,15 @@ for (let i = 0; i < N; i++) {
       for (const l of c.yearLog) if (bad(l)) { T.badText++; if (T.badText < 4) console.log("BAD LOG:", l); }
       c.notices = [];
       const b = []; chk(c, "c", b); if (b.length) throw new Error("NaN at " + b[0]);
-      if (c.relationships.some((r) => r.type === "partner" && (r.engaged || r.married))) { T.engaged++; break; }
+      if (c.relationships.some((r) => r.type === "partner" && (r.engaged || r.married))) { if (stopAt === null) { T.engaged++; stopAt = y + 8; } }
+      if (stopAt !== null && y >= stopAt) break;
     }
+    if (c.relationships.some((r) => r.type === "partner" && r.married)) T.married = (T.married ?? 0) + 1;
     for (const a of c.arcs ?? []) T.arcs[a.key] = (T.arcs[a.key] ?? 0) + 1;
     T.ended += c.relationships.filter((r) => r.type === "ex" || r.type === "friend" && r.history?.some?.((h) => /fizzled|wasn't working|stopped replying/.test(h.text ?? ""))).length;
   } catch (e) { exceptions++; if (exceptions < 4) console.log("THROW", e.message, (e.stack.split("\n")[1] ?? "").trim()); }
 }
-console.log(`lives ${T.lives}, exceptions ${exceptions}, courtships started ${T.started}, dates ${T.dates}, life-years as partner ${T.official}, lives that got engaged/married ${T.engaged}, popups ${T.popups}, bad text ${T.badText}`);
+console.log(`lives ${T.lives}, exceptions ${exceptions}, courtships started ${T.started}, dates ${T.dates}, life-years as partner ${T.official}, lives that got engaged/married ${T.engaged}, popups ${T.popups}, married ${T.married ?? 0}, bad text ${T.badText}`);
 console.log("date-scene paths seen:", Object.keys(T.paths).length, "| arcs:", JSON.stringify(T.arcs));
 if (exceptions) fails++;
 if (T.badText) fails++;

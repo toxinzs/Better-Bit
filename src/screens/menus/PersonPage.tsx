@@ -22,6 +22,7 @@ import { storiesWith } from "../../engine/arcs";
 import { knows } from "../../engine/knowing";
 import { kidsStance, planWord } from "../../engine/family";
 import { feeling, isCourting, noticedList } from "../../engine/dating";
+import { inlawsOf, regardWord } from "../../engine/inlaws";
 import { CONDITIONS } from "../../engine/mortality";
 import { playSound } from "../../sound";
 import { colors, fonts, fontSize, radii, spacing } from "../../theme";
@@ -210,6 +211,8 @@ export function PersonPage({ id }: { id: string }) {
               <>
                 <Row label="On having kids" value={knows(c, r, "values") || c.familyPlan?.withId === r.id ? ({ wants: "Wants them", open: "Open to it", doesnt: "Doesn't want them" } as const)[kidsStance(r).stance] : unknown} />
                 {planWord(c) ? <Row label="Your plan" value={planWord(c)!} /> : null}
+                {r.married || r.engaged ? <Row label="Their family" value={`${inlawsOf(c, r).mother.split(" ")[0]} and ${inlawsOf(c, r).father.split(" ")[0]}`} /> : null}
+                {r.married || r.engaged ? <Row label="In-laws" value={`They ${regardWord(inlawsOf(c, r).regard)}`} /> : null}
               </>
             ) : null}
             {isCourting(r) ? (

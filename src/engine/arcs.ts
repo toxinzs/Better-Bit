@@ -34,6 +34,7 @@ export type ArcOutcome = {
   data?: Record<string, string | number | boolean>;
   outcome?: string; // a word for how it ended (kept on the record)
   apply?: (c: Character, r: Relationship) => void;
+  chain?: (c: Character, r: Relationship) => LifeEvent | null; // a follow-up popup straight away (a wedding is several scenes in a day)
 };
 export type ArcChoice = { label: string; sublabel?: string; tone?: EventChoice["tone"]; disabled?: boolean; run: (x: ArcCtx) => ArcOutcome };
 export type ArcStage = { text: (x: ArcCtx) => string; choices: (x: ArcCtx) => ArcChoice[] };
@@ -42,6 +43,8 @@ export type ArcDef = {
   name: string; // shown on the person page and in the Moments
   // an ANCHOR if present: the ages it must have started by
   anchor?: { from: number; by: number };
+  // starts by itself the year after it becomes possible (a wedding after an engagement), without waiting for a pursuit slot
+  eager?: boolean;
   who: (c: Character) => Relationship[]; // who it could be about
   weight?: (c: Character, r: Relationship, p: Persona) => number; // pursuits: how likely, per year, per candidate
   first: string;
@@ -152,6 +155,16 @@ export function tickArcs(c: Character): void {
     return;
   }
 
+  // 2b. a story that is simply next (the wedding after the yes)
+  for (const def of REGISTRY.filter((d) => d.eager)) {
+    const r = candidatesFor(c, def)[0];
+    if (!r || random() > 0.75) continue;
+    begin(c, def, r);
+    queueDecision(c, { kind: "arc", relId: r.id, data: { key: def.key } });
+    c.arcAge = c.age;
+    return;
+  }
+
   // 3. a pursuit: only if there's room, and only sometimes
   if (open >= MAX_ACTIVE || c.initiativeAge === c.age) return;
   if (random() > 0.5) return;
@@ -208,6 +221,7 @@ registerDecision("arc", (c, _w, d: PendingDecision) => {
         }
         if (out.outcome) aa.outcome = out.outcome;
         finishDecision(cc, d.id);
+        return out.chain ? out.chain(cc, rr) ?? undefined : undefined;
       },
       resultText: () => result,
     }),

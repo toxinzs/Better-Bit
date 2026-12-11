@@ -3,7 +3,6 @@ import { clamp } from "../../engine/util";
 import { partner, hasPartner } from "./helpers";
 import { addPerson } from "../../engine/people";
 import { courting, friendsToIntroduce, meetSomeoneEvent, setUpByFriend } from "../../engine/dating";
-import { weddingPlanning } from "./wedding";
 import { buildPregnancyEvent, couplePossible, partnerParty, playerParty } from "../../engine/intimacy";
 import { randomInt } from "../../engine/util";
 
@@ -153,22 +152,6 @@ export const ROMANCE_EVENTS: LifeEvent[] = [
     ],
   },
   {
-    id: "wedding-day",
-    minAge: 22,
-    maxAge: 46,
-    weight: 8,
-    once: true,
-    condition: (c) => {
-      const p = partner(c);
-      return p !== undefined && p.engaged === true && !p.married;
-    },
-    text: (c) => `Your wedding to ${partner(c)?.name.split(" ")[0] ?? "your partner"} is coming up. It's time to plan it.`,
-    choices: [
-      { label: "Start planning", effect: (c) => weddingPlanning(c) },
-      { label: "Elope tomorrow", effect: (c) => { const p = partner(c); if (p) { p.married = true; p.engaged = false; p.level = clamp(p.level + 12); } c.stats.happiness = clamp(c.stats.happiness + 14); }, resultText: () => "A town hall, a borrowed ring and a story you'll tell for years." },
-    ],
-  },
-  {
     id: "anniversary",
     minAge: 23,
     maxAge: 90,
@@ -222,35 +205,6 @@ export const ROMANCE_EVENTS: LifeEvent[] = [
         label: "Wait and see",
         effect: (c) => {
           c.stats.happiness = clamp(c.stats.happiness - 1);
-        },
-      },
-    ],
-  },
-  {
-    id: "in-laws-drama",
-    minAge: 24,
-    maxAge: 60,
-    weight: 0.7,
-    condition: (c) => {
-      const p = partner(c);
-      return p !== undefined && (p.married === true || p.level > 60);
-    },
-    text: () => "Your partner's family invited themselves over again, and they always have opinions.",
-    choices: [
-      {
-        label: "Bite your tongue",
-        effect: (c) => {
-          const p = partner(c);
-          if (p) p.level = clamp(p.level + 4);
-          c.stats.happiness = clamp(c.stats.happiness - 3);
-        },
-      },
-      {
-        label: "Say what you actually think",
-        effect: (c) => {
-          const p = partner(c);
-          if (p) p.level = clamp(p.level - 8);
-          c.stats.happiness = clamp(c.stats.happiness + 4);
         },
       },
     ],

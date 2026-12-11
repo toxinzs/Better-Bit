@@ -1,3 +1,4 @@
+import "./marriage";
 import "./dating";
 import "./family";
 import type { Character, Relationship } from "../../types";

@@ -28,16 +28,11 @@ const OUTCOMES: Record<string, Record<string, Line>> = {
     "Break up": (c) => `You say it out loud and ${ex(c)} goes quiet. It's over, and the relief and the grief show up at the same time.`,
     "Try to fix it": (c) => `You and ${mate(c)} talk it all the way through. Nothing is solved yet, but you're on the same side again.`,
   },
-  "wedding-day": { "Start planning": (c) => `You and ${mate(c)} sit down with a calendar and a list that's already too long.` },
   anniversary: {
     "Make it special": (c) => `Dinner, a card that actually says something. ${mate(c)} tears up a little, and it was worth the $200.`,
     "Let it slide this year": (c) => `You let the date go by. ${mate(c)} doesn't say a word, which is how you know it landed.`,
   },
   "unplanned-pregnancy": { "Wait and see": () => "You decide to wait a few days. It sits in the room with you the whole time." },
-  "in-laws-drama": {
-    "Bite your tongue": (c) => `You smile through dinner. ${mate(c)} squeezes your hand under the table and you both know what that cost you.`,
-    "Say what you actually think": (c) => `You say it. It feels good for about ten seconds. ${mate(c)} is not thrilled about the car ride home.`,
-  },
   "divorce-question": { "Go to couples counseling": (c) => `You and ${mate(c)} sit in a beige office and say things you've been avoiding for years. It costs $1,000 and it helps.` },
   "you-have-a-crush": { "Ask them out": () => "You finally say it. However it lands, it's said, and that's its own kind of relief." },
   "have-a-kid": { "Not yet": () => "You decide to wait. It isn't a no, just not yet." },
