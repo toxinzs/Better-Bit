@@ -30,11 +30,11 @@ export function registerDecision(kind: string, build: Builder): void {
 const URGENT = new Set([
   "funeral", "diagnosis", "crisis", "orderServed", "dForeclose",
   "ugArrest", "ugCaught", "ugRaid", "ugRetaliate", "ugBetray",
-  "jlParole", "jlFight", "rxFirst", "txAudit", "hsRobbed",
+  "jlParole", "jlFight", "rxFirst", "txAudit", "hsRobbed", "afCaught", "afFound",
 ]);
 const SOFT = new Set([
   "amOffer", "pIntro", "pGoalAsk", "pRival", "pScheme", "pGrudge", "rtNudge",
-  "pvKindness", "pvNeighbour", "pvTraining", "rlTip", "ugOffer", "ugRival",
+  "ypJudge", "pvKindness", "pvNeighbour", "pvTraining", "rlTip", "ugOffer", "ugRival",
   "eGala", "eOffer", "lgName",
 ]);
 export const SOFT_PER_YEAR = 2;

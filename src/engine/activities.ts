@@ -4,6 +4,8 @@ import { SKILL_TALENT, talentMult } from "./character";
 import { easeStress, gainFitness, medicalBill } from "./health";
 import { addPerson, randomGender } from "./people";
 import { buildCasualPregnancyEvent } from "./casual";
+import { markAffair, discoveryEvent } from "./affair";
+import { changeStat } from "./stats";
 import {
   Party,
   assistedCarrier,
@@ -312,27 +314,8 @@ function buildHookupProtectionEvent(partnered: boolean): LifeEvent {
   let messy = false;
 
   const resolve = (c: Character, useProtection: boolean): LifeEvent | undefined => {
-    if (partnered) {
-      caught = random() < 0.5;
-      const p = partner(c);
-      if (caught) {
-        if (p) {
-          p.type = "ex";
-          p.married = false;
-          p.engaged = false;
-        }
-        c.stats.happiness = clamp(c.stats.happiness - 25);
-      } else {
-        c.stats.happiness = clamp(c.stats.happiness + 8);
-      }
-    } else {
-      messy = random() < 0.25;
-      c.stats.happiness = clamp(c.stats.happiness + (messy ? -2 : 6));
-    }
-
-    // a one-night stranger can still lead to a pregnancy: rolled with the same
-    // fertility model as a partner (about 70% of the time the pairing is one
-    // where conception is even possible)
+    // a one-night stranger: rolled with the same fertility model as a partner (about 70% of the
+    // time the pairing is one where conception is even possible)
     const me = playerParty(c);
     const strangerBio = random() < 0.7 ? (me.bio === "female" ? "male" : "female") : me.bio;
     const stranger: Party = {
@@ -343,20 +326,34 @@ function buildHookupProtectionEvent(partnered: boolean): LifeEvent {
       sterilized: false,
       onBC: false,
     };
+    const gender = strangerBio === "male" ? "male" : "female";
+    const mate = partnered ? partner(c) : undefined;
+    let person: Relationship | undefined;
+    if (partnered && mate) {
+      // the secret is real even if the stranger isn't someone you'll see again
+      person = addPerson(c, { type: "ex", age: stranger.age, gender, level: 18, fields: { bio: strangerBio } });
+      markAffair(c, person);
+      changeStat(c, "happiness", 2, "A reckless night");
+      changeStat(c, "happiness", -4, `Guilt about ${mate.name.split(" ")[0]}`);
+      caught = random() < 0.22;
+    } else {
+      messy = random() < 0.25;
+      c.stats.happiness = clamp(c.stats.happiness + (messy ? -2 : 6));
+    }
     if (canConceive(c, me, stranger) && random() < conceptionChance(me, stranger, useProtection ? "condom" : "none")) {
-      const gender = strangerBio === "male" ? "male" : "female";
-      const person = addPerson(c, { type: "ex", age: stranger.age, gender, level: 20, fields: { bio: strangerBio } });
+      person ??= addPerson(c, { type: "ex", age: stranger.age, gender, level: 20, fields: { bio: strangerBio } });
       const carrier = me.bio === "female" ? "player" : "partner";
       return buildCasualPregnancyEvent(c, person, carrier, person.name.split(" ")[0]);
     }
+    if (caught && person && mate) return discoveryEvent(c, mate, person, "caught");
     return undefined;
   };
 
   const outcomeText = () =>
     partnered
       ? caught
-        ? "You cheated, and got caught. It's over."
-        : "You cheated and got away with it. For now."
+        ? "You cheated, and it came out."
+        : "You cheated, and nobody knows. For now."
       : messy
         ? "Last night was a mistake."
         : "No strings attached. Exactly what you needed.";

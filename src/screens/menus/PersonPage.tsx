@@ -24,6 +24,7 @@ import { kidsStance, planWord } from "../../engine/family";
 import { feeling, isCourting, noticedList } from "../../engine/dating";
 import { inlawsOf, regardWord } from "../../engine/inlaws";
 import { attraction, seesYou } from "../../engine/attraction";
+import { trustOf, trustWord } from "../../engine/affair";
 import { CONDITIONS } from "../../engine/mortality";
 import { playSound } from "../../sound";
 import { colors, fonts, fontSize, radii, spacing } from "../../theme";
@@ -102,7 +103,7 @@ export function PersonPage({ id }: { id: string }) {
           </View>
           <Text style={styles.name}>{r.name}</Text>
           <Text style={styles.sub}>
-            {TYPE_LABEL[r.type] ?? r.type} · {r.alive ? jobLine(c, r) : `died at ${r.diedAge}`}
+            {r.boss && r.type === "coworker" ? "Your boss" : TYPE_LABEL[r.type] ?? r.type} · {r.alive ? jobLine(c, r) : `died at ${r.diedAge}`}
           </Text>
           <View style={styles.tags}>
             <View style={[styles.stamp, { borderColor: tone }]}>
@@ -228,6 +229,20 @@ export function PersonPage({ id }: { id: string }) {
                 {r.casual ? <Row label="What this is" value="Friends, and also this" /> : null}
                 {(r.intimate ?? 0) > 0 ? <Row label="They seem" value={seesYou(attraction(c, r))} /> : null}
                 {r.coParenting ? <Row label="Your child" value={r.coParenting.mode === "shared" ? "They're helping raise them" : r.coParenting.mode === "money" ? "They chip in, from a distance" : "They aren't involved"} /> : null}
+              </View>
+            ) : null}
+            {r.type === "partner" && (r.trust !== undefined && r.trust < 80 || r.strayed) ? (
+              <View style={{ marginTop: spacing.md }}>
+                <Text style={styles.label}>TRUST</Text>
+                {r.trust !== undefined && r.trust < 80 ? <Row label="They trust you" value={trustWord(trustOf(r))} /> : null}
+                {r.strayed ? <Row label="They strayed" value={r.strayed.times > 1 ? `${r.strayed.times} times` : `Once, at ${r.strayed.age}`} /> : null}
+              </View>
+            ) : null}
+            {r.affair && !r.affair.known ? (
+              <View style={{ marginTop: spacing.md }}>
+                <Text style={styles.label}>A SECRET</Text>
+                <Row label="Behind someone's back" value={r.affair.ongoing ? "Still going" : "It happened"} />
+                <Row label="Times" value={String(r.affair.times)} />
               </View>
             ) : null}
             {isCourting(r) || noticedList(r).length > 0 ? (

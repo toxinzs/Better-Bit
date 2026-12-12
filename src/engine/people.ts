@@ -287,6 +287,7 @@ export function refreshCoworkers(c: Character): void {
     if (r.type !== "coworker") return true;
     if (r.level >= 55) {
       r.type = "friend";
+      r.boss = false;
       return true;
     }
     return !r.alive; // keep memorials
@@ -295,10 +296,12 @@ export function refreshCoworkers(c: Character): void {
   // a teen's part-time job puts them among other young staff; an adult's among grown-ups
   const young = !c.job && c.age < 18;
   for (let i = 0; i < 3; i++) {
+    const boss = i === 0 && !young && c.age >= 20;
     addPerson(c, {
       type: "coworker",
-      age: young ? clamp(c.age + randomInt(-2, 5), 15, 30) : clamp(c.age + randomInt(-8, 10), 18, 66),
+      age: young ? clamp(c.age + randomInt(-2, 5), 15, 30) : boss ? clamp(c.age + randomInt(2, 14), 26, 66) : clamp(c.age + randomInt(-8, 10), 18, 66),
       level: randomInt(35, 60),
+      fields: boss ? { boss: true, job: "Manager" } : undefined,
     });
   }
 }

@@ -95,6 +95,11 @@ export type Relationship = {
   intimate?: number; // nights together while not a couple
   coParenting?: { mode: "shared" | "money" | "none"; since: number }; // a child you share without being together
   unaware?: boolean; // they have a child they haven't been told about
+  // ---- unfaithfulness (engine/affair.ts) ----
+  affair?: { since: number; last: number; times: number; ongoing?: boolean; known?: boolean }; // this person is who you were unfaithful with
+  trust?: number; // a partner: how much they trust you (0-100; unset = full)
+  strayed?: { age: number; times: number }; // a partner who has been unfaithful to you
+  boss?: boolean; // a coworker who is your boss
   ring?: { name: string; cost: number; key: string }; // the one you bought
   refusedAge?: number; // the age you asked and they said not yet
   inlaws?: { mother: string; father: string; regard: number }; // their family: who they are, and what they make of you (-3..3)
@@ -703,6 +708,8 @@ export type Character = {
   // hidden stats (never shown as a number)
   sanity?: number; // 0-100, default 75; "craziness" = 100 - sanity
   fertility?: number; // 0-100
+  // a parent at 18-24 (engine/youngParent.ts): how your family took it, and who is carrying you through it
+  youngParent?: { since: number; reaction: "supportive" | "quiet" | "furious" | "none"; support: "family" | "partner" | "alone"; home?: boolean; eased?: boolean };
   decisions?: PendingDecision[];
   yearNews?: NewsItem[];
   initiativeAge?: number; // the last age a person started something with you (one a year, tops)

@@ -7,6 +7,10 @@ import { buildPregnancyEvent, couplePossible, partnerParty, playerParty } from "
 import { randomInt } from "../../engine/util";
 
 import { random } from "../../engine/rng";
+import { tempter, temptationEvent } from "../../engine/casual";
+import { endPartnership } from "../../engine/affair";
+
+let lastDivorce = "";
 export const ROMANCE_EVENTS: LifeEvent[] = [
   {
     id: "met-someone",
@@ -59,67 +63,21 @@ export const ROMANCE_EVENTS: LifeEvent[] = [
   },
   {
     id: "cheating-temptation",
-    minAge: 20,
-    maxAge: 55,
-    weight: 0.4,
-    condition: (c) => hasPartner(c),
-    text: () => "Someone made it very clear they're interested in you. Your partner would never know.",
+    minAge: 19,
+    maxAge: 60,
+    weight: 0.5,
+    condition: (c) => hasPartner(c) && tempter(c) !== null,
+    text: (c) => `${tempter(c)?.name.split(" ")[0] ?? "Someone"} has been paying you more attention than ${hasPartner(c) ? "a person with a partner at home" : "anyone"} should enjoy. You can feel where it's heading.`,
     choices: [
+      { label: "Hear them out", sublabel: "You know how this can go", tone: "danger", effect: (c) => temptationEvent(c) ?? undefined },
       {
-        label: "Stay loyal",
+        label: "Keep your distance",
         effect: (c) => {
           const p = partner(c);
-          if (p) p.level = clamp(p.level + 5);
-          c.stats.happiness = clamp(c.stats.happiness + 3);
+          if (p) p.level = clamp(p.level + 3);
+          c.stats.happiness = clamp(c.stats.happiness + 2);
         },
-      },
-      {
-        label: "Give in",
-        effect: (c) => {
-          const caught = random() < 0.5;
-          if (caught) {
-            const p = partner(c);
-            if (p) {
-              p.type = "ex";
-              p.married = false;
-              p.engaged = false;
-            }
-            c.stats.happiness = clamp(c.stats.happiness - 25);
-          } else {
-            c.stats.happiness = clamp(c.stats.happiness + 8);
-          }
-        },
-        resultText: (c) => (hasPartner(c) ? "You got away with it. For now." : "You got caught. It's over."),
-      },
-    ],
-  },
-  {
-    id: "got-cheated-on",
-    minAge: 20,
-    maxAge: 55,
-    weight: 0.35,
-    condition: (c) => hasPartner(c),
-    text: () => "You found messages on your partner's phone that make it pretty clear what's been going on.",
-    choices: [
-      {
-        label: "End it",
-        effect: (c) => {
-          const p = partner(c);
-          if (p) {
-            p.type = "ex";
-            p.married = false;
-            p.engaged = false;
-          }
-          c.stats.happiness = clamp(c.stats.happiness - 10);
-        },
-      },
-      {
-        label: "Try to work through it",
-        effect: (c) => {
-          const p = partner(c);
-          if (p) p.level = clamp(p.level - 20);
-          c.stats.happiness = clamp(c.stats.happiness - 15);
-        },
+        resultText: () => "You found a reason to be somewhere else, and kept finding it. It faded.",
       },
     ],
   },
@@ -224,14 +182,9 @@ export const ROMANCE_EVENTS: LifeEvent[] = [
         label: "File for divorce",
         effect: (c) => {
           const p = partner(c);
-          if (p) {
-            p.type = "ex";
-            p.married = false;
-          }
-          c.money = Math.max(0, Math.round(c.money * 0.6));
-          c.stats.happiness = clamp(c.stats.happiness - 12);
+          if (p) lastDivorce = endPartnership(c, p, false);
         },
-        resultText: () => "It's final. You split the assets and went your separate ways.",
+        resultText: () => lastDivorce || "It's final. You split the assets and went your separate ways.",
       },
       {
         label: "Go to couples counseling",

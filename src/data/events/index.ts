@@ -2,6 +2,7 @@ import { LifeEvent, StatusKey } from "../../types";
 import { applyOutcomes } from "./outcomes";
 import { CHILDHOOD_EVENTS } from "./childhood";
 import { CHILDHOOD_EXTRA_EVENTS } from "./childhood-extra";
+import { YOUNG_PARENT_EVENTS } from "./young-parents";
 import { TEEN_EVENTS } from "./teen";
 import { ROMANCE_EVENTS } from "./romance";
 import { TEEN_ROMANCE_EVENTS } from "./teen-romance";
@@ -37,6 +38,7 @@ function withStatus(list: LifeEvent[], rules: { needs?: StatusKey[]; blockedBy?:
 export const EVENTS: LifeEvent[] = applyOutcomes([
   ...CHILDHOOD_EVENTS,
   ...CHILDHOOD_EXTRA_EVENTS,
+  ...YOUNG_PARENT_EVENTS,
   ...TEEN_EVENTS,
   ...withStatus(ROMANCE_EVENTS, { blockedBy: ["wanted"] }),
   ...withStatus(TEEN_ROMANCE_EVENTS, { blockedBy: ["wanted"] }),

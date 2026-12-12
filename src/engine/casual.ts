@@ -12,6 +12,7 @@ import { livingIndex, inflation } from "./where";
 import { moment } from "./arcs";
 import { tell } from "./personMemory";
 import { uid } from "./people";
+import { mateOf, isBoss, isProfessor, markAffair, affairMorning, takenResistance, trustOf } from "./affair";
 
 // Sleeping with someone you aren't together with: a friend, someone you've started seeing, someone at work.
 // You try; whether it happens depends on how they see you (engine/attraction.ts) and who they are. Afterwards
@@ -25,13 +26,16 @@ const money = (n: number) => `$${Math.round(n).toLocaleString()}`;
 // ------------------------------------------------------------------ can you, and how likely
 
 export function canMakeMove(c: Character, r: Relationship): string | null {
-  if (!r.alive || r.type === "partner" || r.type === "ex" || r.type === "teacher") return "n/a";
-  if (!["friend", "coworker", "classmate"].includes(r.type) && !isCourting(r)) return "n/a";
+  if (!r.alive || r.type === "partner" || r.type === "ex") return "n/a";
+  const prof = isProfessor(c, r);
+  if (r.type === "teacher" && !prof) return "n/a"; // only a university professor, and only between adults
+  if (!["friend", "coworker", "classmate"].includes(r.type) && !isCourting(r) && !prof) return "n/a";
   if (!bothAdults(c, r) || !romanceAllowed(c, r)) return "n/a";
-  if (hasPartner(c)) return "You're seeing someone";
+  const mate = mateOf(c);
+  if (mate && !bothAdults(c, mate)) return "You're seeing someone";
   if (c.pregnancy) return "Not right now";
   if (isCourting(r) && r.courtship!.dates < 1) return "Go on a date first";
-  if (!isCourting(r) && !r.casual && r.level < 30) return "Get to know them first";
+  if (!isCourting(r) && !r.casual && r.level < (prof ? 40 : 30)) return "Get to know them first";
   return null;
 }
 
@@ -47,6 +51,9 @@ export function moveChance(c: Character, r: Relationship, approach: Approach = "
     if (r.courtship!.dates < 2 && r.courtship!.spark < 75) x -= 0.1; // a little soon
   } else if (r.type === "friend") x -= 0.1;
   else if (r.type === "coworker") x -= 0.15; // they have a job to think about too
+  if (isBoss(r)) x -= 0.12; // they have the most to lose
+  if (isProfessor(c, r)) x -= 0.2; // and so do they
+  if (mateOf(c) && !isCourting(r)) x -= takenResistance(r) + 0.05; // you're with someone, and they know it
   if (p.temper === "guarded") x -= 0.08;
   if (p.values.includes("loyalty") || p.values.includes("faith")) x -= r.casual ? 0.02 : 0.1;
   if (p.values.includes("fun") || p.values.includes("freedom")) x += 0.08;
@@ -74,7 +81,7 @@ export function makeMoveEvent(c: Character, r: Relationship): LifeEvent {
     maxAge: 999,
     who: r.id,
     logText: () => "",
-    text: () => `The evening with ${n} has gone on a while, and the conversation has changed shape. ${isCourting(r) ? `You've been seeing each other; this could be the next step.` : r.type === "coworker" ? `It's after work, and the office politics have fallen away. You work together, which is the complication.` : `You've been friends a long time, which is both the reason and the risk.`} You could make a move.`,
+    text: () => `The evening with ${n} has gone on a while, and the conversation has changed shape. ${isCourting(r) ? `You've been seeing each other; this could be the next step.` : r.type === "coworker" ? `It's after work, and the office politics have fallen away. You work together, which is the complication.` : `You've been friends a long time, which is both the reason and the risk.`} ${mateOf(c) ? ` ${first(mateOf(c)!)} is at home, and you both know it.` : ""} ${isBoss(r) ? "This is your boss. That is its own kind of risk." : isProfessor(c, r) ? "This is your professor. People lose careers over this." : ""} You could make a move.`,
     choices: [
       { label: "Say it straight", sublabel: "Honest, and no way back", effect: go("straight"), resultText: () => result },
       { label: "Flirt and let it build", sublabel: "Safer, and slower", effect: go("flirt"), resultText: () => result },
@@ -154,6 +161,11 @@ function resolveNight(c: Character, r: Relationship, protection: Protection): { 
     r.courtship.seen = c.age;
     if (r.courtship.dates >= 1) r.courtship.stage = "dating";
   }
+  const mate = mateOf(c);
+  if (mate) {
+    markAffair(c, r);
+    changeStat(c, "happiness", -4, `Guilt about ${first(mate)}`);
+  }
   const line = `${NIGHT[randomInt(0, NIGHT.length - 1)]}  (+4 bond)`;
   const me = playerParty(c);
   const them = partnerParty(c, r);
@@ -161,7 +173,8 @@ function resolveNight(c: Character, r: Relationship, protection: Protection): { 
     const carrier: "player" | "partner" = me.bio === "female" ? "player" : "partner";
     return { line, next: buildCasualPregnancyEvent(c, r, carrier) };
   }
-  // anyone who is not a couple has a morning after to get through
+  // someone you're with has a morning after to deal with; anyone who is not a couple has one too
+  if (mate) return { line, next: affairMorning(c, r, mate) };
   return { line, next: !r.courtship && !r.casual ? morningAfter(c, r) : null };
 }
 
@@ -253,7 +266,7 @@ export function buildCasualPregnancyEvent(c: Character, r: Relationship, carrier
       maxAge: 999,
       who: r.id,
       logText: () => "",
-      text: () => `You took a test. It's positive. You're pregnant, and the other parent is ${n}, who you aren't in a relationship with. You sit on the edge of the bath for a long time.`,
+      text: () => `You took a test. It's positive. You're pregnant, and the other parent is ${n}, ${mateOf(c) ? `and you are with someone else` : `who you aren't in a relationship with`}. You sit on the edge of the bath for a long time.`,
       choices: [
         { label: `Keep the baby, and tell ${n}`, tone: "good", effect: (cc) => { const rr = rel(cc, r.id) ?? r; begin(cc, rr, "player", "keep"); changeStat(cc, "happiness", 4, "A baby on the way"); result = `You decided to keep the baby. You'll have to tell ${n}.`; return reaction(cc, rr, "keep"); }, resultText: () => result },
         { label: `Keep the baby, and tell ${n} later`, sublabel: "Keep it to yourself for now", effect: (cc) => { const rr = rel(cc, r.id) ?? r; begin(cc, rr, "player", "keep"); rr.unaware = true; changeStat(cc, "happiness", 4, "A baby on the way"); result = `You decided to keep the baby, and not tell ${n} yet. It's a secret that gets heavier the longer you carry it.`; }, resultText: () => result },
@@ -295,7 +308,7 @@ export function buildCasualPregnancyEvent(c: Character, r: Relationship, carrier
     maxAge: 999,
     who: r.id,
     logText: () => "",
-    text: () => `${n} asks to meet. It's not a text conversation, ${fillTokens("{he}", r)} says. When you sit down, ${n} takes a breath and says it in one go: "I'm pregnant. It's yours." Neither of you is in a relationship with the other, and now there's this.`,
+    text: () => `${n} asks to meet. It's not a text conversation, ${fillTokens("{he}", r)} says. When you sit down, ${n} takes a breath and says it in one go: "I'm pregnant. It's yours." ${mateOf(c) ? `You're with someone else, and now there's this.` : `Neither of you is in a relationship with the other, and now there's this.`}`,
     choices: [
       { label: `"I'm all in. Let's have the baby."`, tone: "good", effect: decide("keep", "You said you're all in.", 8), resultText: () => result },
       { label: `"I'm scared, but I'll support whatever you decide."`, effect: decide("support", "You said you'd support whatever was decided.", 3), resultText: () => result },
@@ -316,7 +329,7 @@ function reaction(c: Character, r: Relationship, plan: "keep" | "adopt"): LifeEv
   const common: EventChoice[] = [];
   if (mood === "supportive") {
     common.push(
-      { label: "Ask if you could try being a couple", sublabel: "For the baby, and maybe for you", tone: "good", effect: (cc) => {
+      { label: "Ask if you could try being a couple", sublabel: mateOf(c) ? "You're with someone" : "For the baby, and maybe for you", disabled: !!mateOf(c), tone: "good", effect: (cc) => {
         const rr = rel(cc, r.id) ?? r;
         const chance = clamp(0.3 + attraction(cc, rr) / 200 + rr.level / 250, 0.2, 0.85);
         if (random() < chance) { makeOfficial(cc, rr); set(cc, rr, "shared"); result = `${n} smiled, and a little tearfully said "I'd like to try." It's an unlikely way to start something, and here you are, starting it.`; }
@@ -362,7 +375,7 @@ function whatNow(c: Character, r: Relationship): LifeEvent {
     logText: () => "",
     text: () => `The baby is coming, and the two of you aren't a couple. It's the first calm moment you've had since the news, and ${n} says what you're both thinking: "So what are we, now?"`,
     choices: [
-      { label: "Try being a couple", sublabel: "For the baby, and maybe for you", tone: "good", effect: (cc) => {
+      { label: "Try being a couple", sublabel: mateOf(c) ? "You're with someone" : "For the baby, and maybe for you", disabled: !!mateOf(c), tone: "good", effect: (cc) => {
         const rr = rel(cc, r.id) ?? r;
         const chance = clamp(0.25 + attraction(cc, rr) / 200 + rr.level / 250, 0.15, 0.85);
         if (random() < chance) { makeOfficial(cc, rr); set(cc, rr, "shared"); result = `${n} smiled. "Let's try." It's not how you'd have planned it, and you're willing to find out.`; }
@@ -401,4 +414,45 @@ export function casualTick(c: Character): void {
       c.yearLog.push(`${first(r)} found out about the baby from somebody else. ${fillTokens("{He}", r)} was hurt, and angry, and asked you why you hadn't said.`);
     }
   }
+}
+
+// ------------------------------------------------------------------ someone makes a move on you
+
+// who, among the people around you, might come on to you while you're with someone
+export function tempter(c: Character): Relationship | null {
+  if (!mateOf(c)) return null;
+  const list = c.relationships
+    .filter((r) => canMakeMove(c, r) === null && !isCourting(r) && attraction(c, r) >= 52)
+    .map((r) => ({ r, w: attraction(c, r) - takenResistance(r) * 40 + (r.level >= 40 ? 6 : 0) }))
+    .sort((a, b) => b.w - a.w);
+  return list.length > 0 && list[0].w >= 38 ? list[0].r : null;
+}
+
+export function temptationEvent(c: Character): LifeEvent | null {
+  const r = tempter(c);
+  const mate = mateOf(c);
+  if (!r || !mate) return null;
+  const n = first(r);
+  const m = first(mate);
+  let result = "";
+  const lead = isBoss(r)
+    ? `${n}, your boss, has been finding reasons to stay late. Tonight ${fillTokens("{he}", r)} says what the reasons were: "I think about you more than I should."`
+    : isProfessor(c, r)
+      ? `${n} asked you to stay after the seminar. "You're the most interesting person in that room," ${fillTokens("{he}", r)} says, and doesn't pretend it's about the work.`
+      : r.type === "coworker"
+        ? `${n} from work has been closer to you than a colleague needs to be, and tonight, in the car park, ${fillTokens("{he}", r)} stops pretending.`
+        : `${n} has been a good friend to you. Tonight, close and quiet, ${fillTokens("{he}", r)} says it isn't only friendship on ${fillTokens("{his}", r)} side.`;
+  return {
+    id: uid("tempt"),
+    minAge: 0,
+    maxAge: 999,
+    who: r.id,
+    logText: () => "",
+    text: () => `${lead} ${m} is at home, and doesn't know about any of this.`,
+    choices: [
+      { label: "Give in", sublabel: "It's not nothing", tone: "danger", effect: (cc) => { const rr = rel(cc, r.id) ?? r; result = `You didn't say no. Neither of you was in any doubt about what that meant.`; return nightEvent(cc, rr); }, resultText: () => result },
+      { label: "Say no, and leave it there", effect: (cc) => { const rr = rel(cc, r.id) ?? r; rr.level = clamp(rr.level - 6); changeStat(cc, "happiness", 2, "Doing the right thing"); result = `You said no, kindly and clearly. ${n} nodded. "I had to ask." It's going to be awkward for a while, and you're glad you went home to ${m}.`; }, resultText: () => result },
+      { label: `Say no, and tell ${m}`, sublabel: "Honest, and it builds trust", tone: "good", effect: (cc) => { const mm = rel(cc, mate.id) ?? mate; const rr = rel(cc, r.id) ?? r; mm.level = clamp(mm.level + 6); mm.trust = clamp(trustOf(mm) + 8); rr.level = clamp(rr.level - 8); changeStat(cc, "happiness", 3, "Honesty"); result = `You said no, and then you told ${m} about it. ${m} was quiet, and then took your hand. "Thank you for telling me."`; }, resultText: () => result },
+    ],
+  };
 }

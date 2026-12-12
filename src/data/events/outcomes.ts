@@ -19,11 +19,6 @@ const parents = (c: Character) => {
 
 const OUTCOMES: Record<string, Record<string, Line>> = {
   // ---- love ----
-  "cheating-temptation": { "Stay loyal": (c) => `You turn it down and go home to ${mate(c)}. It stays a thing that almost happened, and you're glad it only almost did.` },
-  "got-cheated-on": {
-    "End it": (c) => `You tell ${ex(c)} it's over, and you mean it. The apartment is very quiet that night.`,
-    "Try to work through it": (c) => `You and ${mate(c)} agree to try. Something has cracked, though, and you both know where.`,
-  },
   breakup: {
     "Break up": (c) => `You say it out loud and ${ex(c)} goes quiet. It's over, and the relief and the grief show up at the same time.`,
     "Try to fix it": (c) => `You and ${mate(c)} talk it all the way through. Nothing is solved yet, but you're on the same side again.`,

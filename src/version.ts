@@ -2,7 +2,7 @@
 // Core Update or DLC pack landing, major for something that changes the
 // game in a fundamental way. Add a matching CHANGELOG entry (newest first)
 // whenever the version bumps - that's what WhatsNewModal reads from.
-export const APP_VERSION = "3.0.0-alpha.16";
+export const APP_VERSION = "3.0.0-alpha.17";
 
 export type ChangelogEntry = {
   version: string;
@@ -11,6 +11,18 @@ export type ChangelogEntry = {
 };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "3.0.0-alpha.17",
+    title: "Affairs and Young Parents (overhaul beta)",
+    highlights: [
+      "You can make a move on a friend, a coworker, your boss or (at college) a professor while you're with someone. Adults only, always. Whether they say yes depends on how they see you and who they are: loyal, faithful and honest people turn down someone who's taken, and a boss or professor has the most to lose",
+      "Cheating is a secret with a clock on it. The morning after you can tell your partner yourself, end it quietly, or keep seeing them. Each year it can come out, and an ongoing affair, a shared workplace or a baby makes it far likelier. You can also Come Clean from your partner's page",
+      "How your partner reacts comes from who they are: forgive, stay on probation, or leave (a divorce costs money and sorts out the kids). Trust is its own thing now and mends slowly. They can stray too, and you choose to confront, quietly leave, or pretend you saw nothing",
+      "Affairs have fallout: a boss means office gossip, lost rapport and sometimes the job; a professor means an inquiry and a hit to your marks; friends take sides. The other person can also press you to choose",
+      "Being a parent at 18 to 24 is its own chapter. Your family reacts in character (open arms, a quiet box of baby clothes, or a hard conversation), you choose to move home or go it alone, and the first year forces a real choice about school, college or work",
+      "The squeeze is real: childcare costs, stress, grades and work suffer, helped by family, a partner, or not at all. Other people have opinions, harsh and surprisingly kind. A few lives even begin with parents who were barely adults themselves",
+    ],
+  },
   {
     version: "3.0.0-alpha.16",
     title: "Making a Move (overhaul beta)",

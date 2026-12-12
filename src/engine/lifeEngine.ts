@@ -192,9 +192,17 @@ export function createCharacter(
 
   // the family you're born into shapes what your parents do and have
   const parentFields = () => ({ job: cls.jobs[randomInt(0, cls.jobs.length - 1)], wealth: randomInt(cls.wealth[0], cls.wealth[1]) });
+  // a few lives start with parents who were barely adults themselves: less money, more love than plan
+  const young = random() < 0.06;
+  if (young) {
+    character.flags!.push("young-parents");
+    character.money = Math.round(character.money * 0.6);
+    character.yearLog[0] = `You were born! ${motherName} and ${fatherName} welcomed you into the world, and they're both very young, and very much in love with you.`;
+  }
+  const youngFields = () => ({ ...parentFields(), wealth: Math.max(8, parentFields().wealth - 18) });
   character.relationships.push(
-    newPerson(character, { id: "mother", type: "mother", name: motherName, gender: "female", age: randomInt(22, 36), level: randomInt(60, 90), fields: parentFields() }),
-    newPerson(character, { id: "father", type: "father", name: fatherName, gender: "male", age: randomInt(22, 40), level: randomInt(55, 90), fields: parentFields() }),
+    newPerson(character, { id: "mother", type: "mother", name: motherName, gender: "female", age: young ? randomInt(18, 20) : randomInt(22, 36), level: randomInt(60, 90), fields: young ? youngFields() : parentFields() }),
+    newPerson(character, { id: "father", type: "father", name: fatherName, gender: "male", age: young ? randomInt(19, 23) : randomInt(22, 40), level: randomInt(55, 90), fields: young ? youngFields() : parentFields() }),
   );
   ensurePeople(character);
   if (options.birthCity) character.birthCity = options.birthCity;
