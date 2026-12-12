@@ -11,6 +11,7 @@ import { moment } from "./arcs";
 import { loseJob } from "./career";
 import { queueDecision, finishDecision, registerDecision } from "./decisionQueue";
 import { makeOfficial, startCourtship, baseSpark } from "./dating";
+import { divorceFallout, restless } from "./union";
 
 // Being unfaithful, and being cheated on. A night with someone while you're with someone else starts a
 // secret (`affair` on the other person). Secrets come out, or you tell; the partner's reaction comes from
@@ -141,6 +142,7 @@ export function forgiveScore(c: Character, mate: Relationship, other: Relationsh
   if (mate.level >= 70) s += 1;
   if (mate.level < 40) s -= 1;
   if (mate.married) s += 1;
+  if (mate.union) { if (mate.union.close >= 65) s += 1; else if (mate.union.close < 35) s -= 1; if (mate.union.sep) s += 1; }
   if (trustOf(mate) < 50) s -= 3; // it isn't the first time
   const a = other.affair;
   if (a && a.times > 2) s -= 1;
@@ -188,10 +190,11 @@ export function endPartnership(c: Character, r: Relationship, angry: boolean): s
     r.coParenting = { mode: gentle || !angry ? "shared" : "money", since: c.age };
   }
   changeStat(c, "happiness", angry ? -14 : -9, married ? "A divorce" : "A breakup");
+  const after = divorceFallout(c, r, married);
   if (married) c.yearLog.push(`You and ${m} divorced. It cost you ${money(cost)} and a lot of sleepless nights.`);
-  return married
+  return (married
     ? `You and ${m} divorced. It cost you ${money(cost)}${kids.length ? `, and there are ${kids.length === 1 ? "a child" : "children"} to work out between you` : ""}.`
-    : `You and ${m} are over.`;
+    : `You and ${m} are over.`) + (after ? ` ${after}` : "");
 }
 
 // the knock-on effects of it being known
@@ -364,7 +367,7 @@ export function affairTick(c: Character): void {
       const queued = (k: string) => (c.decisions ?? []).some((d) => d.kind === k);
       if (!paused && random() < (f === "in love" ? 0.28 : f === "attached" ? 0.16 : 0.05) + (a.promised ? 0.1 : 0) && !queued("afPressure")) queueDecision(c, { kind: "afPressure", relId: r.id });
       if (!paused && random() < 0.07 + (a.risk ?? 0) / 350 && !queued("afClose")) queueDecision(c, { kind: "afClose", relId: r.id });
-      if ((a.risk ?? 0) >= 25 && random() < 0.2 && !queued("afAsk")) queueDecision(c, { kind: "afAsk", relId: r.id });
+      if ((a.risk ?? 0) >= 25 && random() < 0.2 + Math.max(0, (50 - (mate.union?.close ?? 50)) / 250) && !queued("afAsk")) queueDecision(c, { kind: "afAsk", relId: r.id });
     }
     const child = c.relationships.some((k) => k.type === "child" && k.alive && k.coParent === r.id) || c.pregnancy?.otherParentId === r.id;
     const mp = personaOf(mate);
@@ -394,6 +397,7 @@ function strayTick(c: Character, mate: Relationship | undefined): void {
   if (p.values.includes("freedom") || p.values.includes("fun")) x += 0.018;
   if (p.values.includes("loyalty") || p.values.includes("faith")) x -= 0.012;
   if (p.temper === "steady" || p.temper === "generous") x -= 0.006;
+  x += restless(c, mate) * 0.09; // a hollow partnership makes someone restless
   if (mate.level < 45) x += 0.02;
   if (mate.level < 30) x += 0.025;
   if (mate.strayed) x += 0.02 * mate.strayed.times; // it's a pattern

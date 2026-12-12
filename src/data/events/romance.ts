@@ -8,9 +8,8 @@ import { randomInt } from "../../engine/util";
 
 import { random } from "../../engine/rng";
 import { tempter, temptationEvent } from "../../engine/casual";
-import { endPartnership } from "../../engine/affair";
+import { restless, togetherBump } from "../../engine/union";
 
-let lastDivorce = "";
 export const ROMANCE_EVENTS: LifeEvent[] = [
   {
     id: "met-someone",
@@ -47,7 +46,7 @@ export const ROMANCE_EVENTS: LifeEvent[] = [
         label: "Plan a real date night",
         effect: (c) => {
           const p = partner(c);
-          if (p) p.level = clamp(p.level + 8);
+          if (p) { p.level = clamp(p.level + 3); togetherBump(c, p, "goOut"); }
           c.money = Math.max(0, c.money - 150);
           c.stats.happiness = clamp(c.stats.happiness + 5);
         },
@@ -56,7 +55,7 @@ export const ROMANCE_EVENTS: LifeEvent[] = [
         label: "Cancel, you're tired",
         effect: (c) => {
           const p = partner(c);
-          if (p) p.level = clamp(p.level - 8);
+          if (p) { p.level = clamp(p.level - 3); if (p.union) p.union.close = clamp(p.union.close - 2); }
         },
       },
     ],
@@ -66,7 +65,7 @@ export const ROMANCE_EVENTS: LifeEvent[] = [
     minAge: 19,
     maxAge: 60,
     weight: 0.5,
-    condition: (c) => hasPartner(c) && tempter(c) !== null,
+    condition: (c) => hasPartner(c) && tempter(c) !== null && random() < clamp(0.55 + restless(c, partner(c)!) * 2.2, 0.15, 1),
     text: (c) => `${tempter(c)?.name.split(" ")[0] ?? "Someone"} has been paying you more attention than ${hasPartner(c) ? "a person with a partner at home" : "anyone"} should enjoy. You can feel where it's heading.`,
     choices: [
       { label: "Hear them out", sublabel: "You know how this can go", tone: "danger", effect: (c) => temptationEvent(c) ?? undefined },
@@ -110,35 +109,6 @@ export const ROMANCE_EVENTS: LifeEvent[] = [
     ],
   },
   {
-    id: "anniversary",
-    minAge: 23,
-    maxAge: 90,
-    weight: 1,
-    condition: (c) => {
-      const p = partner(c);
-      return p !== undefined && p.married === true;
-    },
-    text: () => "Your anniversary is coming up.",
-    choices: [
-      {
-        label: "Make it special",
-        effect: (c) => {
-          const p = partner(c);
-          if (p) p.level = clamp(p.level + 6);
-          c.money = Math.max(0, c.money - 200);
-          c.stats.happiness = clamp(c.stats.happiness + 5);
-        },
-      },
-      {
-        label: "Let it slide this year",
-        effect: (c) => {
-          const p = partner(c);
-          if (p) p.level = clamp(p.level - 10);
-        },
-      },
-    ],
-  },
-  {
     id: "unplanned-pregnancy",
     minAge: 18,
     maxAge: 42,
@@ -163,35 +133,6 @@ export const ROMANCE_EVENTS: LifeEvent[] = [
         label: "Wait and see",
         effect: (c) => {
           c.stats.happiness = clamp(c.stats.happiness - 1);
-        },
-      },
-    ],
-  },
-  {
-    id: "divorce-question",
-    minAge: 25,
-    maxAge: 70,
-    weight: 0.3,
-    condition: (c) => {
-      const p = partner(c);
-      return p !== undefined && p.married === true && p.level < 30;
-    },
-    text: () => "It's been rough for a long time now. The marriage isn't working.",
-    choices: [
-      {
-        label: "File for divorce",
-        effect: (c) => {
-          const p = partner(c);
-          if (p) lastDivorce = endPartnership(c, p, false);
-        },
-        resultText: () => lastDivorce || "It's final. You split the assets and went your separate ways.",
-      },
-      {
-        label: "Go to couples counseling",
-        effect: (c) => {
-          c.money = Math.max(0, c.money - 1000);
-          const p = partner(c);
-          if (p) p.level = clamp(p.level + 20);
         },
       },
     ],

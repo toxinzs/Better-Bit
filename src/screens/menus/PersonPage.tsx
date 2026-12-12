@@ -25,6 +25,7 @@ import { feeling, isCourting, noticedList } from "../../engine/dating";
 import { inlawsOf, regardWord } from "../../engine/inlaws";
 import { attraction, seesYou } from "../../engine/attraction";
 import { trustOf, trustWord, activeAffair, heatWord, riskWord, feelWord, feelOf, heatOf, riskOf } from "../../engine/affair";
+import { phaseOf, closeWord, sparkWord, strainWord, airedIssues, issueLabel, yearsTogether } from "../../engine/union";
 import { CONDITIONS } from "../../engine/mortality";
 import { playSound } from "../../sound";
 import { colors, fonts, fontSize, radii, spacing } from "../../theme";
@@ -229,6 +230,19 @@ export function PersonPage({ id }: { id: string }) {
                 {r.casual ? <Row label="What this is" value="Friends, and also this" /> : null}
                 {(r.intimate ?? 0) > 0 ? <Row label="They seem" value={seesYou(attraction(c, r))} /> : null}
                 {r.coParenting ? <Row label="Your child" value={r.coParenting.mode === "shared" ? "They're helping raise them" : r.coParenting.mode === "money" ? "They chip in, from a distance" : "They aren't involved"} /> : null}
+              </View>
+            ) : null}
+            {r.type === "partner" && r.union ? (
+              <View style={{ marginTop: spacing.md }}>
+                <Text style={styles.label}>THE PARTNERSHIP</Text>
+                <Row label="Right now" value={phaseOf(c, r) ?? "Steady"} />
+                <Row label="Together" value={`${yearsTogether(c, r)} ${yearsTogether(c, r) === 1 ? "year" : "years"}${r.union.sep ? `, apart since ${r.union.sep.since}` : ""}`} />
+                <Row label="Closeness" value={closeWord(r.union.close)} />
+                <Row label="Spark" value={sparkWord(r.union.spark)} />
+                {!r.union.sep ? <Row label="Pressure" value={strainWord(r.union.strain)} /> : null}
+                {!r.union.sep && r.union.why.length ? <Row label="Weighing on you" value={r.union.why.join(", ")} /> : null}
+                {airedIssues(r).length ? <Row label="On their mind" value={airedIssues(r).slice(0, 3).map((i) => issueLabel(i.key)).join("; ")} /> : null}
+                {(r.union.promises ?? []).length ? <Row label="You promised" value={(r.union.promises ?? []).map((x) => issueLabel(x.key)).join("; ")} /> : null}
               </View>
             ) : null}
             {r.type === "partner" && (r.trust !== undefined && r.trust < 80 || r.strayed) ? (

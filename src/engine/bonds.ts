@@ -22,6 +22,7 @@ export function stageOf(c: Character, r: Relationship): Stage {
   let color: string;
   if (!r.alive) return { label: "In memory", color: colors.textSecondary, blurb: `${n} is gone, but not forgotten.` };
   if (r.status === "estranged") label = "Estranged", color = bad();
+  else if (r.type === "partner" && r.union?.sep) label = "Separated", color = bad();
   else if (r.rival) label = "Rival", color = bad();
   else if (r.status === "distant") label = "Drifting apart", color = mid();
   else if (r.type === "partner") [label, color] = lvl >= 85 ? ["Soulmates", good()] : lvl >= 70 ? ["Devoted", good()] : lvl >= 50 ? ["Steady", mid()] : lvl >= 30 ? ["Rocky", mid()] : ["On the brink", bad()];

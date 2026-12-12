@@ -19,8 +19,10 @@ import { Protection, bothAdults, canConceive, makeLove, partnerParty, playerPart
 import { clamp, randomInt } from "./util";
 import { canPropose, ringShopEvent } from "./proposal";
 import { canMakeMove, makeMoveEvent } from "./casual";
-import { confession, secretsOf, activeAffair } from "./affair";
+import { confession, secretsOf, activeAffair, endPartnership } from "./affair";
 import { AFFAIR_CAPS, AffairKey, affairLock, isAffairKey, runAffairAction } from "./affairLife";
+import { UNION_CAPS, UnionKey, unionLock, runUnionAction, counsellingEvent } from "./unionLife";
+import { togetherBump, ensureUnion } from "./union";
 import { isCourting, startCourtship, buildDateScene, endCourtship, makeOfficial, readiness, feeling } from "./dating";
 import { askAdvice, askFavor, checkIn, counselling, counsellingCost, doFavor, hobbyTogether } from "./social";
 
@@ -38,7 +40,7 @@ export type ActionKey =
   | "playWith" | "readStory" | "helpHomework" | "discipline" | "payCollege"
   | "pushJob" | "pushCollege" | "pushSettle" | "pushMarriage"
   | "askLife" | "confide" | "reminisce" | "apologise"
-  | "makeMove" | "confess" | AffairKey | "propose" | "askExclusive" | "endCourt" | "askAdvice" | "doFavor" | "askFavor" | "hobbyTogether" | "counselling" | "checkIn";
+  | "makeMove" | "confess" | AffairKey | UnionKey | "propose" | "askExclusive" | "endCourt" | "askAdvice" | "doFavor" | "askFavor" | "hobbyTogether" | "counselling" | "checkIn";
 
 export type ActionCategory = "Connect" | "Outings" | "Money" | "Romance" | "Secret" | "Parenting" | "Conflict" | "Remember";
 
@@ -60,7 +62,7 @@ const CAPS: Record<ActionKey, number> = {
   exText: 3, exCall: 2, argue: 2, stalk: 2, askBack: 1, bootyCall: 2, block: 1, unblock: 1,
   playWith: 3, readStory: 2, helpHomework: 2, discipline: 2, payCollege: 1, pushJob: 1, pushCollege: 1, pushSettle: 1, pushMarriage: 1,
   askLife: 2, confide: 1, reminisce: 1, apologise: 1,
-  makeMove: 2, confess: 1, ...AFFAIR_CAPS, propose: 1, askExclusive: 1, endCourt: 1, askAdvice: 2, doFavor: 2, askFavor: 1, hobbyTogether: 2, counselling: 1, checkIn: 2,
+  makeMove: 2, confess: 1, ...AFFAIR_CAPS, ...UNION_CAPS, propose: 1, askExclusive: 1, endCourt: 1, askAdvice: 2, doFavor: 2, askFavor: 1, hobbyTogether: 2, counselling: 1, checkIn: 2,
 };
 
 const KID_KEYS: ActionKey[] = [
@@ -71,7 +73,7 @@ const EX_ONLY: ActionKey[] = ["exText", "exCall", "argue", "stalk", "askBack", "
 // anything that reaches out to the person (so an order against you forbids it)
 const CONTACT_KEYS: ActionKey[] = [
   "talk", "spendTime", "goOut", "party", "sleepover", "gift", "giveMoney", "askMoney", "makeLove", "holdHands", "firstKiss",
-  "askOut", "askExclusive", "endCourt", "propose", "makeMove", "confess", "meetSecret", "sneakDate", "textThem", "coverTracks", "affairTalk", "endAffair", "exText", "exCall", "argue", "stalk", "askBack", "bootyCall",
+  "askOut", "askExclusive", "endCourt", "propose", "makeMove", "confess", "meetSecret", "sneakDate", "textThem", "coverTracks", "affairTalk", "endAffair", "stateOfUs", "getaway", "askSpace", "comeHome", "renewVows", "exText", "exCall", "argue", "stalk", "askBack", "bootyCall",
   "playWith", "readStory", "helpHomework", "discipline", "payCollege", "pushJob", "pushCollege", "pushSettle", "pushMarriage",
   "askLife", "confide", "reminisce", "apologise",
   "askAdvice", "doFavor", "askFavor", "hobbyTogether", "counselling", "checkIn",
@@ -104,6 +106,8 @@ export function usedThisYear(c: Character, r: Relationship, key: ActionKey): num
 function bump(c: Character, r: Relationship, key: ActionKey): void {
   if (!r.yr || r.yr.age !== c.age) r.yr = { age: c.age, n: {} };
   r.yr.n[key] = (r.yr.n[key] ?? 0) + 1;
+  // what you do with a partner is what the partnership is made of
+  if (r.type === "partner") togetherBump(c, r, key);
 }
 
 // ---------- money limits ----------
@@ -238,6 +242,14 @@ function lockFor(c: Character, r: Relationship, key: ActionKey): string | null {
       const why = affairLock(c, r, key);
       return why ?? blocked;
     }
+    case "stateOfUs":
+    case "getaway":
+    case "askSpace":
+    case "comeHome":
+    case "renewVows": {
+      const why = unionLock(c, r, key);
+      return why ?? blocked;
+    }
     case "makeMove": {
       if (activeAffair(c, r)) return "n/a"; // you're already seeing each other: no more asking
       const why = canMakeMove(c, r);
@@ -309,11 +321,14 @@ function lockFor(c: Character, r: Relationship, key: ActionKey): string | null {
       if (!["friend", "sibling", "partner", "mother", "father"].includes(r.type) || theirAge < 8) return "n/a";
       if (!Object.values(c.hobbies ?? {}).some((h) => h.active)) return "Take up a hobby first";
       return null;
-    case "counselling":
-      if (r.type !== "partner" || !r.married || !adultPair) return "n/a";
-      if (r.level >= 60) return "n/a";
+    case "counselling": {
+      if (r.type !== "partner" || !adultPair) return "n/a";
+      const un = ensureUnion(c, r);
+      const need = r.level < 65 || (un?.issues.length ?? 0) > 0 || (un?.strain ?? 0) >= 45 || !!un?.sep;
+      if (!need || (!r.married && (un ? c.age - un.since : 0) < 2)) return "n/a";
       if (c.money < counsellingCost(c)) return `${money(counsellingCost(c))} for a session`;
       return null;
+    }
     case "checkIn":
       if (blocked) return blocked;
       if (!["mother", "father", "sibling", "friend", "partner", "child"].includes(r.type)) return "n/a";
@@ -345,6 +360,11 @@ const META: Record<ActionKey, { label: string; icon: string; cat: ActionCategory
   coverTracks: { label: "Cover Your Tracks", icon: "shield-half", cat: "Secret" },
   affairTalk: { label: "Where Is This Going?", icon: "help-circle", cat: "Secret" },
   endAffair: { label: "End the Affair", icon: "close-circle", cat: "Secret" },
+  stateOfUs: { label: "How Are We, Really?", icon: "pulse", cat: "Romance" },
+  getaway: { label: "Plan a Getaway", icon: "airplane", cat: "Romance" },
+  askSpace: { label: "Ask for Space", icon: "exit", cat: "Romance" },
+  comeHome: { label: "Ask Them to Come Home", icon: "home", cat: "Romance" },
+  renewVows: { label: "Renew Your Vows", icon: "ribbon", cat: "Romance" },
   askExclusive: { label: "Ask to Be Exclusive", icon: "heart-circle", cat: "Romance" },
   endCourt: { label: "Stop Seeing Them", icon: "heart-dislike", cat: "Romance" },
   breakUp: { label: "Break Up", icon: "heart-dislike", cat: "Romance" },
@@ -384,7 +404,7 @@ const META: Record<ActionKey, { label: string; icon: string; cat: ActionCategory
 
 const ORDER: ActionKey[] = [
   "talk", "spendTime", "goOut", "party", "sleepover", "gift", "giveMoney", "askMoney",
-  "exText", "exCall", "askOut", "askExclusive", "propose", "makeMove", "confess", "meetSecret", "sneakDate", "textThem", "coverTracks", "affairTalk", "endAffair", "holdHands", "firstKiss", "makeLove", "askBack", "bootyCall",
+  "exText", "exCall", "askOut", "askExclusive", "propose", "makeMove", "confess", "meetSecret", "sneakDate", "textThem", "coverTracks", "affairTalk", "endAffair", "stateOfUs", "getaway", "askSpace", "comeHome", "renewVows", "holdHands", "firstKiss", "makeLove", "askBack", "bootyCall",
   "writeLetter", "visitChild", "argue", "stalk", "block", "unblock",
   "playWith", "readStory", "helpHomework", "discipline", "payCollege", "pushJob", "pushCollege", "pushSettle", "pushMarriage",
   "askLife", "confide", "reminisce", "apologise",
@@ -581,6 +601,8 @@ function confirmBreakUp(c: Character, r: Relationship): LifeEvent {
     c = cc;
     r = cc.relationships.find((x) => x.id === r.id) ?? r;
     const wasMarried = r.married;
+    if (wasMarried) { result = endPartnership(c, r, kind === "blunt"); return; }
+    r.union = undefined;
     r.type = "ex";
     r.married = false;
     r.engaged = false;
@@ -767,10 +789,17 @@ function runPersonActionInner(
       bump(c, r, key);
       c.yearLog.push(hobbyTogether(c, r, dim(used)));
       return null;
-    case "counselling":
+    case "counselling": {
       bump(c, r, key);
-      c.yearLog.push(counselling(c, r));
-      return null;
+      return counsellingEvent(c, r);
+    }
+    case "stateOfUs":
+    case "getaway":
+    case "askSpace":
+    case "comeHome":
+    case "renewVows":
+      bump(c, r, key);
+      return runUnionAction(c, r, key) ?? null;
     case "checkIn":
       bump(c, r, key);
       c.yearLog.push(checkIn(c, r));

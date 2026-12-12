@@ -2,6 +2,9 @@ import "./marriage";
 import "./dating";
 import "./family";
 import type { Character, Relationship } from "../../types";
+import { endPartnership as endPartnershipFor } from "../../engine/affair";
+import { ensureUnion, addIssue } from "../../engine/union";
+import { queueDecision } from "../../engine/decisionQueue";
 import { registerArc, arcDoneWith, arcsOf, type ArcCtx, type ArcChoice, type ArcOutcome } from "../../engine/arcs";
 import { ageOf } from "../../engine/people";
 import { changeStat } from "../../engine/stats";
@@ -20,18 +23,11 @@ const alive = (c: Character, types: string[]) => c.relationships.filter((r) => r
 const stat = (c: Character, k: "happiness" | "smarts" | "health" | "looks", d: number, why: string) => changeStat(c, k, d, why);
 const top = (p: Persona): Value => p.values[0];
 
+// one way to end a partnership everywhere (money, kids, friends, the union itself): engine/affair.ts
 function endPartnership(c: Character, r: Relationship): number {
-  const wasMarried = !!r.married;
-  r.type = "ex";
-  r.married = false;
-  r.engaged = false;
-  r.dates = 0;
-  let cost = 0;
-  if (wasMarried) {
-    cost = Math.min(Math.round(c.money * 0.25), 25000);
-    c.money -= cost;
-  }
-  return cost;
+  const before = c.money;
+  endPartnershipFor(c, r, false);
+  return Math.max(0, before - c.money);
 }
 
 const out = (o: ArcOutcome): ArcOutcome => o;
@@ -194,7 +190,9 @@ registerArc({
       choices: ({ n, c, r }) => [
         ch("Suggest counselling", () => out({ text: `You suggested counselling. ${n} said yes before you'd finished. Six months of hard Tuesday evenings later you're closer than you've been in years.`, level: 20, moment: { text: "You fought for it instead of letting it go.", w: 4, kind: "counselling", cat: "Love" }, outcome: "repaired", apply: (cc) => { cc.money -= Math.min(cc.money, 1500); } }), { sublabel: "About $1,500", disabled: c.money < 1500, tone: "good" }),
         ch("Let it ride", () => {
-          const ends = random() < 0.45 || r.level < 40;
+          // a marriage doesn't end because a question went unanswered: it takes a wound, and (maybe) a real decision
+          const ends = !r.married && (random() < 0.45 || r.level < 40);
+          if (r.married) return out({ text: `You let it ride. It didn't end, and it didn't mend. Something between you went quiet, and stayed that way. ${n} stopped asking.`, level: -6, outcome: "limping", apply: (cc, rr) => { const u = ensureUnion(cc, rr); if (u) { u.close = Math.max(0, u.close - 8); addIssue(rr, "unheard", cc.age, 2, true); if (random() < 0.4 && !(cc.decisions ?? []).some((d) => d.kind === "unApart")) queueDecision(cc, { kind: "unApart", relId: rr.id }); } } });
           return ends
             ? out({ text: `You let it ride. It rode. One morning ${n} said the sentence neither of you wanted to hear, and there wasn't much to argue with.`, moment: { text: "You let it ride until it ended.", w: -3, kind: "let_it_end" }, outcome: "ended", apply: (cc, rr) => { endPartnership(cc, rr); stat(cc, "happiness", -9, `The end with ${n}`); } })
             : out({ text: `You let it ride. It didn't break, and it didn't mend. You're still together, which is a different thing from being all right.`, level: -6, outcome: "limping" });

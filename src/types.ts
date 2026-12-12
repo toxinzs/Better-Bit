@@ -100,6 +100,7 @@ export type Relationship = {
   trust?: number; // a partner: how much they trust you (0-100; unset = full)
   strayed?: { age: number; times: number }; // a partner who has been unfaithful to you
   boss?: boolean; // a coworker who is your boss
+  union?: Union; // a partner: how the two of you are, underneath the bond
   ring?: { name: string; cost: number; key: string }; // the one you bought
   refusedAge?: number; // the age you asked and they said not yet
   inlaws?: { mother: string; father: string; regard: number }; // their family: who they are, and what they make of you (-3..3)
@@ -140,6 +141,32 @@ export type Relationship = {
   favorite?: boolean; // starred: first in your circle and on the map
   met?: number; // your age when you met (friends, coworkers, partners)
   known?: string[]; // what you've learned about who they are (engine/knowing.ts): values, quirk, want, fear, past, secret
+};
+
+// ---- a partnership's health (engine/union.ts) ----
+export type UnionIssueKey = "hours" | "money" | "kids" | "inlaws" | "drink" | "secret" | "dream" | "spark" | "unheard" | "future" | "uprooted" | "illness" | "tight";
+export type UnionIssue = { key: UnionIssueKey; since: number; w: number; aired?: boolean };
+export type Union = {
+  since: number; // your age when you became a couple
+  close: number; // 0-100: how known and heard each of you feels
+  spark: number; // 0-100: desire and romance
+  strain: number; // 0-100: the weight of outside pressure this year
+  why: string[]; // what's causing it, named
+  issues: UnionIssue[]; // what is wrong between you; aired = they've said it out loud
+  promises?: { key: UnionIssueKey; age: number }[]; // what you said you'd change
+  talked?: number; // age you last asked how you really were
+  fought?: number; // age of the last real argument
+  qAge?: number; // last age a partnership decision was queued (one a year at most)
+  sep?: { since: number; by: "you" | "them"; leaver: "you" | "them" }; // living apart
+  tried?: number; // counselling sessions
+  helped?: number; // age of the last session
+  rebuilding?: number; // age a rebuilding stretch began
+  vows?: number; // age you last renewed your vows
+  shared?: number; // age you took on a bigger share of the home and kids
+  mid?: number; // age their midlife stirred
+  low?: number; // years the partnership has been all but dead
+  moves?: number; // your move count when last read
+  gone?: Partial<Record<UnionIssueKey, number>>; // years a cause has been absent
 };
 
 export type HistoryEntry = { age: number; text: string; icon?: string };

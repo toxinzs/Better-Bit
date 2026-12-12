@@ -1,5 +1,6 @@
 import type { Character, EventChoice, Gender, LifeEvent, Relationship } from "../types";
 import { addPerson, ageOf, randomGender, uid } from "./people";
+import { newUnion } from "./union";
 import { clamp, randomInt } from "./util";
 import { random } from "./rng";
 import { personaOf, type Persona } from "./persona";
@@ -325,6 +326,7 @@ export function makeOfficial(c: Character, r: Relationship): void {
   r.kissed = r.kissed ?? (ageOf(c, r) >= 18 && c.age >= 18);
   const spark = r.courtship?.spark ?? 55;
   r.courtship = undefined;
+  if (c.age >= 18 && ageOf(c, r) >= 18) newUnion(c, r);
   moment(c, r, "became_official", `You and ${n} became official.`, 3);
   changeStat(c, "happiness", 12, `Being with ${n}`);
   // anyone else you were seeing hears about it

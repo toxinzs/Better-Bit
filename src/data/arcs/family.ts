@@ -1,4 +1,5 @@
 import type { Character, Relationship } from "../../types";
+import { endPartnership } from "../../engine/affair";
 import { registerArc, type ArcChoice, type ArcOutcome } from "../../engine/arcs";
 import { changeStat } from "../../engine/stats";
 import { random } from "../../engine/rng";
@@ -24,10 +25,7 @@ const years = (c: Character, r: Relationship) => c.age - (r.met ?? c.age);
 const hasKids = (c: Character) => c.relationships.some((r) => r.type === "child" && r.alive && r.status !== "placed");
 
 function endIt(c: Character, r: Relationship): void {
-  r.type = "ex";
-  r.married = false;
-  r.engaged = false;
-  r.dates = 0;
+  endPartnership(c, r, false);
 }
 
 // ================================================================== moving in together

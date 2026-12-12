@@ -20,6 +20,8 @@ import { clamp, randomInt } from "./util";
 import { datingTick } from "./dating";
 import { casualTick } from "./casual";
 import { affairTick } from "./affair";
+import { unionTick, partnerNow } from "./union";
+import { recoverWork } from "./unionLife";
 import { youngParentTick } from "./youngParent";
 import { random } from "./rng";
 import { resetStatNotes } from "./stats";
@@ -256,6 +258,8 @@ export const PIPELINE: Step[] = [
   s("people", "family", (c) => familyTick(c)), // waiting turns into trying; trying turns into a baby or a strain
   s("people", "dating", (c) => datingTick(c)), // courtships cool without dates
   s("people", "affairs", (c) => affairTick(c)), // secrets surface, trust mends, someone strays
+  s("people", "work", (c) => { const p = partnerNow(c); if (p) recoverWork(c, p); }), // a partner between jobs may find work again
+  s("people", "union", (c) => unionTick(c)), // the pair itself: closeness, spark, strain; what gets raised, what breaks
   s("people", "young-parent", (c) => youngParentTick(c)), // a baby at 18-24: family reaction, the squeeze, school and work strain
   s("people", "coparent", (c) => casualTick(c)), // a child you share without being together; a secret that comes out
   s("people", "arcs", (c) => tickArcs(c)), // the stories between you and them: anchors every life gets, pursuits a deep life collects

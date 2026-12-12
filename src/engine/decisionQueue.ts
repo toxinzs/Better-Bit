@@ -35,7 +35,7 @@ const URGENT = new Set([
 const SOFT = new Set([
   "amOffer", "pIntro", "pGoalAsk", "pRival", "pScheme", "pGrudge", "rtNudge",
   "ypJudge", "pvKindness", "pvNeighbour", "pvTraining", "rlTip", "ugOffer", "ugRival",
-  "eGala", "eOffer", "lgName",
+  "eGala", "eOffer", "lgName", "unRut", "unMile", "unMid",
 ]);
 export const SOFT_PER_YEAR = 2;
 const SOFT_QUEUE_MAX = 6;

@@ -2,7 +2,7 @@
 // Core Update or DLC pack landing, major for something that changes the
 // game in a fundamental way. Add a matching CHANGELOG entry (newest first)
 // whenever the version bumps - that's what WhatsNewModal reads from.
-export const APP_VERSION = "3.0.0-alpha.19";
+export const APP_VERSION = "3.0.0-alpha.20";
 
 export type ChangelogEntry = {
   version: string;
@@ -11,6 +11,16 @@ export type ChangelogEntry = {
 };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "3.0.0-alpha.20",
+    title: "A Marriage That Needs Tending (overhaul beta)",
+    highlights: [
+      "A partnership is now a living thing with its own health: closeness, spark and outside pressure, shown on THE PARTNERSHIP block. It drifts if you coast, grows if you show up, and the pressure comes from your real life: long hours, money, kids, illness, drinking, secrets, in-laws, moves, a cramped home",
+      "Grievances get named (the hours, the money, the drinking, 'you never listen') and stay until you deal with them. Promises you make are checked next year: keep them and it deepens, break them and it costs you. Everyday actions (talk, go out, check in, make love) now count differently by how often you do them, and by what they like",
+      "New moves: How Are We, Really?, Plan a Getaway, Ask for Space, Ask Them to Come Home, Renew Your Vows. New decisions: the fight that blows up, the quiet talk, the rut, anniversary milestones, a partner laid off, their midlife crisis, a separation (and whether it ends in a move back in or a divorce)",
+      "Divorce now has real fallout: kids, friends, money, and what it does to you. Marriages that die quietly end on paper. A partner who is drifting is also the one more likely to stray, and you are too",
+    ],
+  },
   {
     version: "3.0.0-alpha.19",
     title: "Living an Affair (overhaul beta)",

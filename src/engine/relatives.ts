@@ -167,7 +167,7 @@ export function tickRelatives(c: Character, world: WorldState): void {
     }
 
     // neglect: a year with no contact lets the bond slip
-    if (previousYearActivity(c, r) === 0 && r.status !== "estranged") {
+    if (previousYearActivity(c, r) === 0 && r.status !== "estranged" && !(r.type === "partner" && r.union)) {
       const drift = DRIFT[r.type] ?? 1;
       const amount = Math.round(drift * (0.6 + random() * 0.8));
       const floor = ["mother", "father", "sibling", "child"].includes(r.type) ? 12 : 0;
