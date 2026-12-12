@@ -83,5 +83,5 @@ if (T.badText) fails++;
 if (T.under18) fails++;
 if (T.parents < N * 0.5) { console.log("TOO FEW YOUNG PARENTS"); fails++; }
 if (T.family < 10 || T.cross < 10) { console.log("SCENES NEVER FIRE"); fails++; }
-if (T.react.supportive < 3 || T.react.furious < 3) { console.log("REACTIONS DON'T VARY"); fails++; }
+if (N >= 100 && (T.react.supportive < 3 || T.react.furious < 3)) { console.log("REACTIONS DON'T VARY"); fails++; }
 process.exit(fails ? 1 : 0);

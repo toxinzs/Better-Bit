@@ -31,6 +31,7 @@ for (const s of ["sim-debt", "sim-empire", "sim-people", "sim-arcs", "sim-talk",
   run(s, node([`scripts/${s}.mjs`, String(N)]));
 }
 run("test-ripples", node(["scripts/test-ripples.mjs"]));
+run("test-job-fit", node(["scripts/test-job-fit.mjs"]));
 run("test-creator-events", node(["scripts/test-creator-events.mjs"]));
 
 const failed = results.filter((r) => r.failed);

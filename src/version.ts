@@ -2,7 +2,7 @@
 // Core Update or DLC pack landing, major for something that changes the
 // game in a fundamental way. Add a matching CHANGELOG entry (newest first)
 // whenever the version bumps - that's what WhatsNewModal reads from.
-export const APP_VERSION = "3.0.0-alpha.17";
+export const APP_VERSION = "3.0.0-alpha.18";
 
 export type ChangelogEntry = {
   version: string;
@@ -11,6 +11,15 @@ export type ChangelogEntry = {
 };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "3.0.0-alpha.18",
+    title: "Jobs That Fit Your Degree (overhaul beta)",
+    highlights: [
+      "Your degree now shows up in Find Work. Full-time listings always include several openings in your area (marked FITS YOUR DEGREE and listed first), mixed in with the unrelated jobs everyone sees. No more refreshing until the right one appears. Trade certificates work the same way",
+      "Around 30 new full-time roles so every major has its own: analysts, actuaries and auditors, engineers and cybersecurity, architects, copywriters and designers, lab techs and physiotherapists, counsellors, librarians and archivists, paralegals and policy analysts, hotel managers and more",
+      "The same life, year and city always shows the same openings, so what you see is stable",
+    ],
+  },
   {
     version: "3.0.0-alpha.17",
     title: "Affairs and Young Parents (overhaul beta)",

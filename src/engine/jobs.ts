@@ -15,7 +15,7 @@ import { startRole } from "./career";
 import { traitMod } from "./character";
 import { attendanceFactor, gainFitness } from "./health";
 import { hasDiploma } from "./education";
-import { degreePrep, degreeSalaryFactor, meetsMajorNeed } from "./degrees";
+import { degreeLevel, degreeMatches, degreePrep, degreeSalaryFactor, meetsMajorNeed } from "./degrees";
 import { clamp, randomInt } from "./util";
 
 import { random } from "./rng";
@@ -26,7 +26,7 @@ import { random } from "./rng";
 export const MAX_APPS_PER_YEAR = 6;
 export const REJECTION_COOLDOWN_YEARS = 3;
 
-export type Listing = { key: string; job: Job; interviewer: Interviewer; difficulty: number };
+export type Listing = { key: string; job: Job; interviewer: Interviewer; difficulty: number; fit?: boolean };
 export type Requirement = { label: string; met: boolean; note?: string };
 
 const workAgesFor = (c: Character): WorkAges => getRegion(c.originRegion).workAge;
@@ -67,15 +67,23 @@ export function listingsFor(c: Character, world: WorldState, kind: JobKind): Lis
     .map((j) => ({ j, k: (j.field && city.strengths.includes(j.field) ? 0 : 0.45) + rng() }))
     .sort((a, b) => a.k - b.k)
     .map((x) => x.j);
-  return ranked
-    .slice(0, want)
+  // what you studied turns up in the listings: a few openings that fit your degree or certificate always
+  // appear (the same ones for the same life and year), alongside the unrelated ones
+  const fitScore = (j: Job) => (j.needsMajor && meetsMajorNeed(c, j) ? 3 : 0) + (j.requiresCollege || j.needsMajor ? 2 : 0) + (requirements(c, j).every((r) => r.met) ? 1.5 : 0);
+  const fits = kind === "fulltime" && (c.degrees ?? []).length > 0
+    ? ranked.filter((j) => degreeMatches(c, j)).map((j, i) => ({ j, k: fitScore(j) - i * 0.01 })).sort((a, b) => b.k - a.k).map((x) => x.j)
+    : [];
+  const fitCount = Math.min(fits.length, (c.degrees ?? []).some((d) => degreeLevel(d) !== "certificate") ? 5 : 3);
+  const chosenFit = new Set(fits.slice(0, fitCount).map((j) => j.title));
+  const picked = [...ranked.filter((j) => chosenFit.has(j.title)), ...ranked.filter((j) => !chosenFit.has(j.title))].slice(0, want + fitCount);
+  return picked
     .map((tpl) => {
       const seedKey = `${c.avatarSeed ?? 0}|${c.age}|${tpl.title}|${c.originRegion ?? "us"}|${c.residence?.city ?? ""}`;
       const company = companyFor(tpl.field ?? "Office & Admin", c.originRegion, seedKey, tpl.title);
       const job: Job = { ...tpl, company };
-      return { key: seedKey, job, interviewer: interviewerFor(company, c.originRegion, seedKey), difficulty: difficultyFor(c, job, world) };
+      return { key: seedKey, job, interviewer: interviewerFor(company, c.originRegion, seedKey), difficulty: difficultyFor(c, job, world), fit: chosenFit.has(tpl.title) };
     })
-    .sort((a, b) => a.job.salary - b.job.salary);
+    .sort((a, b) => (a.fit === b.fit ? a.job.salary - b.job.salary : a.fit ? -1 : 1));
 }
 
 // ---------------------------------------------------------------- requirements

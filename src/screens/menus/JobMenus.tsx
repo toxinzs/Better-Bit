@@ -113,6 +113,7 @@ export function FindWorkMenu() {
                       {co.name}
                     </Text>
                     <View style={styles.chipRow}>
+                      {l.fit ? <Chip label="FITS YOUR DEGREE" color={colors.happiness} /> : null}
                       {!can.ok ? <Chip label="REQUIREMENTS" color={colors.danger} /> : <Chip label="QUALIFIED" color={colors.primary} />}
                       {l.job.hours ? <Text style={styles.jobSub}>{l.job.hours} hrs/wk</Text> : null}
                     </View>
