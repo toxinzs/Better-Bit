@@ -2,7 +2,7 @@
 // Core Update or DLC pack landing, major for something that changes the
 // game in a fundamental way. Add a matching CHANGELOG entry (newest first)
 // whenever the version bumps - that's what WhatsNewModal reads from.
-export const APP_VERSION = "3.0.0-alpha.15";
+export const APP_VERSION = "3.0.0-alpha.16";
 
 export type ChangelogEntry = {
   version: string;
@@ -11,6 +11,17 @@ export type ChangelogEntry = {
 };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "3.0.0-alpha.16",
+    title: "Making a Move (overhaul beta)",
+    highlights: [
+      "You don't have to be a couple to be together. Friends, coworkers and people you've started seeing now have a Make a Move option (adults only, once you've been on a date with someone you're seeing). You try, and it might not work",
+      "Whether it works depends on how they see you. Everyone has a private idea of what's attractive (looks, smarts, money, health, fame), plus chemistry, how it's going if you're seeing them, and where they are in life. A first date who isn't sure is harder than a friend who always wondered",
+      "Rejection has a cost: an awkward friendship, a colder date, an uncomfortable week at work. Success asks you about protection, and then there's the morning after: ask for more, keep it casual, or pretend it never happened",
+      "A pregnancy that isn't a couple's is its own story. Tell them, tell them later, or don't. They react in character: stand with you, need space, or ask if it's even theirs. Then comes whether you try being a couple, co-parent as friends, or keep your distance. A secret can come out on its own",
+      "A child you share without being together has a lasting arrangement (involved, chipping in, or absent) that shows up in your finances and on their page",
+    ],
+  },
   {
     version: "3.0.0-alpha.15",
     title: "Propose, Properly (overhaul beta)",

@@ -91,6 +91,10 @@ export type Relationship = {
   hidden?: boolean; // not shown (a closed adoption until they find you)
   adopted?: boolean; // this child joined your family through adoption
   // someone you are seeing but haven't made official: how far it's got and how it feels
+  casual?: boolean; // you sleep together without being a couple, and you've both said so
+  intimate?: number; // nights together while not a couple
+  coParenting?: { mode: "shared" | "money" | "none"; since: number }; // a child you share without being together
+  unaware?: boolean; // they have a child they haven't been told about
   ring?: { name: string; cost: number; key: string }; // the one you bought
   refusedAge?: number; // the age you asked and they said not yet
   inlaws?: { mother: string; father: string; regard: number }; // their family: who they are, and what they make of you (-3..3)

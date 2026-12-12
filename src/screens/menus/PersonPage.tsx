@@ -23,6 +23,7 @@ import { knows } from "../../engine/knowing";
 import { kidsStance, planWord } from "../../engine/family";
 import { feeling, isCourting, noticedList } from "../../engine/dating";
 import { inlawsOf, regardWord } from "../../engine/inlaws";
+import { attraction, seesYou } from "../../engine/attraction";
 import { CONDITIONS } from "../../engine/mortality";
 import { playSound } from "../../sound";
 import { colors, fonts, fontSize, radii, spacing } from "../../theme";
@@ -220,6 +221,14 @@ export function PersonPage({ id }: { id: string }) {
               <>
                 <Row label="On having kids" value={knows(c, r, "values") ? ({ wants: "Wants them", open: "Open to it", doesnt: "Doesn't want them" } as const)[kidsStance(r).stance] : unknown} />
               </>
+            ) : null}
+            {r.type !== "partner" && (r.casual || (r.intimate ?? 0) > 0 || r.coParenting) ? (
+              <View style={{ marginTop: spacing.md }}>
+                <Text style={styles.label}>BETWEEN YOU</Text>
+                {r.casual ? <Row label="What this is" value="Friends, and also this" /> : null}
+                {(r.intimate ?? 0) > 0 ? <Row label="They seem" value={seesYou(attraction(c, r))} /> : null}
+                {r.coParenting ? <Row label="Your child" value={r.coParenting.mode === "shared" ? "They're helping raise them" : r.coParenting.mode === "money" ? "They chip in, from a distance" : "They aren't involved"} /> : null}
+              </View>
             ) : null}
             {isCourting(r) || noticedList(r).length > 0 ? (
               <View style={{ marginTop: spacing.md }}>

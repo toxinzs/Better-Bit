@@ -3,6 +3,7 @@ import { clamp, randomInt } from "./util";
 import { SKILL_TALENT, talentMult } from "./character";
 import { easeStress, gainFitness, medicalBill } from "./health";
 import { addPerson, randomGender } from "./people";
+import { buildCasualPregnancyEvent } from "./casual";
 import {
   Party,
   assistedCarrier,
@@ -346,7 +347,7 @@ function buildHookupProtectionEvent(partnered: boolean): LifeEvent {
       const gender = strangerBio === "male" ? "male" : "female";
       const person = addPerson(c, { type: "ex", age: stranger.age, gender, level: 20, fields: { bio: strangerBio } });
       const carrier = me.bio === "female" ? "player" : "partner";
-      return buildPregnancyEvent(c, person, carrier, person.name.split(" ")[0]);
+      return buildCasualPregnancyEvent(c, person, carrier, person.name.split(" ")[0]);
     }
     return undefined;
   };
