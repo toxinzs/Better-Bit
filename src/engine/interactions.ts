@@ -17,6 +17,7 @@ import { askLife as askLifeScene, confide, reminisce, apologise, canAskLife, can
 import { buildGiftEvent } from "./gifts";
 import { Protection, bothAdults, canConceive, makeLove, partnerParty, playerParty, visitPlacedChild, writeToPlacedChild } from "./intimacy";
 import { clamp, randomInt } from "./util";
+import { canPropose, ringShopEvent } from "./proposal";
 import { isCourting, startCourtship, buildDateScene, endCourtship, makeOfficial, readiness, feeling } from "./dating";
 import { askAdvice, askFavor, checkIn, counselling, counsellingCost, doFavor, hobbyTogether } from "./social";
 
@@ -34,7 +35,7 @@ export type ActionKey =
   | "playWith" | "readStory" | "helpHomework" | "discipline" | "payCollege"
   | "pushJob" | "pushCollege" | "pushSettle" | "pushMarriage"
   | "askLife" | "confide" | "reminisce" | "apologise"
-  | "askExclusive" | "endCourt" | "askAdvice" | "doFavor" | "askFavor" | "hobbyTogether" | "counselling" | "checkIn";
+  | "propose" | "askExclusive" | "endCourt" | "askAdvice" | "doFavor" | "askFavor" | "hobbyTogether" | "counselling" | "checkIn";
 
 export type ActionCategory = "Connect" | "Outings" | "Money" | "Romance" | "Parenting" | "Conflict" | "Remember";
 
@@ -56,7 +57,7 @@ const CAPS: Record<ActionKey, number> = {
   exText: 3, exCall: 2, argue: 2, stalk: 2, askBack: 1, bootyCall: 2, block: 1, unblock: 1,
   playWith: 3, readStory: 2, helpHomework: 2, discipline: 2, payCollege: 1, pushJob: 1, pushCollege: 1, pushSettle: 1, pushMarriage: 1,
   askLife: 2, confide: 1, reminisce: 1, apologise: 1,
-  askExclusive: 1, endCourt: 1, askAdvice: 2, doFavor: 2, askFavor: 1, hobbyTogether: 2, counselling: 1, checkIn: 2,
+  propose: 1, askExclusive: 1, endCourt: 1, askAdvice: 2, doFavor: 2, askFavor: 1, hobbyTogether: 2, counselling: 1, checkIn: 2,
 };
 
 const KID_KEYS: ActionKey[] = [
@@ -67,7 +68,7 @@ const EX_ONLY: ActionKey[] = ["exText", "exCall", "argue", "stalk", "askBack", "
 // anything that reaches out to the person (so an order against you forbids it)
 const CONTACT_KEYS: ActionKey[] = [
   "talk", "spendTime", "goOut", "party", "sleepover", "gift", "giveMoney", "askMoney", "makeLove", "holdHands", "firstKiss",
-  "askOut", "askExclusive", "endCourt", "exText", "exCall", "argue", "stalk", "askBack", "bootyCall",
+  "askOut", "askExclusive", "endCourt", "propose", "exText", "exCall", "argue", "stalk", "askBack", "bootyCall",
   "playWith", "readStory", "helpHomework", "discipline", "payCollege", "pushJob", "pushCollege", "pushSettle", "pushMarriage",
   "askLife", "confide", "reminisce", "apologise",
   "askAdvice", "doFavor", "askFavor", "hobbyTogether", "counselling", "checkIn",
@@ -225,6 +226,11 @@ function lockFor(c: Character, r: Relationship, key: ActionKey): string | null {
       if ((r.dates ?? 0) < 2) return "A couple of dates first";
       if (r.level < 60) return "Get closer first";
       return null;
+    case "propose": {
+      if (!adultPair) return "n/a";
+      if (blocked) return blocked;
+      return canPropose(c, r);
+    }
     case "askExclusive": {
       if (!isCourting(r)) return "n/a";
       if (blocked) return blocked;
@@ -309,6 +315,7 @@ const META: Record<ActionKey, { label: string; icon: string; cat: ActionCategory
   holdHands: { label: "Hold Hands", icon: "heart-half", cat: "Romance" },
   firstKiss: { label: "First Kiss", icon: "heart", cat: "Romance" },
   askOut: { label: "Ask Out", icon: "heart-circle", cat: "Romance" },
+  propose: { label: "Propose", icon: "diamond", cat: "Romance" },
   askExclusive: { label: "Ask to Be Exclusive", icon: "heart-circle", cat: "Romance" },
   endCourt: { label: "Stop Seeing Them", icon: "heart-dislike", cat: "Romance" },
   breakUp: { label: "Break Up", icon: "heart-dislike", cat: "Romance" },
@@ -348,7 +355,7 @@ const META: Record<ActionKey, { label: string; icon: string; cat: ActionCategory
 
 const ORDER: ActionKey[] = [
   "talk", "spendTime", "goOut", "party", "sleepover", "gift", "giveMoney", "askMoney",
-  "exText", "exCall", "askOut", "askExclusive", "holdHands", "firstKiss", "makeLove", "askBack", "bootyCall",
+  "exText", "exCall", "askOut", "askExclusive", "propose", "holdHands", "firstKiss", "makeLove", "askBack", "bootyCall",
   "writeLetter", "visitChild", "argue", "stalk", "block", "unblock",
   "playWith", "readStory", "helpHomework", "discipline", "payCollege", "pushJob", "pushCollege", "pushSettle", "pushMarriage",
   "askLife", "confide", "reminisce", "apologise",
@@ -882,6 +889,9 @@ function runPersonActionInner(
       }
       return null;
     }
+    case "propose":
+      bump(c, r, "propose");
+      return ringShopEvent(c, r);
     case "askExclusive": {
       bump(c, r, "askExclusive");
       const ready = readiness(c, r);

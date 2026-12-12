@@ -65,6 +65,7 @@ for (let i = 0; i < N; i++) {
       } else {
         const p = c.relationships.find((r) => r.type === "partner" && r.alive);
         p.level = Math.max(p.level, 70);
+        if (Math.random() < 0.3) { const ev = runPersonAction(c, w, p.id, "propose"); if (ev) { drive(c, w, ev); T.proposals = (T.proposals ?? 0) + 1; } }
       }
       if (c.relationships.some((r) => r.type === "partner" && r.alive)) T.official++;
       const res = ageUp(c, w); if (!c.alive) break;
@@ -80,10 +81,11 @@ for (let i = 0; i < N; i++) {
     T.ended += c.relationships.filter((r) => r.type === "ex" || r.type === "friend" && r.history?.some?.((h) => /fizzled|wasn't working|stopped replying/.test(h.text ?? ""))).length;
   } catch (e) { exceptions++; if (exceptions < 4) console.log("THROW", e.message, (e.stack.split("\n")[1] ?? "").trim()); }
 }
-console.log(`lives ${T.lives}, exceptions ${exceptions}, courtships started ${T.started}, dates ${T.dates}, life-years as partner ${T.official}, lives that got engaged/married ${T.engaged}, popups ${T.popups}, married ${T.married ?? 0}, bad text ${T.badText}`);
+console.log(`lives ${T.lives}, exceptions ${exceptions}, courtships started ${T.started}, dates ${T.dates}, life-years as partner ${T.official}, lives that got engaged/married ${T.engaged}, popups ${T.popups}, married ${T.married ?? 0}, proposals by action ${T.proposals ?? 0}, bad text ${T.badText}`);
 console.log("date-scene paths seen:", Object.keys(T.paths).length, "| arcs:", JSON.stringify(T.arcs));
 if (exceptions) fails++;
 if (T.badText) fails++;
 if (T.started < N) { console.log("TOO FEW COURTSHIPS"); fails++; }
 if (T.dates < N) { console.log("TOO FEW DATES"); fails++; }
+if ((T.proposals ?? 0) < 5) { console.log("PROPOSE ACTION NEVER RAN"); fails++; }
 process.exit(fails ? 1 : 0);

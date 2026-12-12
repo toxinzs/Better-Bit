@@ -91,6 +91,8 @@ export type Relationship = {
   hidden?: boolean; // not shown (a closed adoption until they find you)
   adopted?: boolean; // this child joined your family through adoption
   // someone you are seeing but haven't made official: how far it's got and how it feels
+  ring?: { name: string; cost: number; key: string }; // the one you bought
+  refusedAge?: number; // the age you asked and they said not yet
   inlaws?: { mother: string; father: string; regard: number }; // their family: who they are, and what they make of you (-3..3)
   courtship?: { stage: "talking" | "dating"; dates: number; spark: number; since: number; seen?: number; via: "app" | "friend" | "work" | "out" | "chance" | "school"; setUpBy?: string };
   noticed?: string[]; // things you noticed about them on dates: "+ kind to the staff", "- talks over you"

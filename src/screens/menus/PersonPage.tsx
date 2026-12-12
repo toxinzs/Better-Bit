@@ -211,6 +211,7 @@ export function PersonPage({ id }: { id: string }) {
               <>
                 <Row label="On having kids" value={knows(c, r, "values") || c.familyPlan?.withId === r.id ? ({ wants: "Wants them", open: "Open to it", doesnt: "Doesn't want them" } as const)[kidsStance(r).stance] : unknown} />
                 {planWord(c) ? <Row label="Your plan" value={planWord(c)!} /> : null}
+                {r.ring ? <Row label="Ring" value={r.ring.name} /> : null}
                 {r.married || r.engaged ? <Row label="Their family" value={`${inlawsOf(c, r).mother.split(" ")[0]} and ${inlawsOf(c, r).father.split(" ")[0]}`} /> : null}
                 {r.married || r.engaged ? <Row label="In-laws" value={`They ${regardWord(inlawsOf(c, r).regard)}`} /> : null}
               </>

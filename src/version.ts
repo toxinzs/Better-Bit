@@ -2,7 +2,7 @@
 // Core Update or DLC pack landing, major for something that changes the
 // game in a fundamental way. Add a matching CHANGELOG entry (newest first)
 // whenever the version bumps - that's what WhatsNewModal reads from.
-export const APP_VERSION = "3.0.0-alpha.14";
+export const APP_VERSION = "3.0.0-alpha.15";
 
 export type ChangelogEntry = {
   version: string;
@@ -11,6 +11,16 @@ export type ChangelogEntry = {
 };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "3.0.0-alpha.15",
+    title: "Propose, Properly (overhaul beta)",
+    highlights: [
+      "You can propose whenever you decide to. Open your partner's page and tap Propose (once you've been together a year and things are close). It's no longer something that only happens to you",
+      "First the ring shop: a simple band, a vintage ring, a lab-grown diamond, a classic solitaire, a statement diamond, a family ring if a parent is around, or no ring at all. What you pick is judged by who they are, so the same ring can delight one person and worry another",
+      "Then how you ask: quietly, as a big moment, or by testing the water first. They can say yes, or 'not yet', and a no-yet makes the next ask harder for a year",
+      "The ring you chose shows on their page, and the proposal story now sends you ring shopping too",
+    ],
+  },
   {
     version: "3.0.0-alpha.14",
     title: "The Wedding & Their Family (overhaul beta)",
