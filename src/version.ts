@@ -2,7 +2,7 @@
 // Core Update or DLC pack landing, major for something that changes the
 // game in a fundamental way. Add a matching CHANGELOG entry (newest first)
 // whenever the version bumps - that's what WhatsNewModal reads from.
-export const APP_VERSION = "3.0.0-alpha.18";
+export const APP_VERSION = "3.0.0-alpha.19";
 
 export type ChangelogEntry = {
   version: string;
@@ -11,6 +11,15 @@ export type ChangelogEntry = {
 };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "3.0.0-alpha.19",
+    title: "Living an Affair (overhaul beta)",
+    highlights: [
+      "An affair is now a real thing you keep, not a one-off. Say yes to 'keep seeing them' the morning after and the person gets a THE AFFAIR block: status (fling, ongoing, on pause), how hot it is, how well hidden, how they feel (light, attached, in love), and whether you've promised to leave or said you love them",
+      "A new Secret menu on them: Meet in Secret (their place, a hotel, your place, after hours at work, a weekend away), Sneak a Date, Message Them, Cover Your Tracks, Where Is This Going? and End the Affair. No more re-rolling Make a Move, which is gone once you're together",
+      "It can go wrong in more ways than being caught: close calls with your partner, your partner asking 'is there someone else?' (deny, turn it back, or come clean), the other person pushing for a choice, and an ending that goes quietly or badly. Cooling off lets it fade; careless meetings raise the risk",
+    ],
+  },
   {
     version: "3.0.0-alpha.18",
     title: "Jobs That Fit Your Degree (overhaul beta)",

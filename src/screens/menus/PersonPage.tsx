@@ -24,7 +24,7 @@ import { kidsStance, planWord } from "../../engine/family";
 import { feeling, isCourting, noticedList } from "../../engine/dating";
 import { inlawsOf, regardWord } from "../../engine/inlaws";
 import { attraction, seesYou } from "../../engine/attraction";
-import { trustOf, trustWord } from "../../engine/affair";
+import { trustOf, trustWord, activeAffair, heatWord, riskWord, feelWord, feelOf, heatOf, riskOf } from "../../engine/affair";
 import { CONDITIONS } from "../../engine/mortality";
 import { playSound } from "../../sound";
 import { colors, fonts, fontSize, radii, spacing } from "../../theme";
@@ -238,7 +238,18 @@ export function PersonPage({ id }: { id: string }) {
                 {r.strayed ? <Row label="They strayed" value={r.strayed.times > 1 ? `${r.strayed.times} times` : `Once, at ${r.strayed.age}`} /> : null}
               </View>
             ) : null}
-            {r.affair && !r.affair.known ? (
+            {activeAffair(c, r) ? (
+              <View style={{ marginTop: spacing.md }}>
+                <Text style={styles.label}>THE AFFAIR</Text>
+                <Row label="Status" value={r.affair!.paused ? "On pause" : r.affair!.ongoing ? "Ongoing" : "A fling"} />
+                <Row label="Heat" value={heatWord(heatOf(r))} />
+                <Row label="How hidden" value={riskWord(riskOf(r))} />
+                <Row label="They feel" value={feelWord(feelOf(r))} />
+                {r.affair!.promised ? <Row label="You promised" value="To leave" /> : null}
+                {r.affair!.loved ? <Row label="You told them" value="You love them" /> : null}
+                <Row label="Times together" value={String(r.affair!.times)} />
+              </View>
+            ) : r.affair && !r.affair.known ? (
               <View style={{ marginTop: spacing.md }}>
                 <Text style={styles.label}>A SECRET</Text>
                 <Row label="Behind someone's back" value={r.affair.ongoing ? "Still going" : "It happened"} />

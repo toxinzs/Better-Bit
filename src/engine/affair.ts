@@ -41,6 +41,36 @@ export function markAffair(c: Character, r: Relationship): void {
 
 export const trustWord = (t: number): string => (t >= 80 ? "Full" : t >= 60 ? "Mostly" : t >= 40 ? "Shaken" : t >= 20 ? "Hanging by a thread" : "Almost gone");
 
+// ------------------------------------------------------------------ the affair as something you're living
+
+// an affair you're in right now: still secret, still going
+export const activeAffair = (c: Character, r: Relationship): boolean => !!r.alive && !!r.affair?.ongoing && !r.affair.known && !!mateOf(c);
+
+export function startAffair(c: Character, r: Relationship): void {
+  const a = (r.affair ??= { since: c.age, last: c.age, times: 1 });
+  a.ongoing = true;
+  a.paused = false;
+  a.known = false;
+  a.heat = Math.max(a.heat ?? 0, 55);
+  a.risk = a.risk ?? 12;
+  a.cover = a.cover ?? 0;
+  r.casual = true;
+}
+
+export const heatOf = (r: Relationship): number => r.affair?.heat ?? 50;
+export const riskOf = (r: Relationship): number => r.affair?.risk ?? 10;
+
+export const heatWord = (h: number): string => (h >= 80 ? "Burning" : h >= 60 ? "Hot" : h >= 40 ? "Warm" : h >= 20 ? "Cooling" : "Nearly out");
+export const riskWord = (k: number): string => (k < 20 ? "Nobody suspects" : k < 40 ? "Mostly hidden" : k < 60 ? "People are wondering" : k < 80 ? "Getting reckless" : "On the edge");
+
+// how they feel about you, from how close you are, how hot it's been, and who they are
+export function feelOf(r: Relationship): "casual" | "attached" | "in love" {
+  const p = personaOf(r);
+  const s = r.level * 0.5 + heatOf(r) * 0.3 + (r.affair?.times ?? 1) * 3 + (r.affair?.loved ? 12 : 0) + (p.values.includes("loyalty") || p.values.includes("family") ? 6 : 0) - (p.values.includes("freedom") ? 8 : 0);
+  return s < 48 ? "casual" : s < 72 ? "attached" : "in love";
+}
+export const feelWord = (f: ReturnType<typeof feelOf>): string => (f === "casual" ? "Keeping it light" : f === "attached" ? "Getting attached" : "In love with you");
+
 // ------------------------------------------------------------------ would they?
 
 // how much a person's own character stands in the way of sleeping with someone who's taken (0..0.3)
@@ -83,10 +113,9 @@ export function affairMorning(c: Character, r: Relationship, mate: Relationship)
       }, resultText: () => result },
       { label: "Keep seeing them", sublabel: "Dangerous", tone: "danger", effect: (cc) => {
         const rr = rel(cc, r.id) ?? r;
-        if (rr.affair) rr.affair.ongoing = true;
-        rr.casual = true;
+        startAffair(cc, rr);
         rr.level = clamp(rr.level + 6);
-        result = `You didn't say it was over. ${n} noticed that you didn't. You have a secret now, and it has a schedule.`;
+        result = `You didn't say it was over. ${n} noticed that you didn't. You have a secret now, and it has a schedule. (Open ${n}'s page: there's a whole other set of things you can do now.)`;
       }, resultText: () => result },
     ],
   };
@@ -193,12 +222,12 @@ function fallout(c: Character, other: Relationship): string {
   return parts.join(" ");
 }
 
-export function discoveryEvent(c: Character, mate: Relationship, other: Relationship, how: "caught" | "confessed", onDone?: (cc: Character) => void): LifeEvent {
+export function discoveryEvent(c: Character, mate: Relationship, other: Relationship, how: "caught" | "confessed", onDone?: (cc: Character) => void, clueOverride?: string): LifeEvent {
   const m = first(mate);
   const n = first(other);
   const p = personaOf(mate);
   let result = "";
-  const clue = how === "caught" ? howFound(c, mate, other) : "";
+  const clue = how === "caught" ? clueOverride ?? howFound(c, mate, other) : "";
   const open =
     how === "confessed"
       ? `You sit ${m} down and tell ${fillTokens("{him}", mate)}. All of it. ${m} listens without interrupting, which is somehow worse.`
@@ -259,7 +288,8 @@ registerDecision("afCaught", (c, _w, d) => {
   const mate = mateOf(c);
   const other = rel(c, String(d.data?.otherId ?? ""));
   if (!mate || !other || !other.affair || other.affair.known) return null;
-  return discoveryEvent(c, mate, other, "caught", (cc) => finishDecision(cc, d.id));
+  const by = d.data?.by === "them" ? `${first(other)} told ${first(mate)}. Not by accident.` : undefined;
+  return discoveryEvent(c, mate, other, "caught", (cc) => finishDecision(cc, d.id), by);
 });
 
 registerDecision("afPressure", (c, _w, d) => {
@@ -322,14 +352,23 @@ export function affairTick(c: Character): void {
     if (!mate || !ageOkay(c, mate)) { r.affair = undefined; continue; } // nobody left to hide it from
     if (a.ongoing) {
       changeStat(c, "happiness", -2, "Guilt");
-      r.level = clamp(r.level + 2);
+      const paused = !!a.paused;
+      a.heat = clamp((a.heat ?? 50) - (paused ? 18 : 8));
+      a.risk = clamp((a.risk ?? 10) - (paused ? 24 : 12) - Math.round((a.cover ?? 0) / 4));
+      a.cover = clamp((a.cover ?? 0) - 10, 0, 40);
+      if (a.paused && c.age - a.last >= 2) { a.ongoing = false; a.paused = false; r.casual = false; c.yearLog.push(`Things with ${first(r)} faded out. Neither of you said it was over; neither of you reached out either.`); continue; }
+      r.level = clamp(r.level + (paused ? -2 : 2));
       if (isBoss(r) && c.job) c.job.rapport = clamp((c.job.rapport ?? 50) + 2);
       if (isProfessor(c, r)) c.gpa = Math.min(4, (c.gpa ?? 3) + 0.04);
-      if (random() < 0.12) queueDecision(c, { kind: "afPressure", relId: r.id });
+      const f = feelOf(r);
+      const queued = (k: string) => (c.decisions ?? []).some((d) => d.kind === k);
+      if (!paused && random() < (f === "in love" ? 0.28 : f === "attached" ? 0.16 : 0.05) + (a.promised ? 0.1 : 0) && !queued("afPressure")) queueDecision(c, { kind: "afPressure", relId: r.id });
+      if (!paused && random() < 0.07 + (a.risk ?? 0) / 350 && !queued("afClose")) queueDecision(c, { kind: "afClose", relId: r.id });
+      if ((a.risk ?? 0) >= 25 && random() < 0.2 && !queued("afAsk")) queueDecision(c, { kind: "afAsk", relId: r.id });
     }
     const child = c.relationships.some((k) => k.type === "child" && k.alive && k.coParent === r.id) || c.pregnancy?.otherParentId === r.id;
     const mp = personaOf(mate);
-    let p = 0.04 + a.times * 0.025 + (a.ongoing ? 0.1 : 0) + (child ? 0.42 : 0);
+    let p = 0.04 + a.times * 0.02 + (a.ongoing ? 0.06 + (a.risk ?? 10) / 300 : 0) + (child ? 0.42 : 0);
     if (["coworker", "classmate", "teacher"].includes(r.type)) p += 0.04;
     if (mp.temper === "guarded" || mp.conflict === "keeps score") p += 0.03;
     if (!a.ongoing && !child) p *= Math.max(0.25, 1 - (c.age - a.last) * 0.25); // a closed chapter fades

@@ -8,10 +8,10 @@ import { colors, fonts, fontSize, radii, spacing } from "../theme";
 // The grid of things you can do with a person, grouped by what you want to do. Shared by the
 // person page; the engine decides what's available (engine/interactions.ts actionsFor).
 
-export const CAT_ORDER: ActionCategory[] = ["Connect", "Parenting", "Outings", "Money", "Romance", "Conflict", "Remember"];
+export const CAT_ORDER: ActionCategory[] = ["Connect", "Parenting", "Outings", "Money", "Romance", "Secret", "Conflict", "Remember"];
 // colour is only ever a small dot: what kind of thing this is
 export const CAT_COLOR: Record<ActionCategory, string> = {
-  Connect: colors.sky, Outings: colors.primary, Money: colors.mint, Romance: colors.rose, Parenting: colors.sky, Conflict: colors.ember, Remember: colors.textSecondary,
+  Connect: colors.sky, Outings: colors.primary, Money: colors.mint, Romance: colors.rose, Secret: colors.love, Parenting: colors.sky, Conflict: colors.ember, Remember: colors.textSecondary,
 };
 
 export default function PersonActions({ actions, onPress }: { actions: ActionDef[]; onPress: (a: ActionDef) => void }) {

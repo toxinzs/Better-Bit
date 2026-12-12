@@ -84,3 +84,5 @@ dates, exclusivity, the proposal as a thread (right now "Met someone" makes a pa
 9. **Director.** Weigh arcs against random events so a year feels authored: tension, release,
    a quiet year earned by a loud one.
 10. **The ending.** The reckoning pulls from everything that happened.
+
+**Slice 3e (3.0.0-alpha.19): the affair as a system.** `Relationship.affair` gained `ongoing/heat/risk/cover/paused/promised/loved`. `engine/affairLife.ts` adds the Secret action category (`meetSecret`, `sneakDate`, `textThem`, `coverTracks`, `affairTalk`, `endAffair`; `affairLock` is "n/a" unless `activeAffair`), venues with their own heat/risk, close calls (`afClose`), the partner asking (`afAsk`), and an ending that can be exposed by the other person (`afCaught` with `by:"them"`). `makeMove` is "n/a" while an affair is active. `affairTick` decays heat/risk, lets a paused affair fade, and queues pressure by how the other person feels. PersonPage shows THE AFFAIR. Script: `sim-affair-life.mjs`.

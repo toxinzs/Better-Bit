@@ -19,7 +19,8 @@ import { Protection, bothAdults, canConceive, makeLove, partnerParty, playerPart
 import { clamp, randomInt } from "./util";
 import { canPropose, ringShopEvent } from "./proposal";
 import { canMakeMove, makeMoveEvent } from "./casual";
-import { confession, secretsOf } from "./affair";
+import { confession, secretsOf, activeAffair } from "./affair";
+import { AFFAIR_CAPS, AffairKey, affairLock, isAffairKey, runAffairAction } from "./affairLife";
 import { isCourting, startCourtship, buildDateScene, endCourtship, makeOfficial, readiness, feeling } from "./dating";
 import { askAdvice, askFavor, checkIn, counselling, counsellingCost, doFavor, hobbyTogether } from "./social";
 
@@ -37,9 +38,9 @@ export type ActionKey =
   | "playWith" | "readStory" | "helpHomework" | "discipline" | "payCollege"
   | "pushJob" | "pushCollege" | "pushSettle" | "pushMarriage"
   | "askLife" | "confide" | "reminisce" | "apologise"
-  | "makeMove" | "confess" | "propose" | "askExclusive" | "endCourt" | "askAdvice" | "doFavor" | "askFavor" | "hobbyTogether" | "counselling" | "checkIn";
+  | "makeMove" | "confess" | AffairKey | "propose" | "askExclusive" | "endCourt" | "askAdvice" | "doFavor" | "askFavor" | "hobbyTogether" | "counselling" | "checkIn";
 
-export type ActionCategory = "Connect" | "Outings" | "Money" | "Romance" | "Parenting" | "Conflict" | "Remember";
+export type ActionCategory = "Connect" | "Outings" | "Money" | "Romance" | "Secret" | "Parenting" | "Conflict" | "Remember";
 
 export type ActionDef = {
   key: ActionKey;
@@ -59,7 +60,7 @@ const CAPS: Record<ActionKey, number> = {
   exText: 3, exCall: 2, argue: 2, stalk: 2, askBack: 1, bootyCall: 2, block: 1, unblock: 1,
   playWith: 3, readStory: 2, helpHomework: 2, discipline: 2, payCollege: 1, pushJob: 1, pushCollege: 1, pushSettle: 1, pushMarriage: 1,
   askLife: 2, confide: 1, reminisce: 1, apologise: 1,
-  makeMove: 2, confess: 1, propose: 1, askExclusive: 1, endCourt: 1, askAdvice: 2, doFavor: 2, askFavor: 1, hobbyTogether: 2, counselling: 1, checkIn: 2,
+  makeMove: 2, confess: 1, ...AFFAIR_CAPS, propose: 1, askExclusive: 1, endCourt: 1, askAdvice: 2, doFavor: 2, askFavor: 1, hobbyTogether: 2, counselling: 1, checkIn: 2,
 };
 
 const KID_KEYS: ActionKey[] = [
@@ -70,7 +71,7 @@ const EX_ONLY: ActionKey[] = ["exText", "exCall", "argue", "stalk", "askBack", "
 // anything that reaches out to the person (so an order against you forbids it)
 const CONTACT_KEYS: ActionKey[] = [
   "talk", "spendTime", "goOut", "party", "sleepover", "gift", "giveMoney", "askMoney", "makeLove", "holdHands", "firstKiss",
-  "askOut", "askExclusive", "endCourt", "propose", "makeMove", "confess", "exText", "exCall", "argue", "stalk", "askBack", "bootyCall",
+  "askOut", "askExclusive", "endCourt", "propose", "makeMove", "confess", "meetSecret", "sneakDate", "textThem", "coverTracks", "affairTalk", "endAffair", "exText", "exCall", "argue", "stalk", "askBack", "bootyCall",
   "playWith", "readStory", "helpHomework", "discipline", "payCollege", "pushJob", "pushCollege", "pushSettle", "pushMarriage",
   "askLife", "confide", "reminisce", "apologise",
   "askAdvice", "doFavor", "askFavor", "hobbyTogether", "counselling", "checkIn",
@@ -228,7 +229,17 @@ function lockFor(c: Character, r: Relationship, key: ActionKey): string | null {
       if ((r.dates ?? 0) < 2) return "A couple of dates first";
       if (r.level < 60) return "Get closer first";
       return null;
+    case "meetSecret":
+    case "sneakDate":
+    case "textThem":
+    case "coverTracks":
+    case "affairTalk":
+    case "endAffair": {
+      const why = affairLock(c, r, key);
+      return why ?? blocked;
+    }
     case "makeMove": {
+      if (activeAffair(c, r)) return "n/a"; // you're already seeing each other: no more asking
       const why = canMakeMove(c, r);
       if (why) return why;
       return blocked;
@@ -328,6 +339,12 @@ const META: Record<ActionKey, { label: string; icon: string; cat: ActionCategory
   makeMove: { label: "Make a Move", icon: "flame", cat: "Romance" },
   propose: { label: "Propose", icon: "diamond", cat: "Romance" },
   confess: { label: "Come Clean", icon: "chatbubble-ellipses", cat: "Conflict" },
+  meetSecret: { label: "Meet in Secret", icon: "eye-off", cat: "Secret" },
+  sneakDate: { label: "Sneak a Date", icon: "wine", cat: "Secret" },
+  textThem: { label: "Message Them", icon: "chatbubble", cat: "Secret" },
+  coverTracks: { label: "Cover Your Tracks", icon: "shield-half", cat: "Secret" },
+  affairTalk: { label: "Where Is This Going?", icon: "help-circle", cat: "Secret" },
+  endAffair: { label: "End the Affair", icon: "close-circle", cat: "Secret" },
   askExclusive: { label: "Ask to Be Exclusive", icon: "heart-circle", cat: "Romance" },
   endCourt: { label: "Stop Seeing Them", icon: "heart-dislike", cat: "Romance" },
   breakUp: { label: "Break Up", icon: "heart-dislike", cat: "Romance" },
@@ -367,7 +384,7 @@ const META: Record<ActionKey, { label: string; icon: string; cat: ActionCategory
 
 const ORDER: ActionKey[] = [
   "talk", "spendTime", "goOut", "party", "sleepover", "gift", "giveMoney", "askMoney",
-  "exText", "exCall", "askOut", "askExclusive", "propose", "makeMove", "confess", "holdHands", "firstKiss", "makeLove", "askBack", "bootyCall",
+  "exText", "exCall", "askOut", "askExclusive", "propose", "makeMove", "confess", "meetSecret", "sneakDate", "textThem", "coverTracks", "affairTalk", "endAffair", "holdHands", "firstKiss", "makeLove", "askBack", "bootyCall",
   "writeLetter", "visitChild", "argue", "stalk", "block", "unblock",
   "playWith", "readStory", "helpHomework", "discipline", "payCollege", "pushJob", "pushCollege", "pushSettle", "pushMarriage",
   "askLife", "confide", "reminisce", "apologise",
@@ -907,6 +924,14 @@ function runPersonActionInner(
     case "confess":
       bump(c, r, "confess");
       return confession(c);
+    case "meetSecret":
+    case "sneakDate":
+    case "textThem":
+    case "coverTracks":
+    case "affairTalk":
+    case "endAffair":
+      bump(c, r, key);
+      return runAffairAction(c, r, key) ?? null;
     case "propose":
       bump(c, r, "propose");
       return ringShopEvent(c, r);
