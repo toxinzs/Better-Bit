@@ -111,7 +111,7 @@ export function commitCrime(c: Character, crimeId: string, world: WorldState): L
   return buildArrestEvent(crime, c);
 }
 
-export type ArrestCtx = { accomplices?: CrewMember[]; evidence?: number; flightYears?: number };
+export type ArrestCtx = { accomplices?: CrewMember[]; evidence?: number; flightYears?: number; juvenileCap?: number };
 
 // A conviction, wherever it came from: the record, the credit hit, the time.
 export function convict(ch: Character, crime: CrimeDef, years: number, juvenile: boolean): void {
@@ -169,7 +169,7 @@ export function buildArrestEvent(crime: CrimeDef, character: Character, ctx: Arr
   // repeat offenders get less leniency
   const mult = Math.min(2, 1 + priors * 0.15);
   const rolledSentence = randomInt(crime.sentenceMinYears, crime.sentenceMaxYears);
-  const fullSentence = juvenile ? Math.min(rolledSentence, 3) : Math.round(rolledSentence * mult) + (ctx.flightYears ?? 0);
+  const fullSentence = juvenile ? Math.min(rolledSentence, ctx.juvenileCap ?? 3) : Math.round(rolledSentence * mult) + (ctx.flightYears ?? 0);
   const guiltySentence = Math.round(fullSentence * (priors >= 3 ? 0.65 : 0.5));
   const coopSentence = Math.round(fullSentence * 0.25);
   const accomplices = ctx.accomplices ?? [];

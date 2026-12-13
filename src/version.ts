@@ -2,7 +2,7 @@
 // Core Update or DLC pack landing, major for something that changes the
 // game in a fundamental way. Add a matching CHANGELOG entry (newest first)
 // whenever the version bumps - that's what WhatsNewModal reads from.
-export const APP_VERSION = "3.0.0-alpha.34";
+export const APP_VERSION = "3.0.0-alpha.35";
 
 export type ChangelogEntry = {
   version: string;
@@ -11,6 +11,17 @@ export type ChangelogEntry = {
 };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "3.0.0-alpha.35",
+    title: "No Way Back",
+    highlights: [
+      "From thirteen, a young person can turn on an adult. Nobody can ever do it to a child, or to anyone under eighteen. A young person has no gun and no hitman, and faces a juvenile court with a long sentence.",
+      "A fight between kids can, very rarely, go terribly wrong. It isn't planned, and it changes everything.",
+      "The hired professional is a real person now: a name, terms (pay up front or half and half), a chance he just takes the money, a second job at a discount, and then he knows. He may call for money, and you can pay, refuse, threaten him, or have him dealt with. If he's arrested he can name you.",
+      "When a partner dies, the life insurance may pay you. It's a lot of money and a lot of attention, and if you're ever convicted the insurer takes it back.",
+      "Harsher in general: loud methods get seen, guilt lasts eight years, and a confession or arrest takes everyone you know with it.",
+    ],
+  },
   {
     version: "3.0.0-alpha.34",
     title: "Crossing the Line",

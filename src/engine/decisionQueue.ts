@@ -32,7 +32,7 @@ const URGENT = new Set([
   "ugArrest", "ugCaught", "ugRaid", "ugRetaliate", "ugBetray",
   "jlParole", "jlFight", "rxFirst", "txAudit", "hsRobbed", "afCaught", "afFound", "wkBurnout",
   "hlFall", "hlLast", "hlMind", "hlHelp",
-  "mdDetective", "mdHaunted",
+  "mdDetective", "mdHaunted", "mdBlackmail", "mdHitmanFlips",
   "slLoad", "slPlan", "slSenior", "slOrient", "slBurnout", // the moments a school year hands you at a set age
 ]);
 const SOFT = new Set([

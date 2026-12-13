@@ -66,7 +66,7 @@ let fails = 0; const chk = (ok, m) => { if (!ok) { fails++; console.log("FAIL", 
   const mk = () => { const c = createCharacter("A", "A", "male", "us"); c.age = 17; c.gpa = 3.4; c.stats.smarts = 65; return c; };
   const pool = institutionsFor("us").filter((x) => !x.trade && x.tier !== "community");
   const mean = (c) => pool.reduce((t, x) => t + admitProbability(c, x), 0) / pool.length;
-  const base = mk(), heavy = mk(), light = mk(), prof = mk();
+  const base = mk(), heavy = structuredClone(base), light = structuredClone(base), prof = structuredClone(base); // the very same person
   heavy.schoolLife = { load: "heavy", awards: 0, profile: 0, beats: [] };
   light.schoolLife = { load: "light", awards: 0, profile: 0, beats: [] };
   prof.schoolLife = { load: "standard", awards: 2, profile: 40, beats: [] };

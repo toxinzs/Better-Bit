@@ -8,6 +8,7 @@ import { remember } from "./memory";
 import { first, sum } from "./friends";
 import { use as useSubstance, quit as quitSubstance, addictionOf, isHooked } from "./addiction";
 import { traitMod } from "./character";
+import { tragicFight } from "./murder";
 
 // Growing up, from the inside. Between three and seventeen you are not a stat block that school happens to: you are a
 // child who tells the truth or doesn't, shares or grabs, goes along or stands up, and whose parents either trust you
@@ -47,7 +48,7 @@ export function youthLabel(y: Youth): string {
 
 // ------------------------------------------------------------------ the people in a scene
 
-type X = { c: Character; y: Youth; a: number; peer?: Relationship; par?: Relationship; sib?: Relationship };
+type X = { c: Character; y: Youth; a: number; peer?: Relationship; par?: Relationship; sib?: Relationship; next?: LifeEvent };
 
 const parentsOf = (c: Character) => c.relationships.filter((r) => r.alive && (r.type === "mother" || r.type === "father"));
 const closerParent = (c: Character) => [...parentsOf(c)].sort((a, b) => b.level - a.level)[0];
@@ -280,7 +281,7 @@ scene({ id: "SkipDay", min: 13, max: 17, w: (x) => (inSchool(x) && x.a >= 13 ? 0
 scene({ id: "Fight", min: 12, max: 17, w: (x) => (x.a >= 12 ? 0.8 + x.y.rebel / 100 : 0), cool: 3,
   text: (x) => `Someone has said something about your family in front of everyone. ${peerName(x)} is watching to see what you do.`,
   opts: () => [
-    { label: "Hit them", run: (x) => { rebelUp(x, 6); pop(x, 4); x.c.stats.health = clamp(x.c.stats.health - 3); if (random() < 0.6) { x.c.suspensions = (x.c.suspensions ?? 0) + 1; return `It was a short, ugly fight. You were both sent to the head. You were suspended for three days, and it didn't feel like winning.${punish(x, 2, false)}`; } return `A short, ugly fight. A teacher broke it up and everyone agreed to forget it. Your hand hurt for days.`; } },
+    { label: "Hit them", run: (x) => { rebelUp(x, 6); pop(x, 4); x.c.stats.health = clamp(x.c.stats.health - 3); const foe = x.c.relationships.find((r) => r.alive && r.type === "classmate" && r.id !== x.par?.id); x.next = tragicFight(x.c, foe); if (random() < 0.6) { x.c.suspensions = (x.c.suspensions ?? 0) + 1; return `It was a short, ugly fight. You were both sent to the head. You were suspended for three days, and it didn't feel like winning.${punish(x, 2, false)}`; } return `A short, ugly fight. A teacher broke it up and everyone agreed to forget it. Your hand hurt for days.`; } },
     { label: "Walk away", tone: "good", run: (x) => { pop(x, -2); kindUp(x, 2); return `The silence afterwards was horrible. You walked the long way home and by the time you got there you felt strangely lighter.`; } },
     { label: "Tell them calmly that you're not doing this", run: (x) => { pop(x, 1); kindUp(x, 1); return `It took an enormous effort. It worked, mostly because the other kid hadn't expected it.`; } },
   ] });
@@ -398,6 +399,7 @@ for (const s of SCENES) {
         if (t) result.text = t;
         x2.y.beats.push(`${s.id}@${cc.age}`);
         if (x2.y.beats.length > 120) x2.y.beats.shift();
+        return x2.next;
       },
       resultText: () => result.text,
     }));
