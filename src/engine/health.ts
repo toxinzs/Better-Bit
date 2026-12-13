@@ -165,7 +165,7 @@ export function tickHealth(c: Character, world: WorldState): void {
     if ((def as PlayerConditionDef).acute) {
       // acute things clear up within the year, and most of the damage heals with them
       if (cond.since < c.age) {
-        changeStat(c, "health", Math.round(def.healthHit * (c.age < 55 ? 0.6 : 0.3)), `Recovered from ${def.label}`);
+        changeStat(c, "health", Math.round(def.healthHit * (c.age < 55 ? 0.9 : def.key === "injury" ? 0.5 : 0.75)), `Recovered from ${def.label}`);
         continue;
       }
     } else if ((cond.key === "depression" || cond.key === "anxiety") && !cond.treated && random() < (cond.key === "depression" ? 0.2 : 0.12)) {
@@ -200,13 +200,14 @@ export function tickHealth(c: Character, world: WorldState): void {
     if (def.key === "asthma" && c.age > 12) chance *= 0.3; // mostly a childhood thing
     if (random() >= Math.min(chance, 0.6)) continue;
     c.conditions.push({ key: def.key, since: c.age });
-    changeStat(c, "health", -def.healthHit, `Diagnosed with ${def.label}`);
+    changeStat(c, "health", -Math.round((def as PlayerConditionDef).acute ? def.healthHit : def.healthHit * 0.75), `Diagnosed with ${def.label}`);
     let line = `You came down with ${def.label}.`;
     if (def.bill) {
       const bill = medicalBill(c, def.bill);
       c.money = Math.max(0, c.money - bill);
       line = `You were rushed to hospital with ${def.label}. The bill: $${bill.toLocaleString()}.`;
-    } else if (def.severe) {
+    } else if (def.severe || ["hypertension", "diabetes", "copd", "kidney disease"].includes(def.key)) {
+      // the long illnesses that quietly shorten a life if nobody acts on them get a real conversation with a doctor
       line = `You were diagnosed with ${def.label}.`;
       queueDecision(c, { kind: "diagnosis", data: { cond: def.key } });
     } else if (!(def as PlayerConditionDef).acute) {

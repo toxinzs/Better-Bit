@@ -2,7 +2,7 @@
 // Core Update or DLC pack landing, major for something that changes the
 // game in a fundamental way. Add a matching CHANGELOG entry (newest first)
 // whenever the version bumps - that's what WhatsNewModal reads from.
-export const APP_VERSION = "3.0.0-alpha.26";
+export const APP_VERSION = "3.0.0-alpha.27";
 
 export type ChangelogEntry = {
   version: string;
@@ -11,6 +11,17 @@ export type ChangelogEntry = {
 };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "3.0.0-alpha.27",
+    title: "A Longer Life",
+    highlights: [
+      "Lives were ending around 70, which meant most people never reached the old-age chapters at all. A typical life now runs to the mid-70s, and a careful one into the 80s.",
+      "Illness was being counted twice: once in the basic odds of dying and again on top. Basic odds now describe a healthy person, and illness adds to them.",
+      "A flu or a broken arm no longer takes a permanent bite out of your health. Serious conditions still do.",
+      "High blood pressure, diabetes, COPD and kidney disease now come with a proper conversation with your doctor, the same way cancer and heart disease do. Start treatment and it changes how things go; decline and it changes them the other way.",
+      "Serious illnesses are a little rarer, and a bad health stat is a little less deadly on its own. The choices you make about your health now move how long you live by a decade or more.",
+    ],
+  },
   {
     version: "3.0.0-alpha.26",
     title: "Growing Older",
