@@ -2,7 +2,7 @@ import type { Character, EventChoice, LifeEvent, Relationship, WorldState } from
 import { clamp } from "./util";
 import { random } from "./rng";
 import { changeStat } from "./stats";
-import { ageOf, uid } from "./people";
+import { PERSON_JOBS, addPerson, ageOf, uid } from "./people";
 import { registerDecision, finishDecision, queueDecision } from "./decisionQueue";
 import { remember } from "./memory";
 import { tell, noteHistory } from "./personMemory";
@@ -66,6 +66,11 @@ export function grandNotes(c: Character, r: Relationship): string[] {
   const p = parentOfGrand(c, r);
   const out: string[] = [];
   out.push(closeWord(r.level));
+  if (g.great) out.push("Your great-grandchild");
+  else if (a >= 18 && r.job) out.push(r.job === "Between jobs" ? "Between jobs" : r.job === "Student" ? "At college" : r.job);
+  if (!g.great && g.rough && g.rough > 0) out.push("Going through a rough patch");
+  if (!g.great && a >= 18 && r.married) out.push((g.kids ?? 0) > 0 ? `Married, ${g.kids} ${g.kids === 1 ? "child" : "children"}` : "Married");
+  else if (!g.great && a >= 18 && g.partnered) out.push("Seeing someone");
   if (p) out.push(`${first(p)}'s ${a < 18 ? "child" : "grown child"}`);
   out.push(keptApart(c, r) ? "You rarely see them" : nearBy(c, r) ? "Lives nearby" : "Lives far away");
   if (g.skill) out.push(`You taught them to ${g.skill}`);
@@ -94,7 +99,7 @@ export function grandLock(c: Character, r: Relationship, key: string): string | 
   if (keptApart(c, r)) return "Their parent isn't letting you";
   switch (key) {
     case "grandDay":
-      if (a < 2 || a > 17) return "n/a";
+      if (a < 2) return "n/a";
       return c.money < 120 ? "$120" : null;
     case "grandStory":
       return a >= 3 ? null : "n/a";
@@ -115,8 +120,10 @@ export function grandDay(c: Character, r: Relationship): string {
     ? pick(["the swings, the duck pond and a long nap on your shoulder", "a picnic where more of the sandwich ended up on you than in them", "feeding the geese, then arguing about which goose was whose", "the toy shop, where you promised only to look"])
     : a <= 12
       ? pick(["the cinema, the big popcorn and a very detailed plot summary on the walk home", "the museum, which turned out to be mostly about the shop", "a bike ride at ${his} speed, which was faster than yours", "the swimming baths, where you were judged on your dive"]).replace("${his}", his(r))
-      : pick(["a long lunch where ${he} actually talked", "a drive with the music ${he} chose, loud", "a walk with no plan and a lot of unplanned conversation"]).replace(/\$\{he\}/g, he(r));
-  return `You and ${n} spent the day on ${day}. ${n} told ${a <= 5 ? "the car" : "you"} it was the best day ever, which at ${a} is a statement of fact. (+6 bond)`;
+      : a <= 17
+        ? pick(["a long lunch where ${he} actually talked", "a drive with the music ${he} chose, loud", "a walk with no plan and a lot of unplanned conversation"]).replace(/\$\{he\}/g, he(r))
+        : pick(["a long lunch that ran into the afternoon, ${he} paying, over your protests", "a walk by the water, catching up on the year", "a trip to the market, then cooking whatever you'd bought together", "a slow drive somewhere neither of you had been"]).replace(/\$\{he\}/g, he(r));
+  return `You and ${n} spent the day on ${day}. ${a >= 18 ? `${n} said it was the best part of the month, and meant it.` : `${n} told ${a <= 5 ? "the car" : "you"} it was the best day ever, which at ${a} is a statement of fact.`} (+6 bond)`;
 }
 
 export function grandStory(c: Character, r: Relationship): string {
@@ -146,6 +153,7 @@ export function welcomeGrandchild(c: Character, g: Relationship, parent: Relatio
 export function grandYear(c: Character, _w: WorldState): void {
   const kids = grandkidsOf(c);
   if (!kids.length) return;
+  growUp(c);
   let close = 0;
   for (const g of kids) {
     const gr = ensureGrand(g);
@@ -212,7 +220,15 @@ function offerScene(c: Character): void {
     if (a >= 5 && a <= 13) add("gkDay", 1.1, g, 3);
     if (a >= 13 && a <= 17 && g.level >= 45) add("gkConfide", 1.8 + (gr.trust ?? 0), g, 3);
     if (a >= 17 && a <= 18 && !gb(gr, "fund") && g.level >= 40) add("gkFund", 6, g, 99);
-    if (a >= 21 && a <= 30 && g.level >= 50) add("gkGrown", 0.9, g, 5);
+    if (a >= 21 && a <= 30 && g.level >= 50 && !gr.great) add("gkGrown", 0.9, g, 5);
+    if (!gr.great && a >= 19 && a <= 55) {
+      if (gr.wed) add("gkWedding", 8, g, 99);
+      if (gr.partnered && !gr.met && g.level >= 40) add("gkMeet", 3, g, 99);
+      if (g.job === "Between jobs" && g.level >= 35) add("gkBroke", 1.8, g, 4);
+      if (a <= 45 && (gr.rough ?? 0) >= 1 && g.level >= 40) add("gkTrouble", 2.2, g, 5);
+      if (a >= 19 && a <= 28 && g.level >= 30) add("gkLaw", 0.2, g, 10);
+      if (a >= 24 && a <= 42 && g.job && g.job !== "Between jobs" && g.job !== "Student" && g.level >= 50) add("gkBiz", 0.7, g, 8);
+    }
     if (c.age >= 66 && a >= 11 && g.level >= 55 && !gr.heard) add("gkStories", 1.6 + (frail >= 55 ? 1.5 : 0), g, 6);
   }
   if (!opts.length) return;
@@ -278,6 +294,17 @@ registerDecision("gkBorn", (c, _w, d) => {
   const named = draw(g.id, "nm") < 0.25;
   const result = { text: "" };
   const word = g.gender === "male" ? "a boy" : g.gender === "female" ? "a girl" : "a baby";
+  if (gr.great) {
+    const trip2 = near ? sum(c, 40) : sum(c, 650);
+    return ask("gkborn", g, `${pn} rings, and you can hear the baby behind ${him(p)}. "It's ${word}. ${gn}. We wanted you to be the first to know." You have to sit down. You're a great-grandparent, and you've lived long enough to be told.`, result, d, [
+      { label: "Go and hold them", sublabel: near ? "Not far" : `Travel, ${money(trip2)}`, tone: "good", disabled: c.money < trip2 || frailNow(c) && !near,
+        run: (cc) => { pay(cc, trip2); lv(g, 14); lv(p, 6); gr.time = (gr.time ?? 0) + 3; gr.seen = cc.age; changeStat(cc, "happiness", 9, `Holding ${gn}`); mem(cc, g, "first_held", `You held your great-grandchild ${gn}.`, 3); return `${pn} put ${gn} in your arms with the particular care you give to something that might outlast you. ${gn} gripped your finger. Four generations in one room, and a photograph, and your hands not entirely steady.`; } },
+      { label: "Send a gift and your love", sublabel: "You're not up to the journey",
+        run: (cc) => { lv(g, 4); lv(p, 2); changeStat(cc, "happiness", 4, "A great-grandchild"); return `${pn} held the phone up so you could see ${gn} breathing. It wasn't the same, and you cried a little anyway, and ${pn} pretended not to hear.`; } },
+      { label: "Ring, and say you'll visit when you can",
+        run: (cc) => { lv(g, 2); changeStat(cc, "happiness", 3, "A great-grandchild"); return `You said all the right things. ${pn} said it was fine. You put a reminder in the calendar and, for once, kept it.`; } },
+    ]);
+  }
   return ask("gkborn", g, `${pn} rings before it's light. "It's ${word}. We're all fine. We're calling ${him(g)} ${gn}."${named ? ` There's a pause. "${gn}'s middle name is yours."` : ""}`, result, d, [
     { label: "Be there within the hour", sublabel: `${near ? "Not far" : `Travel, ${money(trip)}`} · you don't remember getting dressed`, tone: "good", disabled: c.money < trip,
       run: (cc) => { pay(cc, trip); lv(g, 14); lv(p, 5); gr.time = (gr.time ?? 0) + 4; gr.seen = cc.age; changeStat(cc, "happiness", 8, `Holding ${gn}`); mem(cc, g, "first_held", `You held ${gn} when ${he(g)} was an hour old.`, 2); return `${pn} looked wrecked and radiant and handed ${gn} over without a word. ${gn} weighed nothing. You stood in the corner of the room holding ${him(g)}, and nobody asked you to give ${him(g)} back.`; } },
@@ -481,5 +508,166 @@ registerDecision("gkStories", (c, _w, d) => {
       run: (cc) => { gr.heard = true; lv(g, 5); changeStat(cc, "happiness", 3, `Time with ${gn}`); return `It was a lovely story, and mostly true. ${gn} got an A and a family tree with all the branches in order.`; } },
     { label: "Give them something of yours", sublabel: "A ring, a watch, a bundle of old letters",
       run: (cc) => { gr.heard = true; gr.helped = true; lv(g, 16); changeStat(cc, "happiness", 7, `Passing it on`); mem(cc, g, "heirloom", `You gave ${gn} something that had been in the family for years.`, 3); return `You went to the drawer you never open and came back with the thing wrapped in a handkerchief. ${gn} held it as though it might break, which it very nearly could. "Are you sure?" ${gn} asked. You were.`; } },
+  ]);
+});
+
+
+// ------------------------------------------------------------------ their own lives
+
+/** What a grandchild does with their life once they're grown. It happens whether or not you're watching; the news and the scenes are what reach you. */
+function growUp(c: Character): void {
+  const greats = c.relationships.filter((r) => r.type === "grandchild" && r.alive && ensureGrand(r).great).length;
+  for (const r of grandkidsOf(c)) {
+    const gr = ensureGrand(r);
+    if (gr.great) continue;
+    const a = ageOf(c, r);
+    const n = first(r);
+    const p = parentOfGrand(c, r);
+    if (a === 18 && !gr.path) {
+      const pull = clamp(0.28 + (gr.helped ? 0.22 : 0) + (p && p.job && p.job !== "Between jobs" ? 0.08 : 0) + (c.money > 150000 ? 0.1 : 0), 0.15, 0.75);
+      const roll = random();
+      if (roll < pull) { gr.path = "college"; r.job = "Student"; addNews(c, "milestone", r, `${n} started college.`); }
+      else if (roll < pull + (1 - pull) * 0.45) { gr.path = "trade"; r.job = pick(["Apprentice electrician", "Apprentice plumber", "Carpenter's apprentice", "Trainee mechanic", "Trainee chef"]); addNews(c, "job", r, `${n} started as a ${r.job.toLowerCase()}.`); }
+      else if (roll < pull + (1 - pull) * 0.85) { gr.path = "work"; r.job = pick(["Retail associate", "Barista", "Warehouse worker", "Delivery driver", "Line cook", "Receptionist"]); addNews(c, "job", r, `${n} started working as a ${r.job.toLowerCase()}.`); }
+      else { gr.path = "gap"; r.job = "Between jobs"; addNews(c, "milestone", r, `${n} is taking some time to work out what comes next.`); }
+    }
+    if (gr.path === "college" && a === 22 && r.job === "Student") {
+      r.job = pick(PERSON_JOBS);
+      addNews(c, "job", r, `${n} graduated and started as a ${r.job.toLowerCase()}.`);
+    }
+    if (gr.path === "gap" && a >= 19 && a <= 26 && r.job === "Between jobs" && random() < 0.35) {
+      r.job = pick(PERSON_JOBS);
+      addNews(c, "job", r, `${n} found ${his(r)} feet, and a job as a ${r.job.toLowerCase()}.`);
+    }
+    // love and family, in their own time
+    if (a >= 22 && a <= 36 && !gr.partnered && !r.married && random() < 0.08) {
+      gr.partnered = true;
+      addNews(c, "wedding", r, `${n} has started seeing someone.`);
+    } else if (a >= 24 && a <= 40 && gr.partnered && !r.married && random() < 0.07) {
+      r.married = true;
+      gr.wed = true;
+      addNews(c, "wedding", r, `${n} got engaged.`, true);
+    } else if (a >= 24 && a <= 42 && r.married && !gr.wed && (gr.kids ?? 0) < 3 && greats < 8 && random() < 0.07) {
+      gr.kids = (gr.kids ?? 0) + 1;
+      const gc = addPerson(c, { type: "grandchild", age: 0, lastName: r.name.split(" ").slice(-1)[0], level: 60, fields: { coParent: r.id } });
+      ensureGrand(gc).great = true;
+      welcomeGrandchild(c, gc, r);
+      c.stats.happiness = clamp(c.stats.happiness + 6);
+      addNews(c, "baby", r, `${n} had a baby. You're a great-grandparent!`, true);
+      c.yearLog.push(`${n} had a baby. You're a great-grandparent!`);
+    }
+    // a rough patch: the breakup, the layoff, the thing nobody mentioned
+    if (a >= 20 && a <= 45 && (gr.rough ?? 0) === 0 && random() < 0.018) {
+      gr.rough = 1;
+      addNews(c, "breakup", r, `${n} is having a hard time lately.`);
+    } else if ((gr.rough ?? 0) > 0 && random() < 0.25) {
+      gr.rough = 0;
+    }
+  }
+}
+
+registerDecision("gkWedding", (c, _w, d) => {
+  const g = gkFor(c, d);
+  if (!g) return null;
+  const gr = ensureGrand(g);
+  gr.wed = false;
+  gr.met = true;
+  gm(gr, "wedding");
+  const gn = first(g);
+  const gift = sum(c, 2500);
+  const result = { text: "" };
+  return ask("gkwedding", g, `${gn}'s getting married, and has come to tell you in person. "It's in the spring. I'd like you there, and I'd like you to say something. Not a speech. Just something true."`, result, d, [
+    { label: "Say yes, and write something true", sublabel: "It'll take you a week and three drafts", tone: "good", disabled: frailNow(c) && !nearBy(c, g),
+      run: (cc) => { gr.time = (gr.time ?? 0) + 4; gr.seen = cc.age; lv(g, 14); stressUp(cc, 2); changeStat(cc, "happiness", 7, `${gn}'s wedding`); mem(cc, g, "toast", `You spoke at ${gn}'s wedding.`, 3); return `You stood up with the paper in your hand and then put it down. You said the thing about the first time ${gn} fell asleep on your shoulder, and the last thing you said was, "Look after each other." The room did what rooms do. ${gn} came across the floor to you before the music started.`; } },
+    { label: "Be there, and give them a wedding gift", sublabel: money(gift), disabled: c.money < gift,
+      run: (cc) => { pay(cc, gift); gr.helped = true; lv(g, 9); changeStat(cc, "happiness", 5, `${gn}'s wedding`); return `You danced one dance, badly, with the bride's grandmother, who was worse. ${gn} said the gift was too much, and spent it on a sofa, and sent a photograph.`; } },
+    { label: "Come for the ceremony and leave early", sublabel: "Crowds aren't what they were",
+      run: (cc) => { lv(g, 3); changeStat(cc, "happiness", 2, `${gn}'s wedding`); return `You saw the vows, which were the part you'd come for, and slipped out before the speeches. ${gn} understood. It left a small, quiet gap in the photographs, with your coat on a chair.`; } },
+  ]);
+});
+
+registerDecision("gkMeet", (c, _w, d) => {
+  const g = gkFor(c, d);
+  if (!g) return null;
+  const gr = ensureGrand(g);
+  gr.met = true;
+  const gn = first(g);
+  const result = { text: "" };
+  return ask("gkmeet", g, `${gn} wants you to meet someone. "It's serious. I wouldn't ask otherwise. Come for dinner? And be nice." The last part is the real request.`, result, d, [
+    { label: "Be warm, and ask about them", tone: "good",
+      run: (cc) => { lv(g, 10); gr.trust = (gr.trust ?? 0) + 1; changeStat(cc, "happiness", 4, `Meeting ${gn}'s partner`); return `You asked questions and then listened to the answers, which turned out to be the whole trick. By pudding ${gn}'s partner was laughing at your stories. ${gn} walked you to the car and said, "Thank you for that," with a lot of meaning.`; } },
+    { label: "Tell them an embarrassing story about " + first(g), sublabel: "A grandparent's privilege",
+      run: (cc) => { lv(g, 5); changeStat(cc, "happiness", 5, "A good dinner"); return `The one about the bath and the duck. ${gn} went the colour of the tablecloth. ${gn}'s partner was in tears. It broke every ice in the building and ${gn} has not forgiven you, fully.`; } },
+    { label: "Size them up, and say what you think afterwards", sublabel: "You've got decades of practice at it",
+      run: (cc) => { lv(g, -2); changeStat(cc, "happiness", 1, "Meeting someone new"); return `You had a view and you gave it, kindly and straight. ${gn} said it was noted. A year from now, ${gn} may even agree with parts of it.`; } },
+  ]);
+});
+
+registerDecision("gkBroke", (c, _w, d) => {
+  const g = gkFor(c, d);
+  if (!g) return null;
+  const gr = ensureGrand(g);
+  const gn = first(g);
+  const loan = sum(c, 2500);
+  const result = { text: "" };
+  return ask("gkbroke", g, `${gn} has been out of work for months, and it shows. ${gn} hasn't asked for anything. ${he(g)} doesn't need to. "I'm fine," ${he(g)} says, looking at the table. "Honestly."`, result, d, [
+    { label: "Quietly cover their rent for a while", sublabel: money(loan), tone: "good", disabled: c.money < loan,
+      run: (cc) => { pay(cc, loan); gr.helped = true; lv(g, 12); changeStat(cc, "happiness", 3, `Helping ${gn}`); if (random() < 0.6) { g.job = pick(PERSON_JOBS); addNews(cc, "job", g, `${gn} got a job as a ${g.job.toLowerCase()}.`); } return `You put it into the account without being asked and said nothing about it. ${gn} found out three days later and rang, and didn't say anything for a long time. "I'll pay you back." "I know," you said. You were both lying, kindly.`; } },
+    { label: "Help them look: contacts, a reference, a decent suit", sublabel: "A hand up, not a handout",
+      run: (cc) => { lv(g, 8); gr.time = (gr.time ?? 0) + 2; changeStat(cc, "happiness", 3, `Helping ${gn}`); if (random() < 0.5) { g.job = pick(PERSON_JOBS); addNews(cc, "job", g, `${gn} got a job as a ${g.job.toLowerCase()}.`); } return `You rang three people you hadn't spoken to in years and wrote a reference that was only slightly generous. One of the three said yes. ${gn} wore your suit to the interview, which fitted ${him(g)} better than it ever fitted you.`; } },
+    { label: "Listen, and tell them it'll turn",
+      run: (cc) => { lv(g, 4); changeStat(cc, "happiness", 1, `Listening to ${gn}`); return `You told them about the year you were out of work, and what it taught you, and that it ended. ${gn} nodded and ate the whole plate of food you put in front of ${him(g)}.`; } },
+  ]);
+});
+
+registerDecision("gkTrouble", (c, _w, d) => {
+  const g = gkFor(c, d);
+  if (!g) return null;
+  const gr = ensureGrand(g);
+  const gn = first(g);
+  const clinic = sum(c, 3500);
+  const result = { text: "" };
+  return ask("gktrouble", g, `${gn} has been drinking more than ${he(g)} should, and you're not the only one who's noticed. ${gn} turns up at your door at ten at night, not asking for anything, not saying why.`, result, d, [
+    { label: "Let them in, and let them talk", sublabel: "No fixing, just there", tone: "good",
+      run: (cc) => { gr.rough = 0; gr.trust = (gr.trust ?? 0) + 1; gr.time = (gr.time ?? 0) + 3; lv(g, 13); stressUp(cc, 3); changeStat(cc, "happiness", 2, `${gn} trusts you`); mem(cc, g, "was_there", `${gn} came to you when things were falling apart.`, 3); return `It took until two in the morning to get to the real thing, which wasn't the drink. You made tea nobody drank. When ${gn} finally slept on the sofa you sat up in the chair, in case. In the morning ${gn} said it was the first night in a long time that hadn't felt long.`; } },
+    { label: "Offer to pay for proper help", sublabel: money(clinic), disabled: c.money < clinic,
+      run: (cc) => { pay(cc, clinic); gr.helped = true; gr.rough = 0; lv(g, 9); stressUp(cc, 2); changeStat(cc, "happiness", 2, `Helping ${gn}`); return `${gn} bristled, then took the card with the number on it. It was months before you heard how it was going, and when you did, ${gn} said it in four words, and they were good ones.`; } },
+    { label: `Say it to ${gn}'s parent`, sublabel: "You can't carry this alone",
+      run: (cc) => { gr.trust = Math.max(0, (gr.trust ?? 0) - 1); lv(g, -8); const p = parentOfGrand(cc, g); if (p) lv(p, 4); return `The family dealt with it better than you'd feared. ${gn} was furious for about a year, and then, one day, wasn't.`; } },
+  ]);
+});
+
+registerDecision("gkLaw", (c, _w, d) => {
+  const g = gkFor(c, d);
+  if (!g) return null;
+  const gr = ensureGrand(g);
+  const gn = first(g);
+  const lawyer = sum(c, 4000);
+  const result = { text: "" };
+  return ask("gklaw", g, `The phone goes at four in the morning. It's ${gn}, in a voice you don't know. A fight outside a bar, a charge, a night in a cell. "I didn't know who else to call. Please don't tell Mum."`, result, d, [
+    { label: "Get them a proper lawyer", sublabel: money(lawyer), tone: "good", disabled: c.money < lawyer,
+      run: (cc) => { pay(cc, lawyer); gr.helped = true; lv(g, 11); stressUp(cc, 3); changeStat(cc, "happiness", -1, `${gn} in trouble`); return `It was knocked down to a caution and a fine, and a very long lecture in your car afterwards that you didn't have to give, because ${gn} gave it to ${himself(g)}. You never did tell ${gn}'s parent. You also never forgot being rung at four.`; } },
+    { label: "Drive down, and sit with them", sublabel: "Be there, and no more",
+      run: (cc) => { lv(g, 8); stressUp(cc, 3); gr.time = (gr.time ?? 0) + 2; return `You waited in a plastic chair for five hours and said nothing useful. When ${gn} came out you said, "Breakfast?" and ${gn} cried into a fried egg.`; } },
+    { label: "Say they'll have to face it", sublabel: "They're an adult",
+      run: (cc) => { lv(g, -6); changeStat(cc, "happiness", -2, `Not helping ${gn}`); return `You told ${gn} you loved ${him(g)} and that this one was ${his(g)} to carry. It was the right thing, probably. It didn't feel like it at four in the morning, or for a good while after.`; } },
+  ]);
+});
+const himself = (r: Relationship) => (r.gender === "male" ? "himself" : r.gender === "female" ? "herself" : "themself");
+
+registerDecision("gkBiz", (c, _w, d) => {
+  const g = gkFor(c, d);
+  if (!g) return null;
+  const gr = ensureGrand(g);
+  const gn = first(g);
+  const stake = sum(c, 8000);
+  const result = { text: "" };
+  return ask("gkbiz", g, `${gn} has a plan, and a spreadsheet to go with it. A small business, ${his(g)} own, the thing ${he(g)}'s wanted since ${he(g)} was little. "I'm not asking you for the money. I'm asking what you think."`, result, d, [
+    { label: "Back them with a stake", sublabel: money(stake) + " · you might not see it again", disabled: c.money < stake,
+      run: (cc) => { pay(cc, stake); gr.helped = true; lv(g, 13); changeStat(cc, "happiness", 4, `Backing ${gn}`); const good = random() < 0.5; if (good) { cc.money += Math.round(stake * (1.3 + random() * 1.2)); cc.yearLog.push(`${gn}'s business paid your stake back, with interest.`); return `Two years later ${gn} slid an envelope across the table. It was the stake, plus some, and a card that said "Silent Partner" in a very small font. You kept the card.`; } return `It didn't take. ${gn} closed up with a spreadsheet of what went wrong, and called you before anyone else, to say sorry. You said it was the best money you'd ever spent, and found, to your surprise, that it was.`; } },
+    { label: "Go through the plan with them, line by line", tone: "good", sublabel: "Tough questions, honestly asked",
+      run: (cc) => { lv(g, 10); gr.trust = (gr.trust ?? 0) + 1; gr.time = (gr.time ?? 0) + 2; changeStat(cc, "happiness", 3, `Advising ${gn}`); return `You found three holes and one idea nobody had thought of. ${gn} took notes, as ever. A year on, the business is open, and your idea is on the sign.`; } },
+    { label: "Tell them to wait, and save a bit longer",
+      run: (cc) => { lv(g, 1); changeStat(cc, "happiness", -1, "Dampening a dream"); return `It was sensible. ${gn} said so. ${gn} also looked, for a second, like someone who'd been told to wait before, a lot, by a lot of people.`; } },
   ]);
 });

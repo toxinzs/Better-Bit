@@ -31,7 +31,8 @@ export function heirsOf(c: Character): Heir[] {
   const est = c.estate;
   const kids = c.relationships.filter((r) => r.alive && r.type === "child" && r.status !== "placed");
   // no child left to carry it on: a grown grandchild can
-  const pool = kids.length ? kids : c.relationships.filter((r) => r.alive && r.type === "grandchild" && !r.hidden && ageOf(c, r) >= 18);
+  const grown = c.relationships.filter((r) => r.alive && r.type === "grandchild" && !r.hidden && ageOf(c, r) >= 18);
+  const pool = kids.length ? kids : grown.some((r) => !r.grand?.great) ? grown.filter((r) => !r.grand?.great) : grown;
   return pool
     .map((r) => {
       const line = est?.lines.find((l) => l.name === r.name);

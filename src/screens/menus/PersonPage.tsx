@@ -109,7 +109,7 @@ export function PersonPage({ id }: { id: string }) {
           </View>
           <Text style={styles.name}>{r.name}</Text>
           <Text style={styles.sub}>
-            {r.boss && r.type === "coworker" ? "Your boss" : TYPE_LABEL[r.type] ?? r.type} · {r.alive ? jobLine(c, r) : `died at ${r.diedAge}`}
+            {r.boss && r.type === "coworker" ? "Your boss" : r.type === "grandchild" && r.grand?.great ? "Great-grandchild" : TYPE_LABEL[r.type] ?? r.type} · {r.alive ? jobLine(c, r) : `died at ${r.diedAge}`}
           </Text>
           <View style={styles.tags}>
             <View style={[styles.stamp, { borderColor: tone }]}>

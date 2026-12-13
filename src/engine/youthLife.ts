@@ -247,7 +247,7 @@ scene({ id: "Drinks", min: 14, max: 17, w: (x) => (x.a >= 14 ? 0.9 + x.y.rebel /
     { label: "Leave and ring a parent for a lift", tone: "good", sub: "No questions asked, if it's the truth", run: (x) => { trust(x, 6); lv(x.par, 5); pop(x, -2); return `${parTitle(x)} turned up in pyjamas and a coat and said nothing for the whole drive. At the end, they said, "Thank you for ringing." That was all.`; } },
   ] });
 
-scene({ id: "Pills", min: 16, max: 17, w: (x) => (x.y.rebel >= 40 && x.a >= 16 ? 0.9 : 0), out: true, cool: 3,
+scene({ id: "Pills", min: 16, max: 17, w: (x) => (x.y.rebel >= 40 && x.a >= 16 ? 0.6 + x.y.rebel / 40 : 0), out: true, cool: 3,
   text: () => `At a house party, someone you don't know is passing round something in a small bag. "Just to loosen up." You've no idea what it is.`,
   opts: () => [
     { label: "No, and go home", tone: "good", run: (x) => { kindUp(x, 2); trust(x, 2); return `You walked home in the dark and weren't scared. It was a good decision, and you knew it as you made it.`; } },
@@ -286,7 +286,7 @@ scene({ id: "Fight", min: 12, max: 17, w: (x) => (x.a >= 12 ? 0.8 + x.y.rebel / 
     { label: "Tell them calmly that you're not doing this", run: (x) => { pop(x, 1); kindUp(x, 1); return `It took an enormous effort. It worked, mostly because the other kid hadn't expected it.`; } },
   ] });
 
-scene({ id: "Joyride", min: 16, max: 17, w: (x) => (x.a >= 16 && x.y.rebel >= 50 ? 0.9 : 0), out: true,
+scene({ id: "Joyride", min: 16, max: 17, w: (x) => (x.a >= 16 && x.y.rebel >= 50 ? 0.6 + x.y.rebel / 40 : 0), out: true,
   text: (x) => `${parWord(x)} left the car keys on the side. It's one in the morning, and ${peerName(x)} is texting you.`,
   opts: () => [
     { label: "Take the car", sub: "A really bad idea", run: (x) => { rebelUp(x, 6); hide(x, "joyride", 3, "took the family car at night"); if (random() < 0.22) { x.c.stats.health = clamp(x.c.stats.health - 8); x.c.money -= Math.min(Math.max(0, x.c.money), sum(x.c, 2500)); return `You clipped a wall a mile from home. Nobody was hurt, and the car was a mess. Police, parents, a lot of silence.${punish(x, 3, false)}`; } return `It was glorious for twenty minutes and terrifying for ten. You were back in your bed by three with the key in the same place, and your heart wouldn't slow down until dawn.`; } },

@@ -39,7 +39,7 @@ const SOFT = new Set([
   "amOffer", "pIntro", "pGoalAsk", "pRival", "pScheme", "pGrudge", "rtNudge",
   "ypJudge", "pvKindness", "pvNeighbour", "pvTraining", "rlTip", "ugOffer", "ugRival",
   "eGala", "eOffer", "lgName", "unRut", "unMile", "unMid", "wkBoss", "wkMentor", "wkOffer", "wkReview", "wkRestless",
-  "spHoliday", "spSplurge", "spKeepUp", "spGive", "spCrunch", "hlScreen", "hlAlone", "hlDrive", "hlFarewell", "gkStay", "gkRules", "gkLearn", "gkDay", "gkGrown", "gkStories", "kdGift", "kdAsk", "kdSibling", "kdSit", "kdMeet", "kdQuit", "kdCrush",
+  "spHoliday", "spSplurge", "spKeepUp", "spGive", "spCrunch", "hlScreen", "hlAlone", "hlDrive", "hlFarewell", "gkStay", "gkRules", "gkLearn", "gkDay", "gkGrown", "gkStories", "gkMeet", "gkBroke", "gkBiz", "kdGift", "kdAsk", "kdSibling", "kdSit", "kdMeet", "kdQuit", "kdCrush",
   "slReading", "slHomework", "slPraise", "slMentor", "slBadTeacher", "slTutor", "slBuddy", "slFinals", "slProf", "slMoney",
   "frFlake", "frEnvy", "frReconnect", "frReunion", "frSplit", "frSide", "frCover",
 ]);

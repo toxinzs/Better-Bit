@@ -73,6 +73,7 @@ export const ACHIEVEMENTS: Achievement[] = [
   A("married", "Just married", "Get married", "Love & family", "heart-circle", 12, (c) => c.relationships.some((r) => r.type === "partner" && r.married)),
   A("first-child", "Parent", "Have a child", "Love & family", "happy", 12, (c) => kids(c) >= 1),
   A("big-family", "Full house", "Have three children", "Love & family", "people", 15, (c) => kids(c) >= 3, (c) => [kids(c), 3]),
+  A("greatgrandparent", "Great-Grandparent", "Have a great-grandchild", "Love & family", "flower", 20, (c) => c.relationships.some((r) => r.type === "grandchild" && r.grand?.great)),
   A("grandparent", "Grandparent", "Have a grandchild", "Love & family", "flower", 15, (c) => c.relationships.some((r) => r.type === "grandchild")),
   A("close-friends", "A full address book", "Have five close friends", "Love & family", "chatbubbles", 8, (c) => c.relationships.filter((r) => r.alive && r.type === "friend" && r.level >= 60).length >= 5, (c) => [c.relationships.filter((r) => r.alive && r.type === "friend" && r.level >= 60).length, 5]),
   A("popular", "Everyone's friend", "Reach 85 popularity at school", "Love & family", "megaphone", 5, (c) => (c.popularity ?? 0) >= 85),

@@ -74,6 +74,50 @@ for (let i = 0; i < N; i++) {
   for (let y = 0; y < 8 && !seen; y++) { const res = ageUp(c, w); let ev = res.pendingEvent ?? nextDecisionEvent(c, w), gg = 0; while (ev && gg++ < 6) { if (String(ev.id).startsWith("gkorphan")) { seen = true; const before = g.level; resolveEvent(c, w, ev, 0); console.log(`orphan scene seen, bond ${before} -> ${g.level}`); break; } const o = (ev.choices ?? []).findIndex((x) => !x.disabled); ev = o >= 0 ? resolveEvent(c, w, ev, o) : null; } }
   if (!seen) { console.log("ORPHAN SCENE NEVER CAME"); S.fails++; }
 }
+// grown grandchildren have lives of their own, and the line goes on to great-grandchildren
+{
+  const L = { lives: 0, great: 0, withGreat: 0, paths: {}, jobs: 0, partnered: 0, married: 0, weddings: 0, scenes: {}, rough: 0, minGreatAge: 99 };
+  const M = Math.min(N, 80);
+  for (let i = 0; i < M; i++) {
+    const c = createCharacter("P", "Test", i % 2 ? "female" : "male", "us"); const w = createInitialWorldState();
+    c.age = 62; c.money = 400000; c.yearLog = [];
+    const m = newPerson(c, { type: "partner", age: 62 }); m.level = 70; m.married = true; c.relationships.push(m);
+    const k = newPerson(c, { type: "child", age: 36 }); k.level = 70; k.coParent = m.id; k.married = true; k.kid = { smarts: 50, discipline: 50, resent: 0, partnered: true, home: "away", path: "work", grandKids: 4 }; c.relationships.push(k);
+    for (const a of [16, 17, 19, 21]) { const g = newPerson(c, { type: "grandchild", age: a }); g.level = 60; g.coParent = k.id; c.relationships.push(g); }
+    L.lives++;
+    try {
+      for (let y = 0; y < 34 && c.alive; y++) {
+        const res = ageUp(c, w); if (!c.alive) break;
+        const before = c.relationships.filter((r) => r.type === "grandchild" && r.grand?.great).length;
+        let ev = res.pendingEvent ?? nextDecisionEvent(c, w), gg = 0;
+        while (ev && gg++ < 12) {
+          const kd = String(ev.id).split("-")[0]; if (kd.startsWith("gk")) L.scenes[kd] = (L.scenes[kd] ?? 0) + 1;
+          const t0 = ev.text?.(c, w); if (bad(t0)) { S.bad++; console.log("BAD TEXT", ev.id, t0); }
+          const o = (ev.choices ?? []).map((ch, idx) => ({ ch, idx })).filter((x) => !x.ch.disabled); if (!o.length) break;
+          const pk = o.find((x) => x.ch.tone === "good") ?? o[0];
+          const nx = resolveEvent(c, w, ev, pk.idx); const t = pk.ch.resultText?.(c, w); if (bad(t)) { S.bad++; console.log("BAD RESULT", ev.id, t); }
+          ev = nx ?? nextDecisionEvent(c, w);
+        }
+        for (const g of c.relationships.filter((r) => r.type === "grandchild" && r.alive && r.grand?.great)) L.minGreatAge = Math.min(L.minGreatAge, ageOf(c, g));
+        for (const l of c.yearLog) if (bad(l)) { S.bad++; console.log("BAD LOG", l); }
+        c.notices = [];
+        const b = []; chk(c, "c", b); if (b.length) throw new Error("NaN at " + b[0]);
+        const gkAll = grandkidsOf(c);
+        for (const g of gkAll) { const n = grandNotes(c, g); const l = grandLine(c, g); if (bad(n.join(" ")) || bad(l)) { S.bad++; console.log("BAD NOTE", n, l); } }
+        void before;
+      }
+      const all = c.relationships.filter((r) => r.type === "grandchild");
+      const gr = all.filter((r) => r.grand?.great);
+      L.great += gr.length; if (gr.length) L.withGreat++;
+      for (const g of all.filter((r) => !r.grand?.great && ageOf(c, r) >= 19)) { const p = g.grand?.path; if (p) L.paths[p] = (L.paths[p] ?? 0) + 1; if (g.job) L.jobs++; if (g.grand?.partnered) L.partnered++; if (g.married) L.married++; if (g.grand?.rough) L.rough++; }
+    } catch (e) { S.exceptions++; if (S.exceptions < 4) console.log("THROW", e.message, (e.stack ?? "").split("\n").slice(1, 5).join(" | ")); }
+  }
+  console.log(`grown grandchildren: ${L.lives} lives, ${L.great} great-grandchildren in ${L.withGreat} lives, paths ${JSON.stringify(L.paths)}, with jobs ${L.jobs}, partnered ${L.partnered}, married ${L.married}`);
+  console.log("grown scenes:", JSON.stringify(L.scenes));
+  for (const kd of ["gkwedding", "gkmeet", "gkbroke", "gktrouble", "gklaw", "gkbiz", "gkborn"]) if (!L.scenes[kd]) { console.log("NEVER SEEN:", kd); if (kd !== "gklaw" && kd !== "gkbiz") S.fails++; }
+  if (L.great === 0) { console.log("NO GREAT-GRANDCHILDREN EVER"); S.fails++; }
+  if (L.minGreatAge > 0 && L.great) { console.log("great-grandchild min age seen", L.minGreatAge); }
+}
 for (const k of ["passive", "attentive"]) { const r = R[k]; console.log(`${k}: ${r.n} lives, ${r.withGk} with living grandchildren at the end, ${(r.born / r.n).toFixed(1)} grandchildren born per life, median bond ${med(r.bond)}`); }
 console.log("scenes:", JSON.stringify(S.kinds));
 console.log(`bad text ${S.bad}, exceptions ${S.exceptions}`);

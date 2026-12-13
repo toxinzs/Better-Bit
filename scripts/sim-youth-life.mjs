@@ -55,5 +55,29 @@ chk(labelled / Math.max(1, lives) > 0.9, "most lives get a label by 18");
 chk(total >= 6 && total <= 20, "6-20 youth scenes in a childhood");
 chk(Object.keys(seen).length >= 18, "at least 18 distinct scenes seen");
 chk(!ages.ylPills || Math.min(...ages.ylPills) >= 16, "pills 16+");
+
+// reachability: the rare scenes do fire when the life is in the state that calls for them
+{
+  const want = { ylLow: (c) => { c.stats.happiness = 22; c.stress = 80; }, ylCross: (c) => { c.youth.rebel = 90; c.youth.kind = 20; }, ylForged: (c) => { c.gpa = 1.6; },
+    ylJunior: (c) => { c.youth.kind = 85; }, ylPills: (c) => { c.youth.rebel = 85; c.youth.kind = 70; }, ylJoyride: (c) => { c.youth.rebel = 85; c.youth.kind = 70; }, ylHonour: (c) => { c.youth.good = 9; c.youth.kind = 80; } };
+  const hit = {};
+  for (const [k, prep] of Object.entries(want)) {
+    let got = 0;
+    for (let i = 0; i < 120 && got === 0; i++) {
+      const c = createCharacter("R", "Test", "male", "us"); const w = createInitialWorldState();
+      while (c.age < 14 && c.alive) { const r = ageUp(c, w); c.notices = []; let e = r.pendingEvent, g = 0; while (e && g++ < 30) { const o = (e.choices ?? []).map((ch, idx) => ({ ch, idx })).filter((x) => !x.ch.disabled); if (!o.length) break; e = resolveEvent(c, w, e, o[0].idx); } }
+      if (!c.alive) continue;
+      for (let y = 0; y < 4 && c.alive && got === 0 && c.age < 18; y++) {
+        c.youth ??= { rebel: 28, kind: 50, trust: 72, secrets: [], beats: [] }; prep(c); c.youth.beats = c.youth.beats.filter((b) => !b.startsWith(k.slice(2) + "@"));
+        const r = ageUp(c, w); c.notices = [];
+        let e = r.pendingEvent, g = 0;
+        while (e && g++ < 30) { if (String(e.id).replace(/-[a-z0-9]{6,}$/, "").toLowerCase() === k.toLowerCase()) got++; const o = (e.choices ?? []).map((ch, idx) => ({ ch, idx })).filter((x) => !x.ch.disabled); if (!o.length) break; e = resolveEvent(c, w, e, o[0].idx); }
+      }
+    }
+    hit[k] = got;
+  }
+  console.log("reachable when called for:", JSON.stringify(hit));
+  for (const [k, v] of Object.entries(hit)) { if (!v) { fails++; console.log("FAIL", k, "never fires even when the life calls for it"); } }
+}
 console.log(fails ? `FAILED ${fails}` : "sim-youth-life: OK");
 process.exit(fails ? 1 : 0);

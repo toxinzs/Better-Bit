@@ -108,7 +108,7 @@ export default function PeopleTab({ group }: { group: string }) {
                 <View style={styles.personBody}>
                   <Text style={styles.personName} numberOfLines={1}>{r.name}</Text>
                   <Text style={styles.subline}>
-                    {(RELATION_META[r.type]?.label ?? r.type)} · died at {r.diedAge}
+                    {(r.type === "grandchild" && r.grand?.great ? "Great-grandchild" : (RELATION_META[r.type]?.label ?? r.type))} · died at {r.diedAge}
                     {r.causeOfDeath ? ` · ${r.causeOfDeath}` : ""}
                   </Text>
                 </View>

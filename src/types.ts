@@ -114,7 +114,7 @@ export type Relationship = {
   // a child of yours: hidden growth values that shape how they turn out
   care?: ParentCare; // alpha.26: a mother or father who needs looking after
   // alpha.30: a grandchild (engine/grandkids.ts): how much of you they get, and what's passed between you
-  grand?: { time?: number; beats?: string[]; spoil?: number; trust?: number; skill?: string; helped?: boolean; heard?: boolean; seen?: number };
+  grand?: { time?: number; beats?: string[]; spoil?: number; trust?: number; skill?: string; helped?: boolean; heard?: boolean; seen?: number; great?: boolean; partnered?: boolean; kids?: number; rough?: number; path?: "college" | "work" | "trade" | "gap"; met?: boolean; wed?: boolean; helpedYr?: number };
   kid?: {
     smarts: number;
     discipline: number;

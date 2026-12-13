@@ -33,7 +33,7 @@ function roleWord(r: Relationship): string {
   if (r.type === "father") return "Dad";
   if (r.type === "sibling") return r.gender === "female" ? "Sister" : r.gender === "male" ? "Brother" : "Sibling";
   if (r.type === "child") return "Child";
-  if (r.type === "grandchild") return "Grandchild";
+  if (r.type === "grandchild") return r.grand?.great ? "Great-grandchild" : "Grandchild";
   if (r.type === "friend") return "Friend";
   return r.type[0].toUpperCase() + r.type.slice(1);
 }

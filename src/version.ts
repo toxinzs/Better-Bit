@@ -2,7 +2,7 @@
 // Core Update or DLC pack landing, major for something that changes the
 // game in a fundamental way. Add a matching CHANGELOG entry (newest first)
 // whenever the version bumps - that's what WhatsNewModal reads from.
-export const APP_VERSION = "3.0.0-alpha.35";
+export const APP_VERSION = "3.0.0-alpha.36";
 
 export type ChangelogEntry = {
   version: string;
@@ -11,6 +11,17 @@ export type ChangelogEntry = {
 };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "3.0.0-alpha.36",
+    title: "Their Own Lives",
+    highlights: [
+      "Grandchildren grow up. At eighteen each one picks a road: college, a trade, a job, or a year to find out. They graduate, find work, lose it, find partners, get engaged, and some of them have children of their own.",
+      "That means great-grandchildren. If you live long enough to hold one, there's a scene for it, a new achievement, and they're part of the family tree.",
+      "New moments with your grown grandchildren: the wedding and the toast, meeting the person they love, a lean stretch out of work, a bad patch with the drink, the four a.m. call from a police station, and the business plan with a spreadsheet.",
+      "A day together now works for grown grandchildren too (a lunch, a walk), and their profile shows what they do and how they're doing.",
+      "Older teens are a little more likely to hit the rare reckless moments (the pills, the joyride) when they've been heading that way for years.",
+    ],
+  },
   {
     version: "3.0.0-alpha.35",
     title: "No Way Back",
