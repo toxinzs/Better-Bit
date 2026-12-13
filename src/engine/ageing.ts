@@ -13,7 +13,7 @@ import { getRegion } from "../data/regions";
 import { medicalBill, playerConditionDef, treatCondition, treatmentCost } from "./health";
 import { personaOf } from "./persona";
 import { kidsOf, ensureKid } from "./kidLife";
-import { hostedAway } from "./careState";
+import { addUpkeep as addPart } from "./careState";
 
 // Growing old, as a life and not a number. Your body keeps a margin (frailty) that shrinks with age, illness and
 // neglect; long illnesses have stages; a fall, a diagnosis or a bad winter is the day the question changes from
@@ -167,7 +167,6 @@ export function ageingYear(c: Character, _w: WorldState): void {
   const care = careCost(c);
   const bill = meds + care;
   if (bill > 0) {
-    const b = c.budget && c.budget.age === c.age ? c.budget : (c.budget = { age: c.age, income: 0, tax: 0, rent: 0, living: 0, upkeep: 0 });
     let owed = bill;
     if (c.money < owed && c.retirement && c.retirement.balance > 0 && c.age >= 55) {
       const draw = Math.min(c.retirement.balance, owed - Math.max(0, c.money));
@@ -182,7 +181,9 @@ export function ageingYear(c: Character, _w: WorldState): void {
       a.living = "own"; owed = meds; c.yearLog.push("You couldn't keep paying for help at home, and it stopped.");
     }
     c.money -= owed;
-    b.upkeep += owed;
+    const medPart = Math.min(owed, meds);
+    addPart(c, "medicines", medPart);
+    addPart(c, "care", owed - medPart);
   }
 
   // ---- how the place you live shapes the year
@@ -305,10 +306,7 @@ function parentsYear(c: Character): void {
     }
   }
 }
-function addUpkeep(c: Character, n: number): void {
-  const b = c.budget && c.budget.age === c.age ? c.budget : (c.budget = { age: c.age, income: 0, tax: 0, rent: 0, living: 0, upkeep: 0 });
-  b.upkeep += n;
-}
+const addUpkeep = (c: Character, n: number): void => addPart(c, "care", n);
 /** A parent in need, who hasn't been talked about for a while. Queued from the year tick below. */
 export function parentToDiscuss(c: Character): Relationship | undefined {
   return c.relationships.find((r) => r.alive && (r.type === "mother" || r.type === "father") && r.care && r.care.where === "own" && parentNeed(c, r) >= 58 && (r.care.asked === undefined || c.age - r.care.asked >= 3) && r.level >= 20 && r.status !== "estranged");

@@ -2,7 +2,7 @@
 // Core Update or DLC pack landing, major for something that changes the
 // game in a fundamental way. Add a matching CHANGELOG entry (newest first)
 // whenever the version bumps - that's what WhatsNewModal reads from.
-export const APP_VERSION = "3.0.0-alpha.27";
+export const APP_VERSION = "3.0.0-alpha.28";
 
 export type ChangelogEntry = {
   version: string;
@@ -11,6 +11,17 @@ export type ChangelogEntry = {
 };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "3.0.0-alpha.28",
+    title: "Where the Money Goes",
+    highlights: [
+      "Money piled up with nothing to spend it on. You now spend on yourself every year, and what you spend depends on what you earn, how you live and what kind of spender you are.",
+      "You have a spending habit, from saver to spender, drawn from who you are and moved by what you do. The Budget screen shows it, and shows what you spent on yourself next to rent, living costs and tax.",
+      "Five new moments: a holiday, a splurge, keeping up with the people around you, a friend or relative who needs help with money, and a crunch when the cushion runs thin. They come at most one a year and can land in any chapter.",
+      "The Budget breakdown finally names its costs: kids, car, care, medicines and home are separate lines instead of all being called property tax.",
+      "Savers end up much richer at sixty than spenders, and spenders are happier along the way.",
+    ],
+  },
   {
     version: "3.0.0-alpha.27",
     title: "A Longer Life",

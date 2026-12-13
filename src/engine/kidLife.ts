@@ -11,6 +11,7 @@ import { addNews } from "./relatives";
 import { partnerNow, ensureUnion, addIssue, apart } from "./union";
 import { fullTime, weeklyHours } from "./workplace";
 import { first, sum } from "./friends";
+import { addUpkeep } from "./careState";
 
 // Children as people. A child of yours has a nature (read off their id, so it never changes), a gift,
 // and a year-by-year inner life: how seen they feel by you, how they're doing, how school and their
@@ -295,8 +296,7 @@ export function tickChildren(c: Character): KidTrigger[] {
     // two people in the house split it; a lone parent carries all of it
     if (c.relationships.some((x) => x.type === "partner" && x.alive && !x.hidden)) cost = Math.round(cost * 0.6);
     c.money -= cost;
-    const b = c.budget && c.budget.age === c.age ? c.budget : (c.budget = { age: c.age, income: 0, tax: 0, rent: 0, living: 0, upkeep: 0 });
-    b.upkeep += cost;
+    addUpkeep(c, "kids", cost);
   }
   return out;
 }

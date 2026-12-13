@@ -1,3 +1,4 @@
+import { ensureSpending, habitWord, spendRate } from "../../engine/spending";
 import React from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -300,7 +301,7 @@ export function BudgetMenu() {
   const res = character.residence!;
   const rentNow = res.housing === "rent" ? res.rent ?? 0 : 0;
   const livingNow = Math.round(livingCost(character) * livingShare(character));
-  const net = b ? b.income - b.rent - b.living - b.upkeep : 0;
+  const net = b ? b.income - b.rent - b.living - b.upkeep - (b.lifestyle ?? 0) : 0;
   return (
     <MenuScreen title="Budget & lifestyle" icon="wallet" color={colors.primary}>
       <Card>
@@ -311,13 +312,26 @@ export function BudgetMenu() {
             {b.tax > 0 && <Line label={`(already after ${money(b.tax)} tax)`} value="" muted />}
             {b.rent > 0 && <Line label="Rent" value={`-${money(b.rent)}`} />}
             <Line label="Food, bills & getting around" value={`-${money(b.living)}`} />
-            {b.upkeep > 0 && <Line label="Property tax & upkeep" value={`-${money(b.upkeep)}`} />}
+            {PART_LABELS.map(([k, label]) => ((b.parts?.[k] ?? 0) > 0 ? <Line key={k} label={label} value={`-${money(b.parts![k])}`} /> : null))}
+            {b.upkeep > Object.values(b.parts ?? {}).reduce((t, n) => t + n, 0) && <Line label="Other upkeep" value={`-${money(b.upkeep - Object.values(b.parts ?? {}).reduce((t, n) => t + n, 0))}`} />}
+            {(b.lifestyle ?? 0) > 0 && <Line label="What you spent on yourself" value={`-${money(b.lifestyle ?? 0)}`} />}
             <Line label="Left over" value={money(net)} good={net >= 0} bad={net < 0} bold />
           </>
         ) : (
           <Text style={ms.note}>Nothing recorded yet - the first full year will show here.</Text>
         )}
       </Card>
+      {character.age >= 18 && (() => {
+        const sp = ensureSpending(character);
+        return (
+          <Card>
+            <Text style={ms.subheading}>How you spend</Text>
+            <Line label="Your habit" value={habitWord(sp.habit)} />
+            <Line label="Share of what's left that you spend" value={`${Math.round(spendRate(character) * 100)}%`} />
+            <Text style={[ms.note, { marginTop: spacing.xs }]}>What you earn, less the bills, is yours to spend or keep. A holiday, something you've wanted and a good year all do you some good; a lean cushion with a free hand is how a good income still feels tight.</Text>
+          </Card>
+        );
+      })()}
       <Card>
         <Text style={ms.subheading}>This year, at today's prices</Text>
         <Line label={housingSummary(character)} value={rentNow > 0 ? `-${money(rentNow)}` : res.housing === "own" ? "mortgage" : "-"} />
@@ -347,6 +361,8 @@ export function BudgetMenu() {
     </MenuScreen>
   );
 }
+
+const PART_LABELS: [string, string][] = [["home", "Property tax & upkeep"], ["kids", "Raising your kids"], ["car", "Car insurance & parking"], ["care", "Care"], ["medicines", "Medicines"]];
 
 function Line({ label, value, good, bad, muted, bold }: { label: string; value: string; good?: boolean; bad?: boolean; muted?: boolean; bold?: boolean }) {
   return (

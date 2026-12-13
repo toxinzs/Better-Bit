@@ -1,5 +1,5 @@
 import { hostedAway, livingCover } from "./careState";
-import { Character, Lifestyle, RentKey, Residence } from "../types";
+import { Budget, Character, Lifestyle, RentKey, Residence } from "../types";
 import { tapFund } from "./finance";
 import { CITIES, City, citiesFor, cityByKey, defaultCityFor, CITY_BIRTH_WEIGHT } from "../data/cities";
 import { LIFESTYLES, RENT_BASE, RENT_OPTIONS, lifestyleDef, rentOption } from "../data/housing";
@@ -99,12 +99,13 @@ export function tickLocation(c: Character): void {
   const res = c.residence!;
   const city = cityOf(c);
   const region = getRegion(c.originRegion);
-  const budget = { age: c.age, income: 0, tax: 0, rent: 0, living: 0, upkeep: 0 };
+  const budget: Budget = { age: c.age, income: 0, tax: 0, rent: 0, living: 0, upkeep: 0 };
   const carried = c.budget && c.budget.age === c.age ? c.budget : null;
   if (carried) {
     budget.income = carried.income;
     budget.tax = carried.tax;
     budget.upkeep = carried.upkeep; // what kids, medicines and care already cost this year
+    if (carried.parts) budget.parts = { ...carried.parts };
   }
 
   // family home: it ends when the parents are gone, and a grown-up with a wage moves on
@@ -130,6 +131,7 @@ export function tickLocation(c: Character): void {
     const upkeep = Math.round(c.home.value * 0.006);
     c.money -= tax + upkeep;
     budget.upkeep += tax + upkeep;
+    (budget.parts ??= {}).home = ((budget.parts ?? {}).home ?? 0) + tax + upkeep;
     if (res.housing !== "own") res.housing = "own";
   } else if (res.housing === "own") {
     res.housing = c.age >= 18 && !parentsAlive(c) ? "rent" : "family";

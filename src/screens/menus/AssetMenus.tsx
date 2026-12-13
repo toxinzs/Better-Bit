@@ -52,7 +52,7 @@ export function AssetsHub() {
   const hist = character.wealthHistory ?? [];
   const change = hist.length >= 2 ? netWorth - hist[hist.length - 2].nw : null;
   const b = character.budget;
-  const spent = b ? b.rent + b.living + b.upkeep + (b.other ?? 0) : 0;
+  const spent = b ? b.rent + b.living + b.upkeep + (b.other ?? 0) + (b.lifestyle ?? 0) : 0;
   const left = b ? b.income - spent : 0;
 
   return (

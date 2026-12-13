@@ -684,7 +684,20 @@ export type Immigration = { status: ResidencyStatus; since: number; expires?: nu
 export type VisaApplication = { dest: RegionKey; route: VisaRoute; filed: number; decides: number; city: string; fee: number };
 
 // what last year's money did, for the Budget screen
-export type Budget = { age: number; income: number; tax: number; rent: number; living: number; upkeep: number; other?: number };
+export type Budget = {
+  age: number; income: number; tax: number; rent: number; living: number; upkeep: number; other?: number;
+  parts?: Record<string, number>; // what upkeep is made of: home, kids, car, care, medicines (engine/careState.ts addUpkeep)
+  lifestyle?: number; // discretionary spending this year (engine/spending.ts); flexible, so not counted as a fixed cost
+};
+
+// ---- how you spend what's left (engine/spending.ts) ----
+export type Spending = {
+  habit: number; // 0 (saver) .. 100 (spender): a leaning that your own choices move
+  holiday?: number; // age of your last holiday
+  qAge?: number; // age of the last spending scene (one a year)
+  beats?: string[];
+  spent?: number; // last year's discretionary spend, for the budget screen
+};
 
 
 // ---- fame & social media (v2.9) ----
@@ -960,6 +973,7 @@ export type Character = {
   workYears?: number; // years spent in any job - experience for interviews
   work?: WorkLife; // alpha.21: reputation, burnout, the story of the career
   circle?: Social; // alpha.22: the circle, loneliness, the scenes friends bring
+  spending?: Spending; // alpha.28: how you spend what's left
   ageing?: Ageing; // alpha.26: frailty, where you live in old age, who looks after you
   parenting?: Parenting; // alpha.25: what kind of parent you are, from what you actually do
   gigRep?: number; // 0-100, how well known you are for odd jobs

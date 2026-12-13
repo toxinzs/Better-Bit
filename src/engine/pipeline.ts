@@ -17,6 +17,7 @@
 
 import { kidYear } from "./kidLife";
 import { ageingYear } from "./ageing";
+import { spendingYear } from "./spending";
 import type { Character, WorldState } from "../types";
 import { clamp, randomInt } from "./util";
 import { datingTick } from "./dating";
@@ -297,6 +298,7 @@ export const PIPELINE: Step[] = [
   s("economy", "car", (c) => tickCar(c)),
   s("economy", "rentals", tickRentals),
   s("economy", "location", (c) => tickLocation(c)),
+  s("economy", "spending", (c) => spendingYear(c)),
   s("economy", "housing", (c) => tickHousing(c)),
   s("economy", "savings", tickSavings),
   s("economy", "debt", (c) => tickDebt(c)),

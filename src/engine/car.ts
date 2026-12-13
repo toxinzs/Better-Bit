@@ -1,3 +1,4 @@
+import { addUpkeep } from "./careState";
 import { Character, EventChoice, LifeEvent } from "../types";
 import { registerDecision, queueDecision, finishDecision } from "./decisionQueue";
 import { changeStat } from "./stats";
@@ -80,8 +81,7 @@ export function tickCar(c: Character): void {
   const park = parkingCost(c);
   if (ins + park > 0) {
     c.money -= ins + park;
-    const b = c.budget && c.budget.age === c.age ? c.budget : (c.budget = { age: c.age, income: 0, tax: 0, rent: 0, living: 0, upkeep: 0 });
-    b.upkeep += ins + park;
+    addUpkeep(c, "car", ins + park);
     c.yearLog.push(`Insurance${park ? " and parking" : ""} for your ${car.name} came to ${money(ins + park)}.`);
   }
   const comfort = CAR_COMFORT[car.name] ?? 0;
