@@ -119,6 +119,23 @@ export type Relationship = {
     path?: "college" | "work" | "gap"; // what they did at 18
     partnered?: boolean;
     grandKids?: number;
+    // ---- alpha.25: a child as a person (engine/kidLife.ts) ----
+    mood?: number; // 0-100 how they're doing underneath
+    seen?: number; // 0-100 how much they feel you see them
+    school?: number; // 0-100 how school is going
+    friends?: number; // 0-100 their own social life
+    gift?: KidGift; // what they're naturally drawn to (read off their id, so it never changes)
+    fed?: boolean; // you backed it (lessons, a team)
+    edge?: number; // 0-100 how close to trouble they run
+    time?: number; // points of real time you gave them this year (resets each birthday)
+    care?: "family" | "daycare" | "nanny"; // who looks after them while you work (under 6)
+    home?: "home" | "away" | "back"; // an adult child: where they live
+    rift?: number; // years the bond has been very low
+    chosen?: "college" | "work" | "gap" | "gift"; // the road they said they wanted at 17
+    low?: number; // years they've been low
+    told?: boolean; // they've told you something about who they are
+    met?: boolean; // you've met the person they're seeing
+    beats?: string[];
   };
   treated?: boolean; // their serious illness is being treated (lowers their mortality)
   lowYears?: number; // consecutive years the bond has been very low
@@ -155,6 +172,14 @@ export type Pal = {
   beats?: string[]; // one-off scenes already played with them ("wedding", "baby"...)
   last?: number; // age of the last real scene together
 };
+export type KidGift = "music" | "sport" | "art" | "science" | "words" | "making";
+export type Parenting = {
+  warm: number; // 0-100: how much they get from you that isn't rules
+  firm: number; // 0-100: how much structure they get
+  qAge?: number; // age at which this year's kid scene was queued
+  beats?: string[];
+};
+
 export type Social = {
   best?: string; // relationship id of your best friend
   bestSince?: number;
@@ -908,6 +933,7 @@ export type Character = {
   workYears?: number; // years spent in any job - experience for interviews
   work?: WorkLife; // alpha.21: reputation, burnout, the story of the career
   circle?: Social; // alpha.22: the circle, loneliness, the scenes friends bring
+  parenting?: Parenting; // alpha.25: what kind of parent you are, from what you actually do
   gigRep?: number; // 0-100, how well known you are for odd jobs
   gigsThisYear?: number;
   appsThisYear?: number; // job applications made this year (capped)

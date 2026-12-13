@@ -4,6 +4,7 @@ import { Venue, MINOR_VENUES, ADULT_VENUES, MINOR_DATE_VENUES, PARTY_VENUES, SLE
 import { MIN_AGE_CONVERSATION } from "./lifeStage";
 import { romanceAllowed } from "./romanceRules";
 import { buildDisciplineEvent, helpHomework, kidLock, payForCollege, playWith, pressure, readStory } from "./kids";
+import { cheerKid, dayOut, talkKid } from "./kidLife";
 import {
   adjustSanity, buildArgueEvent, buildStalkEvent, bumpHarass, canAskBack, askBack as doAskBack, exCall as doExCall,
   exText as doExText, isViolation, orderLock, violationArrest,
@@ -37,7 +38,7 @@ export type ActionKey =
   | "holdHands" | "firstKiss" | "askOut" | "breakUp" | "leaveFlowers" | "remember"
   | "makeLove" | "writeLetter" | "visitChild"
   | "exText" | "exCall" | "argue" | "stalk" | "askBack" | "bootyCall" | "block" | "unblock"
-  | "playWith" | "readStory" | "helpHomework" | "discipline" | "payCollege"
+  | "playWith" | "readStory" | "helpHomework" | "discipline" | "payCollege" | "talkKid" | "cheerKid" | "dayOut"
   | "pushJob" | "pushCollege" | "pushSettle" | "pushMarriage"
   | "askLife" | "confide" | "reminisce" | "apologise"
   | "makeMove" | "confess" | AffairKey | UnionKey | "propose" | "askExclusive" | "endCourt" | "askAdvice" | "doFavor" | "askFavor" | "hobbyTogether" | "counselling" | "checkIn";
@@ -60,13 +61,13 @@ const CAPS: Record<ActionKey, number> = {
   holdHands: 1, firstKiss: 1, askOut: 1, breakUp: 1, leaveFlowers: 1, remember: 1,
   makeLove: 3, writeLetter: 2, visitChild: 1,
   exText: 3, exCall: 2, argue: 2, stalk: 2, askBack: 1, bootyCall: 2, block: 1, unblock: 1,
-  playWith: 3, readStory: 2, helpHomework: 2, discipline: 2, payCollege: 1, pushJob: 1, pushCollege: 1, pushSettle: 1, pushMarriage: 1,
+  playWith: 3, readStory: 2, helpHomework: 2, discipline: 2, payCollege: 1, talkKid: 2, cheerKid: 2, dayOut: 1, pushJob: 1, pushCollege: 1, pushSettle: 1, pushMarriage: 1,
   askLife: 2, confide: 1, reminisce: 1, apologise: 1,
   makeMove: 2, confess: 1, ...AFFAIR_CAPS, ...UNION_CAPS, propose: 1, askExclusive: 1, endCourt: 1, askAdvice: 2, doFavor: 2, askFavor: 1, hobbyTogether: 2, counselling: 1, checkIn: 2,
 };
 
 const KID_KEYS: ActionKey[] = [
-  "playWith", "readStory", "helpHomework", "discipline", "payCollege", "pushJob", "pushCollege", "pushSettle", "pushMarriage",
+  "playWith", "readStory", "helpHomework", "discipline", "payCollege", "talkKid", "cheerKid", "dayOut", "pushJob", "pushCollege", "pushSettle", "pushMarriage",
 ];
 
 const EX_ONLY: ActionKey[] = ["exText", "exCall", "argue", "stalk", "askBack", "bootyCall", "block", "unblock"];
@@ -74,7 +75,7 @@ const EX_ONLY: ActionKey[] = ["exText", "exCall", "argue", "stalk", "askBack", "
 const CONTACT_KEYS: ActionKey[] = [
   "talk", "spendTime", "goOut", "party", "sleepover", "gift", "giveMoney", "askMoney", "makeLove", "holdHands", "firstKiss",
   "askOut", "askExclusive", "endCourt", "propose", "makeMove", "confess", "meetSecret", "sneakDate", "textThem", "coverTracks", "affairTalk", "endAffair", "stateOfUs", "getaway", "askSpace", "comeHome", "renewVows", "exText", "exCall", "argue", "stalk", "askBack", "bootyCall",
-  "playWith", "readStory", "helpHomework", "discipline", "payCollege", "pushJob", "pushCollege", "pushSettle", "pushMarriage",
+  "playWith", "readStory", "helpHomework", "discipline", "payCollege", "talkKid", "cheerKid", "dayOut", "pushJob", "pushCollege", "pushSettle", "pushMarriage",
   "askLife", "confide", "reminisce", "apologise",
   "askAdvice", "doFavor", "askFavor", "hobbyTogether", "counselling", "checkIn",
 ];
@@ -384,6 +385,9 @@ const META: Record<ActionKey, { label: string; icon: string; cat: ActionCategory
   helpHomework: { label: "Help with Homework", icon: "pencil", cat: "Parenting" },
   discipline: { label: "Discipline", icon: "hand-left", cat: "Parenting" },
   payCollege: { label: "Pay for College", icon: "school", cat: "Parenting" },
+  talkKid: { label: "Ask About Their Day", icon: "chatbubbles", cat: "Parenting" },
+  cheerKid: { label: "Be There for Their Thing", icon: "ribbon", cat: "Parenting" },
+  dayOut: { label: "A Day Out", icon: "sunny", cat: "Parenting" },
   pushJob: { label: "Push Them to Get a Job", icon: "briefcase", cat: "Parenting" },
   pushCollege: { label: "Encourage College", icon: "school", cat: "Parenting" },
   pushSettle: { label: "Nudge Them to Settle Down", icon: "heart-half", cat: "Parenting" },
@@ -406,7 +410,7 @@ const ORDER: ActionKey[] = [
   "talk", "spendTime", "goOut", "party", "sleepover", "gift", "giveMoney", "askMoney",
   "exText", "exCall", "askOut", "askExclusive", "propose", "makeMove", "confess", "meetSecret", "sneakDate", "textThem", "coverTracks", "affairTalk", "endAffair", "stateOfUs", "getaway", "askSpace", "comeHome", "renewVows", "holdHands", "firstKiss", "makeLove", "askBack", "bootyCall",
   "writeLetter", "visitChild", "argue", "stalk", "block", "unblock",
-  "playWith", "readStory", "helpHomework", "discipline", "payCollege", "pushJob", "pushCollege", "pushSettle", "pushMarriage",
+  "playWith", "readStory", "helpHomework", "discipline", "payCollege", "talkKid", "cheerKid", "dayOut", "pushJob", "pushCollege", "pushSettle", "pushMarriage",
   "askLife", "confide", "reminisce", "apologise",
   "askAdvice", "doFavor", "askFavor", "hobbyTogether", "checkIn", "counselling",
   "endCourt", "breakUp",
@@ -702,6 +706,18 @@ function runPersonActionInner(
     case "discipline":
       bump(c, r, key);
       return buildDisciplineEvent(c, r);
+    case "talkKid":
+      bump(c, r, key);
+      c.yearLog.push(talkKid(c, r, dim(used)));
+      return null;
+    case "cheerKid":
+      bump(c, r, key);
+      c.yearLog.push(cheerKid(c, r));
+      return null;
+    case "dayOut":
+      bump(c, r, key);
+      c.yearLog.push(dayOut(c, r));
+      return null;
     case "payCollege":
       bump(c, r, key);
       c.yearLog.push(payForCollege(c, r));

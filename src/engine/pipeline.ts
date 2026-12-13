@@ -15,6 +15,7 @@
 // The golden lives (scripts/golden.mjs) prove a reorder changed nothing - or
 // show exactly what it changed.
 
+import { kidYear } from "./kidLife";
 import type { Character, WorldState } from "../types";
 import { clamp, randomInt } from "./util";
 import { datingTick } from "./dating";
@@ -257,6 +258,7 @@ export const PIPELINE: Step[] = [
   s("people", "relatives", tickRelatives),
   s("people", "adoption", (c) => tickAdoption(c)),
   s("people", "kids", (c) => tickKids(c)),
+  s("people", "kidlife", kidYear),
   s("people", "exes", (c) => tickExes(c)),
   s("people", "sanity", (c) => tickSanity(c)),
   s("people", "minds", (c) => tickMinds(c)), // what they remember, what they want, what they bring to you

@@ -2,7 +2,7 @@
 // Core Update or DLC pack landing, major for something that changes the
 // game in a fundamental way. Add a matching CHANGELOG entry (newest first)
 // whenever the version bumps - that's what WhatsNewModal reads from.
-export const APP_VERSION = "3.0.0-alpha.24";
+export const APP_VERSION = "3.0.0-alpha.25";
 
 export type ChangelogEntry = {
   version: string;
@@ -11,6 +11,19 @@ export type ChangelogEntry = {
 };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "3.0.0-alpha.25",
+    title: "Kids Are People",
+    highlights: [
+      "Your children have their own lives now: a nature, a mood, how seen they feel, how school is going, who their friends are, and a gift they might be good at. All of it shifts with how much of you there is to go round.",
+      "How you parent is built from what you choose. Warm with limits, soft, firm or hands-off, and each one nudges how your kids turn out. The Family menu in People shows how you're doing.",
+      "Raising kids costs real money: school years, daycare or a nanny when they're small, and the things you back them in. Two parents split it; one carries all of it.",
+      "About two dozen scenes across childhood: sleepless nights, tantrums, a sick child, a bully (or being told yours is the bully), the hard questions, a talent worth backing, the quiet teenager, the driving licence, and the choice at seventeen.",
+      "Big days count. Whether you were there for the first steps, the first day of school, the show and graduation shapes how they remember you.",
+      "Grown children leave home, sometimes come back, bring someone to meet you, drift, or stop calling. A rift can be mended, or not. And one day they ask if you'd mind the grandkids.",
+      "Three new things to do with a child: ask about their day, be there for their thing, and a day out.",
+    ],
+  },
   {
     version: "3.0.0-alpha.24",
     title: "Real Saves",

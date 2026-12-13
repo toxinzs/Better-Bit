@@ -28,6 +28,7 @@ import { trustOf, trustWord, activeAffair, heatWord, riskWord, feelWord, feelOf,
 import { phaseOf, closeWord, sparkWord, strainWord, airedIssues, issueLabel, yearsTogether } from "../../engine/union";
 import { roleOf, styleOf, STYLE } from "../../engine/workplace";
 import { friendNotes, lifeLine, roleOfFriend, ROLE } from "../../engine/friends";
+import { kidLine, kidNotes, natureLine } from "../../engine/kidLife";
 import { CONDITIONS } from "../../engine/mortality";
 import { playSound } from "../../sound";
 import { colors, fonts, fontSize, radii, spacing } from "../../theme";
@@ -136,6 +137,16 @@ export function PersonPage({ id }: { id: string }) {
               <View style={{ marginTop: spacing.sm, alignItems: "center" }}>
                 <Text style={[styles.blurb, { marginTop: 0, fontFamily: fonts.semiBold }]}>{ROLE[role].word}. {ROLE[role].line}</Text>
                 {life ? <Text style={[styles.blurb, { marginTop: 4, fontSize: fontSize.sm }]}>{life}. {friendNotes(c, r).join(" · ")}.</Text> : null}
+              </View>
+            );
+          })() : null}
+          {r.alive && r.type === "child" && !r.hidden && r.status !== "placed" ? (() => {
+            const line = kidLine(c, r);
+            return (
+              <View style={{ marginTop: spacing.sm, alignItems: "center" }}>
+                <Text style={[styles.blurb, { marginTop: 0, fontFamily: fonts.semiBold }]}>{natureLine(c, r)}</Text>
+                <Text style={[styles.blurb, { marginTop: 4, fontSize: fontSize.sm }]}>{kidNotes(c, r).join(" · ")}.</Text>
+                {line ? <Text style={[styles.blurb, { marginTop: 4, fontSize: fontSize.sm }]}>{line}</Text> : null}
               </View>
             );
           })() : null}

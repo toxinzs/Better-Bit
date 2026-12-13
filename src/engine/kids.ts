@@ -3,6 +3,7 @@ import { getRegion } from "../data/regions";
 import { PERSON_JOBS, addPerson, ageOf, uid } from "./people";
 import { addNews } from "./relatives";
 import { clamp } from "./util";
+import { GIFT, credit, ensureKid } from "./kidLife";
 
 import { random } from "./rng";
 // Raising kids and letting them go. Parenting actions depend on how old the
@@ -30,7 +31,7 @@ export function isMyChild(r: Relationship): boolean {
   return r.type === "child" && r.alive && r.status !== "placed" && !r.hidden;
 }
 
-const kidOf = (r: Relationship) => (r.kid ??= { smarts: 50, discipline: 50, resent: 0 });
+const kidOf = (r: Relationship) => ensureKid(r);
 
 // ---------- region pressure ----------
 
@@ -52,6 +53,12 @@ export function kidLock(c: Character, r: Relationship, key: string): string | nu
       return age >= 1 && age <= 10 ? null : "n/a";
     case "helpHomework":
       return age >= 6 && age <= 17 ? null : "n/a";
+    case "talkKid":
+      return age >= 5 && age <= 17 ? null : "n/a";
+    case "cheerKid":
+      return age >= 6 && age <= 17 && k.gift && k.fed ? null : "n/a";
+    case "dayOut":
+      return age >= 3 && age <= 17 ? (c.money < 150 ? "$150" : null) : "n/a";
     case "discipline":
       return age >= 4 && age <= 17 ? null : "n/a";
     case "payCollege":
@@ -91,6 +98,7 @@ export function playWith(c: Character, r: Relationship, dampen: number): string 
   const bond = Math.max(1, Math.round(7 * dampen));
   r.level = clamp(r.level + bond);
   kidOf(r).smarts = clamp(kidOf(r).smarts + 1);
+  credit(c, r, 2 * dampen);
   c.stats.happiness = clamp(c.stats.happiness + 4);
   return `${pick(PLAY).replace(/\{n\}/g, n)} (+${bond} bond)`;
 }
@@ -100,6 +108,7 @@ export function readStory(c: Character, r: Relationship, dampen: number): string
   const bond = Math.max(1, Math.round(6 * dampen));
   r.level = clamp(r.level + bond);
   kidOf(r).smarts = clamp(kidOf(r).smarts + 2);
+  credit(c, r, 1.5 * dampen);
   c.stats.happiness = clamp(c.stats.happiness + 3);
   return `${pick(STORY).replace(/\{n\}/g, n)} (+${bond} bond)`;
 }
@@ -110,6 +119,8 @@ export function helpHomework(c: Character, r: Relationship, dampen: number): str
   r.level = clamp(r.level + bond);
   kidOf(r).smarts = clamp(kidOf(r).smarts + 3);
   kidOf(r).discipline = clamp(kidOf(r).discipline + 1);
+  credit(c, r, 2 * dampen);
+  kidOf(r).school = clamp((kidOf(r).school ?? 50) + 2);
   return `You sat with ${n} until the homework made sense. It took a while, but ${n} got there. (+${bond} bond)`;
 }
 
@@ -256,6 +267,7 @@ export function pressure(c: Character, r: Relationship, kind: PressureKind): str
   return `You told ${n} it was time to ${what}. ${n} said it's ${fillHis(r)} life and ${fillHe(r)} will decide when. ${k.resent >= 2 ? "This isn't the first time, and it shows." : ""} (-${cost} bond)`;
 }
 
+const his2 = (r: Relationship) => (r.gender === "male" ? "his" : r.gender === "female" ? "her" : "their");
 const fillHe = (r: Relationship) => (r.gender === "male" ? "he" : r.gender === "female" ? "she" : "they");
 const fillHis = (r: Relationship) => (r.gender === "male" ? "his" : r.gender === "female" ? "her" : "their");
 
@@ -276,8 +288,14 @@ export function tickKids(c: Character): void {
     if (k.resent > 0 && random() < 0.3) k.resent -= 1;
 
     // what they do at 18
-    if (age === 18 && !k.path) {
-      const p = clamp(0.25 + k.smarts / 200 + (c.money > 20000 ? 0.15 : 0), 0.15, 0.8);
+    if (age === 18 && !k.path && k.chosen) {
+      // they said what they wanted at seventeen, and it's what they do
+      if (k.chosen === "college") { k.path = "college"; r.job = "Student"; addNews(c, "milestone", r, `${n} started college.`); }
+      else if (k.chosen === "gift" && k.gift) { k.path = "work"; r.job = GIFT[k.gift].job; addNews(c, "job", r, `${n} is working as a ${r.job.toLowerCase()}, chasing ${his2(r)} gift.`); }
+      else if (k.chosen === "work") { k.path = "work"; r.job = pick(FIRST_JOBS); addNews(c, "job", r, `${n} started working as a ${r.job.toLowerCase()}.`); }
+      else { k.path = "gap"; r.job = "Between jobs"; addNews(c, "milestone", r, `${n} is taking some time to figure things out.`); }
+    } else if (age === 18 && !k.path) {
+      const p = clamp(0.25 + k.smarts / 200 + (k.school ?? 50) / 400 + (c.money > 20000 ? 0.15 : 0), 0.15, 0.8);
       const roll = random();
       if (roll < p) {
         k.path = "college";

@@ -10,6 +10,7 @@ import { PersonAvatar } from "../../components/Avatar";
 import { FadeInUp } from "../../motion";
 import { GROUPS } from "../tabs/PeopleTab";
 import { ageOf } from "../../engine/people";
+import { kidsOf, minorsOf, upkeepOf } from "../../engine/kidLife";
 import { circleWord, ensureCircle, lonelyWord, solid } from "../../engine/friends";
 import { lostTouch, stageOf, thisYear } from "../../engine/bonds";
 import { colors, fonts, fontSize, radii, spacing } from "../../theme";
@@ -21,6 +22,7 @@ const summarize = (names: string[]) => {
   return first.join(", ") + (names.length > 3 ? ` +${names.length - 3}` : "");
 };
 
+const familySummary = (c: Character): string => { const m = minorsOf(c).length, k = kidsOf(c).length; return m ? `${m} at home · $${upkeepOf(c).toLocaleString()} a year` : `${k} grown`; };
 const circleSummary = (c: Character): string => { const n = solid(c).length; const soc = ensureCircle(c); return `${circleWord(n)} · ${lonelyWord(soc.lonely).toLowerCase()}`; };
 const bondColor = (n: number) => (n >= 65 ? colors.mint : n >= 35 ? colors.primary : colors.ember);
 
@@ -149,6 +151,7 @@ export default function PeopleHub() {
 
       <SectionLabel>Explore</SectionLabel>
       {c.age >= 14 && <MenuRow icon="people" color={colors.happiness} title="Your circle" summary={circleSummary(c)} delay={0} onPress={() => push("circle")} />}
+      {kidsOf(c).length > 0 && <MenuRow icon="happy" color={colors.love} title="Your family" summary={familySummary(c)} delay={0} onPress={() => push("family")} />}
       <MenuRow icon="git-network" color={colors.looks} title="Relationship map" summary="Everyone around you, by how close they are" delay={0} onPress={() => push("relmap")} />
 
       <SectionLabel>Everyone</SectionLabel>
