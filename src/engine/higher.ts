@@ -106,7 +106,8 @@ export function sitExam(c: Character, prep: boolean): void {
 export function letterStrength(c: Character): number {
   const teachers = (c.recLetters ?? []).map((id) => c.relationships.find((r) => r.id === id)).filter(Boolean) as { level: number }[];
   const fromTeachers = teachers.reduce((s, t) => s + 12 + t.level * 0.18, 0);
-  return clamp(fromTeachers + ((c.talents?.verbal ?? 50) - 50) * 0.2 + 20);
+  const mentorLift = c.schoolLife?.mentor && (c.recLetters ?? []).includes(c.schoolLife.mentor) ? 8 : 0; // a teacher who believes in you writes a better letter
+  return clamp(fromTeachers + ((c.talents?.verbal ?? 50) - 50) * 0.2 + 20 + mentorLift);
 }
 
 export function askForLetter(c: Character, teacherId: string): void {
@@ -120,7 +121,7 @@ export function askForLetter(c: Character, teacherId: string): void {
     c.yearLog.push("Three letters is plenty.");
     return;
   }
-  const p = clamp(0.15 + t.level / 120 + ((c.gpa ?? 3) - 2.5) * 0.1, 0.05, 0.95);
+  const p = clamp(0.15 + t.level / 120 + ((c.gpa ?? 3) - 2.5) * 0.1 + (c.schoolLife?.mentor === teacherId ? 0.35 : 0), 0.05, 0.97);
   if (random() < p) {
     (c.recLetters ??= []).push(teacherId);
     t.level = clamp(t.level + 4);
@@ -135,7 +136,7 @@ export function extracurricularScore(c: Character): number {
   const acts = c.schoolActivities?.length ?? 0;
   const years = Object.values(c.activityYears ?? {}).reduce((s, y) => s + Math.min(3, y), 0);
   const lead = c.skills?.leadership ?? 0;
-  return clamp(acts * 9 + years * 5 + lead * 0.35 + (c.internships ?? 0) * 6);
+  return clamp(acts * 9 + years * 5 + lead * 0.35 + (c.internships ?? 0) * 6 + (c.schoolLife ? c.schoolLife.profile * 0.4 + c.schoolLife.awards * 3 : 0));
 }
 
 // ---------------------------------------------------------------- how strong is your application
@@ -157,6 +158,7 @@ export function compositeScore(c: Character, inst: Institution, gpaOverride?: nu
   }
   if ((inst.tier === "elite" || inst.tier === "private") && CLASS_RANK[c.background?.wealthClass ?? "middle"] >= 4) s += 3; // legacy and donations
   if (c.track === "college") s += 1;
+  if (c.schoolLife) s += c.schoolLife.load === "heavy" ? 2.5 : c.schoolLife.load === "light" ? -1.5 : 0; // rigour of the course load
   return clamp(s);
 }
 

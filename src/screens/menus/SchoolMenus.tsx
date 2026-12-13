@@ -14,6 +14,7 @@ import { SKILL_LABELS } from "../../data/skills";
 import {
   MAX_ACTIVITIES, UPBRINGING_BLURB, clubStatus, effortLevel, gedCost, hasDiploma, inK12, popularityWord, recommendedTrack, schoolOptions, teacherList,
 } from "../../engine/education";
+import { FOCUS_LABEL, LOAD_LABEL, ensureSchoolLife } from "../../engine/schoolLife";
 import { ensureYouth, kindWord, rebelWord, trustWord, youthLabel } from "../../engine/youthLife";
 import { colors, fonts, fontSize, radii, spacing } from "../../theme";
 import { ms } from "./menuStyles";
@@ -27,6 +28,7 @@ const money = (n: number) => `$${Math.round(n).toLocaleString()}`;
 export function SchoolMenu() {
   const c = useGameStore((s) => s.character);
   const push = useNav((s) => s.push);
+  const setLoad = useGameStore((s) => s.setCourseLoad);
   if (!c) return null;
   const region = c.originRegion;
   const card = c.reportCards?.[c.reportCards.length - 1];
@@ -41,6 +43,26 @@ export function SchoolMenu() {
         {c.school ? <Text style={styles.heroSub}>{c.school.name}</Text> : null}
         <Text style={styles.heroSub}>{eduSystem(region).blurb}</Text>
       </Card>
+      {inK12(c) && c.age >= 11 && (() => {
+        const sl = ensureSchoolLife(c);
+        const mentor = sl.mentor ? teacherList(c).find((r) => r.id === sl.mentor) : undefined;
+        return (
+          <Card>
+            <Text style={ms.subheading}>Your school year</Text>
+            <View style={{ flexDirection: "row", gap: spacing.sm, marginTop: spacing.xs }}>
+              {(["light", "standard", "heavy"] as const).map((k) => (
+                <TouchableOpacity accessibilityRole="button" key={k} activeOpacity={0.8} onPress={() => setLoad(k)} style={{ flex: 1, alignItems: "center", paddingVertical: spacing.sm, borderRadius: radii.md, borderWidth: 1, borderColor: sl.load === k ? colors.smarts : colors.border, backgroundColor: sl.load === k ? colors.smarts + "22" : colors.surfaceRaised }}>
+                  <Text style={{ color: sl.load === k ? colors.smarts : colors.textSecondary, fontFamily: fonts.semiBold, fontSize: fontSize.sm }}>{LOAD_LABEL[k].title}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+            <Text style={[ms.note, { marginTop: spacing.sm }]}>{LOAD_LABEL[sl.load].blurb}</Text>
+            {sl.focus ? <Text style={[ms.note, { marginTop: spacing.xs }]}>Drawn to: {FOCUS_LABEL[sl.focus]}. Those classes come easier.</Text> : null}
+            {mentor ? <Text style={[ms.note, { marginTop: spacing.xs }]}>{mentor.name} is looking out for you, and will write you a strong letter.</Text> : null}
+            {sl.awards > 0 || sl.profile >= 8 ? <Text style={[ms.note, { marginTop: spacing.xs }]}>{sl.awards > 0 ? `${sl.awards} prize${sl.awards === 1 ? "" : "s"} · ` : ""}Application profile {Math.round(sl.profile)}/100. It counts when you apply.</Text> : null}
+          </Card>
+        );
+      })()}
       {c.age < 5 ? (
         <Card>
           <Text style={ms.note}>You're not old enough for school yet. It starts at 5.</Text>

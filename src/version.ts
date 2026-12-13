@@ -2,7 +2,7 @@
 // Core Update or DLC pack landing, major for something that changes the
 // game in a fundamental way. Add a matching CHANGELOG entry (newest first)
 // whenever the version bumps - that's what WhatsNewModal reads from.
-export const APP_VERSION = "3.0.0-alpha.32";
+export const APP_VERSION = "3.0.0-alpha.33";
 
 export type ChangelogEntry = {
   version: string;
@@ -11,6 +11,17 @@ export type ChangelogEntry = {
 };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "3.0.0-alpha.33",
+    title: "The School Year",
+    highlights: [
+      "School is something you steer now. From eleven you pick your course load (light, standard or heavy), and it really changes your marks, your stress and how strong your application looks.",
+      "Find the subject you love and it grows: a favourite subject lifts the matching classes. Enter a project or a regional contest and win prizes that count when you apply.",
+      "A teacher can take you under their wing, and they'll write the letter that matters. Mock exams, a bad teacher, a tutor, a study buddy, the plan at sixteen and the last year at seventeen all get their own moment.",
+      "University has its own: the first week, finals, a professor's offer of a research post, and the money squeeze. Burnout can find you at any age if you push too hard for too long.",
+      "New 'Your school year' card in School shows your load, your favourite subject, your mentor and your application profile.",
+    ],
+  },
   {
     version: "3.0.0-alpha.32",
     title: "Growing Up",

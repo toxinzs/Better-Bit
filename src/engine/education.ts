@@ -124,6 +124,8 @@ function subjectScore(c: Character, sub: { talent: keyof NonNullable<Character["
   const light = sub.weight < 0.7; // art and PE lean on aptitude, not smarts
   let s = 39 + c.stats.smarts * (light ? 0.16 : 0.36) + talent * (light ? 0.3 : 0.12) + effortLevel(c) * 0.18 + (c.school?.quality ?? 50) * 0.08;
   s += teacherRapport(c) + (c.helpBonus ?? 0);
+  const sl = c.schoolLife; // alpha.33: the course load you chose and the subject you love
+  if (sl) s += (sl.load === "heavy" ? 4 : sl.load === "light" ? -4 : 0) + (sl.focus && sl.focus === sub.talent ? 4 : 0);
   if (c.bullying?.role === "victim") s -= 6;
   if ((c.stress ?? 0) > 70) s -= ((c.stress ?? 0) - 70) / 4;
   if (c.stats.health < 35) s -= 4;

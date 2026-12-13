@@ -32,12 +32,14 @@ const URGENT = new Set([
   "ugArrest", "ugCaught", "ugRaid", "ugRetaliate", "ugBetray",
   "jlParole", "jlFight", "rxFirst", "txAudit", "hsRobbed", "afCaught", "afFound", "wkBurnout",
   "hlFall", "hlLast", "hlMind", "hlHelp",
+  "slLoad", "slPlan", "slSenior", "slOrient", "slBurnout", // the moments a school year hands you at a set age
 ]);
 const SOFT = new Set([
   "amOffer", "pIntro", "pGoalAsk", "pRival", "pScheme", "pGrudge", "rtNudge",
   "ypJudge", "pvKindness", "pvNeighbour", "pvTraining", "rlTip", "ugOffer", "ugRival",
   "eGala", "eOffer", "lgName", "unRut", "unMile", "unMid", "wkBoss", "wkMentor", "wkOffer", "wkReview", "wkRestless",
   "spHoliday", "spSplurge", "spKeepUp", "spGive", "spCrunch", "hlScreen", "hlAlone", "hlDrive", "hlFarewell", "gkStay", "gkRules", "gkLearn", "gkDay", "gkGrown", "gkStories", "kdGift", "kdAsk", "kdSibling", "kdSit", "kdMeet", "kdQuit", "kdCrush",
+  "slReading", "slHomework", "slPraise", "slMentor", "slBadTeacher", "slTutor", "slBuddy", "slFinals", "slProf", "slMoney",
   "frFlake", "frEnvy", "frReconnect", "frReunion", "frSplit", "frSide", "frCover",
 ]);
 export const SOFT_PER_YEAR = 2;

@@ -83,6 +83,7 @@ import {
   ensureSchool,
 } from "../engine/education";
 import type { BullyAction } from "../engine/education";
+import { setCourseLoad as engineSetCourseLoad } from "../engine/schoolLife";
 import { doGig as engineDoGig, quitWork as engineQuitWork, startApplication as engineStartApplication } from "../engine/jobs";
 import type { Listing } from "../engine/jobs";
 import { buyInsurance as engineBuyInsurance, treatCondition as engineTreatCondition } from "../engine/health";
@@ -293,6 +294,7 @@ type GameState = {
   surrender: () => void;
   seeTherapist: () => void;
   setStudyMode: (mode: StudyMode) => void;
+  setCourseLoad: (load: "light" | "standard" | "heavy") => void;
   askTeacherForHelp: (relationshipId: string) => void;
   seeCounsellor: () => void;
   changeSchool: (kind: SchoolKind) => void;
@@ -688,6 +690,7 @@ export const useGameStore = create<GameState>((set, get) => {
     visitDoctor: () => applyToCharacter((c) => engineVisitDoctor(c)),
     seeTherapist: () => applyToCharacter((c) => engineSeeTherapist(c)),
     setStudyMode: (mode) => applyToCharacter((c) => engineSetStudyMode(c, mode)),
+    setCourseLoad: (load) => applyToCharacter((c) => engineSetCourseLoad(c, load)),
     askTeacherForHelp: (id) => applyToCharacter((c) => engineAskTeacherForHelp(c, id)),
     seeCounsellor: () => applyChained((c) => engineSeeCounsellor(c)),
     changeSchool: (kind) => applyToCharacter((c) => engineChangeSchool(c, kind)),
