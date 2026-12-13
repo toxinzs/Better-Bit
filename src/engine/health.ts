@@ -11,6 +11,7 @@ import { ageOf } from "./people";
 import { priceIndex } from "./where";
 import { bodyRisk } from "./body";
 import { addictionRisk } from "./addiction";
+import { employerCover } from "./workplace";
 
 import { random } from "./rng";
 // Your body and your head. Conditions can start, be treated, or wear you down;
@@ -53,7 +54,7 @@ export function hasCover(c: Character): boolean {
   const model = getRegion(c.originRegion).healthcare;
   if (model === "public") return true;
   if (c.age < 18) return true; // your parents cover you
-  if (c.job && !c.inJail) return true; // employer plan
+  if (c.job && !c.inJail) return employerCover(c); // employer plan, if this employer has one
   return !!c.insured;
 }
 

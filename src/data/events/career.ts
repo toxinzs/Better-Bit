@@ -48,29 +48,6 @@ export const CAREER_EVENTS: LifeEvent[] = [
     ],
   },
   {
-    id: "promotion-chance",
-    minAge: 23,
-    maxAge: 59,
-    weight: 1.4,
-    condition: (c) => c.job !== null,
-    text: (c) => `Your boss is impressed with your work at ${c.job?.title}.`,
-    choices: [
-      {
-        label: "Ask for a raise",
-        effect: (c, world) => {
-          if (!askForRaise(c, world)) c.yearLog.push("You'd already asked this year.");
-        },
-        resultText: (c, world) => (c.job ? `You're on $${salaryNow(c, world).toLocaleString()} a year.` : ""),
-      },
-      {
-        label: "Stay quiet, keep your head down",
-        effect: (c) => {
-          c.stats.happiness = clamp(c.stats.happiness - 1);
-        },
-      },
-    ],
-  },
-  {
     id: "job-interview-nerves",
     minAge: 18,
     maxAge: 65,
@@ -89,29 +66,6 @@ export const CAREER_EVENTS: LifeEvent[] = [
         label: "Wing it",
         effect: (c) => {
           c.stats.happiness = clamp(c.stats.happiness - 2);
-        },
-      },
-    ],
-  },
-  {
-    id: "coworker-conflict",
-    minAge: 20,
-    maxAge: 65,
-    weight: 1,
-    condition: (c) => c.job !== null,
-    text: () => "A coworker keeps taking credit for things you did.",
-    choices: [
-      {
-        label: "Call it out in front of the team",
-        effect: (c) => {
-          c.stats.happiness = clamp(c.stats.happiness + 6);
-          if (c.job) c.job.rapport = clamp((c.job.rapport ?? 50) + (random() < 0.5 ? 4 : -6));
-        },
-      },
-      {
-        label: "Let it slide",
-        effect: (c) => {
-          c.stats.happiness = clamp(c.stats.happiness - 8);
         },
       },
     ],
@@ -136,57 +90,6 @@ export const CAREER_EVENTS: LifeEvent[] = [
           c.stats.happiness = clamp(c.stats.happiness + 3);
         },
         resultText: () => "It got back to the person you were talking about. Awkward.",
-      },
-    ],
-  },
-  {
-    id: "relocation-offer",
-    minAge: 22,
-    maxAge: 55,
-    weight: 0.4,
-    once: true,
-    condition: (c) => c.job !== null && c.job.salary > 40000,
-    text: (c) => `Your company wants to relocate you for a bigger role. More money, but you'd have to leave everything behind.`,
-    choices: [
-      {
-        label: "Take the opportunity",
-        effect: (c) => {
-          if (c.job) c.job = { ...c.job, salary: Math.round(c.job.salary * 1.3) };
-          c.relationships.forEach((r) => {
-            if (r.type === "friend") r.level = clamp(r.level - 20);
-          });
-        },
-      },
-      {
-        label: "Turn it down, staying put",
-        effect: (c) => {
-          c.stats.happiness = clamp(c.stats.happiness + 3);
-        },
-      },
-    ],
-  },
-  {
-    id: "quit-on-the-spot",
-    minAge: 20,
-    maxAge: 60,
-    weight: 0.3,
-    condition: (c) => c.job !== null && c.stats.happiness < 30,
-    text: (c) => `You've had it with ${c.job?.title}. Today was the last straw.`,
-    choices: [
-      {
-        label: "Quit, right now",
-        effect: (c) => {
-          const j = c.job;
-          if (j) (c.jobHistory ?? []).filter((h) => h.to === -1 && h.title === j.title).forEach((h) => (h.to = c.age));
-          c.job = null;
-          c.stats.happiness = clamp(c.stats.happiness + 15);
-        },
-      },
-      {
-        label: "Cool off and stick it out",
-        effect: (c) => {
-          c.stats.happiness = clamp(c.stats.happiness + 2);
-        },
       },
     ],
   },

@@ -2,7 +2,7 @@
 // Core Update or DLC pack landing, major for something that changes the
 // game in a fundamental way. Add a matching CHANGELOG entry (newest first)
 // whenever the version bumps - that's what WhatsNewModal reads from.
-export const APP_VERSION = "3.0.0-alpha.20";
+export const APP_VERSION = "3.0.0-alpha.21";
 
 export type ChangelogEntry = {
   version: string;
@@ -11,6 +11,17 @@ export type ChangelogEntry = {
 };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "3.0.0-alpha.21",
+    title: "A Career You Live In",
+    highlights: [
+      "Your workplace is a place now: a boss with a real management style (the one who backs you, the one who takes credit, the one who hovers), a mentor, a rival, and a satisfaction meter that says why you feel the way you do.",
+      "Your real week is more than the contract: grinding, crunch, a long commute and kids at home all add up. Overwork wears you down, and past a point you burn out. You can take a week off or ask for remote days.",
+      "Promotions are deals, not popups: take it, negotiate, set your terms, or turn down a move across the country. Promotion races with a rival are decided by how you played them.",
+      "Perks do things now: health cover, pension match, overtime pay, training discounts, a faster ladder, bonuses. Layoffs come with rumours, and a mentor or a union can protect you.",
+      "Work reaches home: a deadline against a school play, a partner who notices the hours, parental leave when a baby comes. Your reputation follows you between employers.",
+    ],
+  },
   {
     version: "3.0.0-alpha.20",
     title: "A Marriage That Needs Tending (overhaul beta)",

@@ -8,9 +8,12 @@ import { cityWage, livingIndex } from "./where";
 import { refreshCoworkers } from "./people";
 import { addictionPerfPenalty } from "./addiction";
 import type { Requirement } from "./jobs";
+import { bossStyle, courseDiscount, ensureWork, ensureWorkplace, hasBenefit } from "./workplace";
+import { queueDecision } from "./decisionQueue";
 
 import { random } from "./rng";
 const money = (n: number) => `$${Math.round(n).toLocaleString()}`;
+const ageOfRel = (c: Character, r: { bornOffset?: number }) => c.age - (r.bornOffset ?? c.age);
 const hasDegree = (c: Character) => c.hasCollegeDegree || (c.degrees ?? []).length > 0;
 
 // ------------------------------------------------------------------ roles
@@ -85,6 +88,22 @@ export function perfFactors(c: Character): PerfFactor[] {
   const drag = addictionPerfPenalty(c);
   if (drag > 0) add("Substance use", -Math.min(20, drag));
   if (j.minSkill) add("Skill for the job", Math.max(-6, Math.min(6, ((c.skills?.[j.minSkill.skill] ?? 0) - j.minSkill.level) / 8)));
+  // the place and the life around it (alpha.21)
+  const burn = c.work?.burn ?? 15;
+  if (burn >= 65) add("Running on fumes", -(burn - 60) * 0.35);
+  const wp = j.wp;
+  if (wp) {
+    add("How you feel about the work", (wp.sat - 50) * 0.1);
+    if (wp.mentor && (wp.beats ?? []).includes("mentoring")) add("A mentor in your corner", 4);
+  }
+  const style = bossStyle(c);
+  if (style === "micromanager") add("A boss who hovers", -3);
+  else if (style === "backer") add("A boss in your corner", 3);
+  else if (style === "volatile") add("A boss who runs hot", -3);
+  else if (style === "hands-off") add((c.personality?.c ?? 50) >= 50 ? "Room to get on with it" : "Nobody steering", (c.personality?.c ?? 50) >= 50 ? 2 : -2);
+  if ((c.griefYears ?? 0) > 0) add("Grieving", -5);
+  const babies = c.relationships.filter((r) => r.type === "child" && r.alive && ageOfRel(c, r) < 2).length;
+  if (babies) add("Broken sleep", -3);
   return f;
 }
 
@@ -104,7 +123,7 @@ export function promoCheck(c: Character, world: WorldState): PromoCheck {
   const rung = j.rung ?? 0;
   const top = maxRung(c, j);
   if (rung >= top) return { canRise: false, reqs: [{ label: rung >= 5 ? "You're at the top of the ladder" : "You've gone as far as this employer goes", met: true }], eligible: false };
-  const need = MIN_YEARS[rung] ?? 3;
+  const need = Math.max(1, (MIN_YEARS[rung] ?? 3) - (hasBenefit(j, "Career ladder") ? 1 : 0));
   const reqs: Requirement[] = [
     { label: `${need}+ years in this role`, met: yearsInRole(c) >= need, note: `${yearsInRole(c)} so far` },
     { label: "Performance 72+", met: (j.perf ?? 0) >= 72, note: `${Math.round(j.perf ?? 0)} now` },
@@ -115,7 +134,7 @@ export function promoCheck(c: Character, world: WorldState): PromoCheck {
   return { canRise: true, next, nextSalary, reqs, eligible: reqs.every((r) => r.met) };
 }
 
-function promote(c: Character): void {
+export function promote(c: Character): void {
   const j = c.job!;
   const rung = j.rung ?? 0;
   const oldTitle = j.title;
@@ -150,7 +169,7 @@ export function loseJob(c: Character, cause: "laidoff" | "fired", world?: WorldS
     c.yearLog.push(`${cause === "laidoff" ? "Your redundancy" : "Your final pay"} came to ${money(sev)}.`);
   }
   c.unemp = { since: c.age, lastSalary: j.salary, yearsLeft: cause === "laidoff" ? W.unemployYears : 0, cause };
-  if (cause === "fired") c.firedAge = c.age;
+  if (cause === "fired") { c.firedAge = c.age; const w = ensureWork(c); w.rep = clamp(w.rep - 14); }
   changeStat(c, "happiness", cause === "fired" ? -12 : -9, cause === "fired" ? "Losing your job" : "Being laid off");
   c.stress = clamp((c.stress ?? 25) + 8);
   refreshCoworkers(c);
@@ -199,10 +218,12 @@ export function askForRaise(c: Character, world: WorldState): boolean {
   const j = ensureRole(c);
   if (!j || j.kind !== "fulltime" || c.raiseAsked === c.age) return false;
   c.raiseAsked = c.age;
-  const p = clamp(0.12 + ((j.perf ?? 50) - 55) / 90 + (j.rapport ?? 50) / 400 + ((c.talents?.verbal ?? 50) - 50) / 400 + (c.network ?? 0) / 600, 0.03, 0.75) * (hasActiveCondition(world, "recession") ? 0.5 : 1);
+  const st = bossStyle(c);
+  const p = clamp(0.12 + ((j.perf ?? 50) - 55) / 90 + (j.rapport ?? 50) / 400 + ((c.talents?.verbal ?? 50) - 50) / 400 + (c.network ?? 0) / 600 + (ensureWork(c).rep - 50) / 500 + (st === "backer" ? 0.08 : st === "fair" ? 0.04 : st === "volatile" ? -0.06 : st === "micromanager" ? -0.03 : 0), 0.03, 0.75) * (hasActiveCondition(world, "recession") ? 0.5 : 1);
   if (random() < p) {
     const pct = randomInt(3, 7);
     j.salary = Math.round(j.salary * (1 + pct / 100));
+    const wpr = ensureWorkplace(c); if (wpr) wpr.raised = c.age;
     j.rapport = clamp((j.rapport ?? 50) + 3);
     changeStat(c, "happiness", 4, "A raise");
     c.yearLog.push(`You asked for a raise and got ${pct}%. You're on ${money(salaryNow(c, world))} a year now.`);
@@ -238,7 +259,7 @@ export function networkCost(c: Character): number {
   return Math.round(NETWORK_COST * livingIndex(c.originRegion));
 }
 export function courseCost(c: Character): number {
-  return Math.round(COURSE_COST * livingIndex(c.originRegion));
+  return Math.round(COURSE_COST * livingIndex(c.originRegion) * courseDiscount(c));
 }
 
 export function doNetwork(c: Character): boolean {
@@ -350,8 +371,9 @@ export function tickCareer(c: Character, world: WorldState): void {
   if (raise > 0) {
     j.salary = Math.round(j.salary * (1 + raise / 100));
     note = `${raise}% raise`;
+    if (raise >= 2) { const wpr = ensureWorkplace(c); if (wpr) wpr.raised = c.age; }
   }
-  if (BONUS_FIELDS.includes(field) && perf >= 70 && !recession) {
+  if ((BONUS_FIELDS.includes(field) || hasBenefit(j, "Bonus scheme")) && perf >= 70 && !recession) {
     const bonus = Math.round(gross * (0.04 + random() * 0.08) * ((perf - 60) / 30));
     if (bonus > 0) {
       c.money += bonus;
@@ -363,7 +385,12 @@ export function tickCareer(c: Character, world: WorldState): void {
 
   // a promotion, if you've earned one
   const promo = promoCheck(c, world);
-  if (promo.eligible && random() < 0.5 + (c.network ?? 0) / 400 + (j.rapport ?? 50) / 500) promote(c);
+  const turnedDown = c.work?.noThanks !== undefined && c.age - c.work.noThanks < 2;
+  if (promo.eligible && !turnedDown && random() < 0.5 + (c.network ?? 0) / 400 + (j.rapport ?? 50) / 500 + (j.wp?.mentor && (j.wp.beats ?? []).includes("mentoring") ? 0.1 : 0)) {
+    if (!(c.decisions ?? []).some((d) => d.kind === "wkPromo")) queueDecision(c, { kind: "wkPromo" }); // the title comes with terms (workLife.ts)
+  }
+  // a contest nobody resolved goes stale
+  if (j.wp?.contest && c.age - j.wp.contest.since > 4) j.wp.contest = undefined;
 
   // trouble
   if (perf < 32) {
@@ -385,6 +412,11 @@ export function tickCareer(c: Character, world: WorldState): void {
   let p = 0.012 + (recession ? 0.05 : 0) - (boom ? 0.01 : 0) + (perf < 50 ? 0.03 : 0) - Math.min(0.02, yearsInRole(c) * 0.004);
   p *= size === "Small business" ? 1.4 : size === "Corporation" ? 0.85 : 1;
   if (c.inUnion) p *= 0.4;
+  const wk = j.wp;
+  if (wk?.rumour !== undefined && c.age - wk.rumour === 1) p *= 3.5; // the whispers were right
+  if (wk?.protect !== undefined && c.age - wk.protect <= 1) p *= 0.15;
+  if (wk?.mentor && (wk.beats ?? []).includes("mentoring")) p *= 0.8;
+  p *= 1 - (ensureWork(c).rep - 50) / 250;
   if (random() < Math.max(0, p)) {
     c.yearLog.push(`${j.company?.name ?? "Your employer"} announced redundancies and your role was one of them.`);
     loseJob(c, "laidoff", world);

@@ -83,19 +83,6 @@ const OUTCOMES: Record<string, Record<string, Line>> = {
   },
 
   // ---- work and money ----
-  "quit-on-the-spot": {
-    "Quit, right now": () => "You say it, you grab your things, and the door closes behind you. Your hands are shaking and you're laughing.",
-    "Cool off and stick it out": () => "You breathe, go back to your desk, and say nothing. The job is still here. So is the anger.",
-  },
-  "coworker-conflict": {
-    "Call it out in front of the team": (c) => c.job && (c.job.rapport ?? 50) < 45 ? "You say it in front of everyone. The room goes silent, and some people won't look at you after." : "You say it in front of the team. A few people quietly respect it.",
-    "Let it slide": () => "You swallow it. It sits there under your ribs for the rest of the week.",
-  },
-  "promotion-chance": { "Stay quiet, keep your head down": () => "You say nothing and let the chance go by. Someone else notices, speaks up and gets it." },
-  "relocation-offer": {
-    "Take the opportunity": () => "You say yes to the move and the raise. The goodbyes come faster than you expected, and the friends you leave are the hard part.",
-    "Turn it down, staying put": () => "You turn it down. Staying feels like the right call today, and maybe for a good while.",
-  },
   "recession-layoff-scare": { "Take a pay cut to keep the job": () => "You take the cut to keep your chair. Payday is lighter, and so is your pride." },
   "boom-job-offer": {
     "Take the offer": () => "You hand in your notice and take the bigger job. The first paycheck feels like cheating.",

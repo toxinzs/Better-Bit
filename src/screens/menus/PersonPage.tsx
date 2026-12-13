@@ -26,6 +26,7 @@ import { inlawsOf, regardWord } from "../../engine/inlaws";
 import { attraction, seesYou } from "../../engine/attraction";
 import { trustOf, trustWord, activeAffair, heatWord, riskWord, feelWord, feelOf, heatOf, riskOf } from "../../engine/affair";
 import { phaseOf, closeWord, sparkWord, strainWord, airedIssues, issueLabel, yearsTogether } from "../../engine/union";
+import { roleOf, styleOf, STYLE } from "../../engine/workplace";
 import { CONDITIONS } from "../../engine/mortality";
 import { playSound } from "../../sound";
 import { colors, fonts, fontSize, radii, spacing } from "../../theme";
@@ -127,6 +128,12 @@ export function PersonPage({ id }: { id: string }) {
             </View>
           ) : null}
           <Text style={styles.blurb}>{stage.blurb}</Text>
+          {r.alive && r.type === "coworker" && c.job?.wp ? (() => {
+            const role = roleOf(c, r);
+            const st = styleOf(r);
+            const line = role === "boss" ? `Your boss. ${STYLE[st].word}: ${STYLE[st].line}` : role === "mentor" ? "Your mentor at work." : role === "rival" ? "Wants the same job you do." : null;
+            return line ? <Text style={[styles.blurb, { marginTop: spacing.sm, fontFamily: fonts.semiBold }]}>{line}</Text> : null;
+          })() : null}
           {ledger !== 0 && (
             <View style={styles.ledgerRow}>
               <View style={[styles.tagDot, { backgroundColor: ledger < 0 ? colors.ember : colors.mint }]} />

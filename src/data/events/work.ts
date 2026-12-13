@@ -28,29 +28,6 @@ const biz = (c: Character) => c.business;
 export const WORK_EVENTS: LifeEvent[] = [
   // ------------------------------------------------------------ the job
   {
-    id: "toxic-boss",
-    minAge: 20,
-    maxAge: 64,
-    weight: 1.6,
-    condition: (c) => employed(c) && boss(c) < 60,
-    text: () => "Your manager has a habit of belittling people in meetings, and today it was your turn.",
-    choices: [
-      { label: "Take it to HR", effect: (c) => { if (random() < 0.5) { bump(c, 6); changeStat(c, "happiness", 3, "Being heard"); } else { bump(c, -10); changeStat(c, "happiness", -4, "Retaliation"); } }, resultText: () => "You wrote everything down and booked a meeting." },
-      { label: "Keep your head down", effect: (c) => { c.stress = clamp((c.stress ?? 25) + 8); changeStat(c, "happiness", -4, "A miserable boss"); }, resultText: () => "You've stopped speaking in meetings." },
-      { label: "Start job hunting", effect: (c) => { c.network = clamp((c.network ?? 0) + 5); changeStat(c, "happiness", 1, "A plan"); }, resultText: () => "Your CV got a long-overdue update." },
-    ],
-  },
-  {
-    id: "mentor",
-    minAge: 21,
-    maxAge: 45,
-    weight: 1.4,
-    once: true,
-    condition: (c) => employed(c) && (c.job?.rung ?? 0) <= 2 && (c.job?.perf ?? 0) >= 50,
-    autoEffect: (c) => { bump(c, 8); perfBump(c, 5); c.network = clamp((c.network ?? 0) + 6); changeStat(c, "smarts", 2, "A good mentor"); },
-    text: () => "A senior colleague has taken you under their wing, sharing the unwritten rules and putting your name forward.",
-  },
-  {
     id: "overtime-crunch",
     minAge: 20,
     maxAge: 64,
@@ -58,34 +35,8 @@ export const WORK_EVENTS: LifeEvent[] = [
     condition: (c) => employed(c),
     text: (c) => `A big deadline at ${c.job?.company?.name ?? "work"} means everyone's being asked to stay late for weeks.`,
     choices: [
-      { label: "Give it everything", effect: (c) => { perfBump(c, 8); bump(c, 5); c.stress = clamp((c.stress ?? 25) + 12); changeStat(c, "health", -3, "Long hours"); }, resultText: () => "You lived on coffee and adrenaline, and people noticed." },
+      { label: "Give it everything", effect: (c) => { perfBump(c, 8); bump(c, 5); c.stress = clamp((c.stress ?? 25) + 12); changeStat(c, "health", -3, "Long hours"); if (c.job?.wp) c.job.wp.crunch = c.age; if (c.work) c.work.burn = clamp(c.work.burn + 8); }, resultText: () => "You lived on coffee and adrenaline, and people noticed." },
       { label: "Do your hours, no more", effect: (c) => { bump(c, -3); }, resultText: () => "You went home at five. Some people noticed that too." },
-    ],
-  },
-  {
-    id: "headhunter",
-    minAge: 24,
-    maxAge: 58,
-    weight: 1.3,
-    condition: (c) => employed(c) && (c.job?.perf ?? 0) >= 62 && (c.job?.rung ?? 0) >= 1,
-    text: (c) => `A headhunter calls: a rival firm wants a ${c.job?.baseTitle ?? "someone like you"} with your track record, at a better salary.`,
-    choices: [
-      { label: "Take the job", effect: (c, world) => { const j = c.job; if (!j) return; j.salary = Math.round(j.salary * 1.18); j.company = companyFor(j.field ?? "Office & Admin", c.originRegion, `${c.avatarSeed ?? 0}|${c.age}|hh`, j.title); j.rapport = 50; j.since = c.age; j.perf = 60; (c.jobHistory ??= []).push({ title: j.title, company: j.company.name, from: c.age, to: -1 }); refreshCoworkers(c); c.yearLog.push(`You moved to ${j.company.name} on ${money(salaryNow(c, world))} a year.`); }, resultText: () => "New badge, new desk, new coffee machine." },
-      { label: "Use it to negotiate a raise", effect: (c) => { const j = c.job; if (j && random() < 0.6) { j.salary = Math.round(j.salary * (1.08 + random() * 0.06)); c.yearLog.push("Your employer matched enough to keep you."); } else bump(c, -4); }, resultText: () => "You sat across the table and quietly named a number." },
-      { label: "Not interested", effect: (c) => { bump(c, 2); }, resultText: () => "Loyalty has its own rewards." },
-    ],
-  },
-  {
-    id: "layoff-rumours",
-    minAge: 20,
-    maxAge: 62,
-    weight: 2,
-    condition: (c, world) => employed(c) && (hasActiveCondition(world, "recession") || (c.job?.perf ?? 60) < 50),
-    text: () => "There are whispers of redundancies. Nobody will say anything official, and everyone's watching everyone else.",
-    choices: [
-      { label: "Refresh your CV and network", effect: (c) => { c.network = clamp((c.network ?? 0) + 8); c.stress = clamp((c.stress ?? 25) + 3); }, resultText: () => "Better to be ready." },
-      { label: "Work harder to be indispensable", effect: (c) => { perfBump(c, 6); c.stress = clamp((c.stress ?? 25) + 8); }, resultText: () => "You stopped taking lunch breaks." },
-      { label: "Volunteer for redundancy", effect: (c, world) => { loseJob(c, "laidoff", world); }, resultText: () => "You took the package and the open road." },
     ],
   },
   {
@@ -99,19 +50,6 @@ export const WORK_EVENTS: LifeEvent[] = [
       { label: "Mingle and stay sensible", effect: (c) => { bump(c, 5); c.network = clamp((c.network ?? 0) + 3); changeStat(c, "happiness", 2, "A good night out"); }, resultText: () => "You remembered everyone's name." },
       { label: "Make a night of it", effect: (c) => { if (random() < 0.4) { bump(c, -10); changeStat(c, "happiness", -3, "A regrettable night"); } else { bump(c, 3); changeStat(c, "happiness", 4, "A great night"); } }, resultText: () => "The photos are already in the group chat." },
       { label: "Slip out early", effect: (c) => { bump(c, -1); }, resultText: () => "Nobody noticed. Probably." },
-    ],
-  },
-  {
-    id: "remote-work-offer",
-    minAge: 23,
-    maxAge: 58,
-    weight: 1.2,
-    once: true,
-    condition: (c) => employed(c) && ["Tech", "Finance & Business", "Office & Admin", "Creative & Media"].includes(c.job?.field ?? ""),
-    text: () => "Your team is trialling remote work. You could give up the commute, but you'd see a lot less of your colleagues.",
-    choices: [
-      { label: "Work from home", effect: (c) => { c.stress = clamp((c.stress ?? 25) - 6); changeStat(c, "happiness", 3, "No commute"); bump(c, -4); }, resultText: () => "Trousers are now optional." },
-      { label: "Stay in the office", effect: (c) => { bump(c, 3); c.network = clamp((c.network ?? 0) + 3); }, resultText: () => "You like the buzz." },
     ],
   },
   {
@@ -161,18 +99,6 @@ export const WORK_EVENTS: LifeEvent[] = [
     choices: [
       { label: "Do it", effect: (c) => { c.money -= Math.round(1500 * scale(c)); perfBump(c, 7); if (c.job) c.job.salary = Math.round(c.job.salary * 1.03); changeStat(c, "smarts", 2, "A certification"); c.stress = clamp((c.stress ?? 25) + 5); }, resultText: () => "Three months of study later: a certificate and a pay bump." },
       { label: "Not now", effect: () => {}, resultText: () => "Maybe next year." },
-    ],
-  },
-  {
-    id: "burnout",
-    minAge: 22,
-    maxAge: 62,
-    weight: 4,
-    condition: (c) => employed(c) && (c.stress ?? 0) > 80 && c.workMode === "grind",
-    text: () => "You wake up unable to face the day. Your body has decided the grind is over, whether you have or not.",
-    choices: [
-      { label: "Take a sabbatical", effect: (c, world) => { c.money -= Math.round(salaryNow(c, world) * 0.25); c.stress = 30; changeStat(c, "health", 6, "Rest"); changeStat(c, "happiness", 4, "Rest"); c.workMode = "steady"; }, resultText: () => "Three months away. It cost you, and you needed every day." },
-      { label: "Push on regardless", effect: (c) => { changeStat(c, "health", -9, "Burnout"); changeStat(c, "happiness", -9, "Burnout"); perfBump(c, -10); }, resultText: () => "Something has to give." },
     ],
   },
   {

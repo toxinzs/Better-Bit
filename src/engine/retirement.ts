@@ -1,6 +1,7 @@
 import { Character, Retirement, WorldState } from "../types";
 import { clamp } from "./util";
 import { stockDef } from "../data/stocks";
+import { matchEligible } from "./workplace";
 
 const EARLY_WITHDRAWAL_AGE = 60;
 const EARLY_WITHDRAWAL_PENALTY_RATE = 0.1;
@@ -31,7 +32,7 @@ export function applyContribution(
   const retirement = ensureRetirement(c);
   const contribution = Math.round(grossIncome * retirement.contributionRate);
   const matchedRate = Math.min(retirement.contributionRate, EMPLOYER_MATCH_CAP);
-  const employerMatch = Math.round(grossIncome * matchedRate * EMPLOYER_MATCH_RATE);
+  const employerMatch = matchEligible(c) ? Math.round(grossIncome * matchedRate * EMPLOYER_MATCH_RATE) : 0;
   retirement.balance += contribution + employerMatch;
   return { contribution, employerMatch, taxableIncome: grossIncome - contribution };
 }

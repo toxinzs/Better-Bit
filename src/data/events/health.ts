@@ -9,7 +9,7 @@ export const HEALTH_EVENTS: LifeEvent[] = [
     minAge: 14,
     maxAge: 70,
     weight: 6,
-    condition: (c) => (c.stress ?? 0) >= 78 && (!!c.job || (c.age >= 6 && c.age <= 22)),
+    condition: (c) => (c.stress ?? 0) >= 78 && (!!c.job || (c.age >= 6 && c.age <= 22)) && c.job?.kind !== "fulltime", // full-time workers have their own (engine/workLife.ts)
     text: (c) => (c.job ? "You've been running on empty for months. Your body and mind are sending a clear message." : "The pressure has piled up until you can barely think straight."),
     choices: [
       {

@@ -32,19 +32,19 @@
   "logHash": "a162e3c3"
  },
  "3": {
-  "age": 53,
+  "age": 51,
   "alive": false,
-  "cause": "heart disease",
-  "money": 6472,
+  "cause": "declining health",
+  "money": -12254,
   "smarts": 83,
   "happy": 0,
-  "heat": 5,
+  "heat": 0,
   "arrests": 5,
   "served": 7,
-  "people": 9,
-  "log": 209,
-  "decisions": 78,
-  "logHash": "f7b82482"
+  "people": 10,
+  "log": 203,
+  "decisions": 75,
+  "logHash": "7cffe2d"
  },
  "4": {
   "age": 59,
@@ -63,35 +63,35 @@
   "logHash": "9a47f7ea"
  },
  "5": {
-  "age": 32,
+  "age": 55,
   "alive": false,
-  "cause": "natural causes",
-  "money": -45339,
-  "smarts": 78,
+  "cause": "declining health",
+  "money": -37296,
+  "smarts": 83,
   "happy": 0,
   "record": 0,
   "heat": 0,
   "arrests": 0,
   "served": 0,
-  "people": 7,
-  "log": 116,
-  "decisions": 27,
-  "logHash": "2bca3927"
+  "people": 13,
+  "log": 203,
+  "decisions": 59,
+  "logHash": "a35ee69b"
  },
  "6": {
-  "age": 51,
+  "age": 55,
   "alive": false,
-  "cause": "natural causes",
-  "money": -43269,
+  "cause": "cancer",
+  "money": -41639,
   "smarts": 86,
   "happy": 0,
   "heat": 0,
   "arrests": 3,
   "served": 16,
-  "people": 11,
-  "log": 184,
-  "decisions": 63,
-  "logHash": "57fec500"
+  "people": 10,
+  "log": 203,
+  "decisions": 70,
+  "logHash": "d94c7e7d"
  },
  "7": {
   "age": 52,
@@ -126,19 +126,19 @@
   "logHash": "ed16815f"
  },
  "9": {
-  "age": 58,
+  "age": 63,
   "alive": false,
-  "cause": "natural causes",
-  "money": -25884,
+  "cause": "declining health",
+  "money": -22655,
   "smarts": 66,
   "happy": 0,
   "heat": 0,
-  "arrests": 6,
-  "served": 21,
-  "people": 10,
-  "log": 194,
-  "decisions": 77,
-  "logHash": "5bf7f139"
+  "arrests": 5,
+  "served": 10,
+  "people": 12,
+  "log": 241,
+  "decisions": 83,
+  "logHash": "fb1d1d0d"
  },
  "10": {
   "age": 53,
@@ -220,19 +220,19 @@
   "logHash": "20eab93a"
  },
  "15": {
-  "age": 59,
+  "age": 62,
   "alive": false,
-  "cause": "cancer",
-  "money": 522,
-  "smarts": 70,
+  "cause": "kidney failure",
+  "money": 96023,
+  "smarts": 71,
   "happy": 0,
-  "heat": 0,
-  "arrests": 5,
-  "served": 11,
-  "people": 10,
-  "log": 202,
-  "decisions": 70,
-  "logHash": "e4ca54c"
+  "heat": 71,
+  "arrests": 6,
+  "served": 17,
+  "people": 13,
+  "log": 216,
+  "decisions": 80,
+  "logHash": "d0d0f9ed"
  },
  "16": {
   "age": 56,
@@ -283,10 +283,10 @@
   "logHash": "62dff4aa"
  },
  "19": {
-  "age": 55,
+  "age": 53,
   "alive": false,
   "cause": "natural causes",
-  "money": -19217,
+  "money": -18095,
   "smarts": 87,
   "happy": 0,
   "record": 0,
@@ -294,9 +294,9 @@
   "arrests": 0,
   "served": 0,
   "people": 16,
-  "log": 207,
-  "decisions": 65,
-  "logHash": "873b47b5"
+  "log": 201,
+  "decisions": 63,
+  "logHash": "c3bbf9e0"
  },
  "20": {
   "age": 72,
@@ -315,19 +315,19 @@
   "logHash": "5302716f"
  },
  "21": {
-  "age": 45,
+  "age": 59,
   "alive": false,
-  "cause": "natural causes",
-  "money": -23360,
-  "smarts": 57,
-  "happy": 0,
+  "cause": "declining health",
+  "money": 27286,
+  "smarts": 58,
+  "happy": 1,
   "heat": 0,
-  "arrests": 4,
-  "served": 15,
+  "arrests": 5,
+  "served": 19,
   "people": 9,
-  "log": 157,
-  "decisions": 58,
-  "logHash": "5934511c"
+  "log": 224,
+  "decisions": 90,
+  "logHash": "e7ef5664"
  },
  "22": {
   "age": 51,
@@ -346,20 +346,20 @@
   "logHash": "910a58ba"
  },
  "23": {
-  "age": 60,
+  "age": 61,
   "alive": false,
-  "cause": "declining health",
-  "money": -22066,
+  "cause": "cancer",
+  "money": -16025,
   "smarts": 100,
   "happy": 0,
   "record": 0,
   "heat": 0,
   "arrests": 0,
   "served": 0,
-  "people": 11,
-  "log": 227,
-  "decisions": 69,
-  "logHash": "ba77a3ff"
+  "people": 12,
+  "log": 220,
+  "decisions": 62,
+  "logHash": "19eb9552"
  },
  "24": {
   "age": 61,
@@ -409,25 +409,25 @@
   "logHash": "d2106062"
  },
  "27": {
-  "age": 49,
+  "age": 53,
   "alive": false,
-  "cause": "declining health",
-  "money": -18029,
-  "smarts": 72,
+  "cause": "natural causes",
+  "money": 13990,
+  "smarts": 70,
   "happy": 0,
   "heat": 0,
-  "arrests": 8,
-  "served": 9,
-  "people": 10,
-  "log": 189,
-  "decisions": 82,
-  "logHash": "5a2b181"
+  "arrests": 6,
+  "served": 13,
+  "people": 11,
+  "log": 200,
+  "decisions": 85,
+  "logHash": "eb039246"
  },
  "28": {
-  "age": 58,
+  "age": 46,
   "alive": false,
-  "cause": "declining health",
-  "money": -3199,
+  "cause": "cancer",
+  "money": -2412,
   "smarts": 67,
   "happy": 0,
   "record": 0,
@@ -435,9 +435,9 @@
   "arrests": 0,
   "served": 0,
   "people": 10,
-  "log": 213,
-  "decisions": 64,
-  "logHash": "8f68ea3a"
+  "log": 177,
+  "decisions": 53,
+  "logHash": "da1ec4dc"
  },
  "29": {
   "age": 69,
@@ -455,19 +455,19 @@
   "logHash": "28f84333"
  },
  "30": {
-  "age": 57,
+  "age": 63,
   "alive": false,
-  "cause": "declining health",
-  "money": 69,
-  "smarts": 97,
+  "cause": "natural causes",
+  "money": -39643,
+  "smarts": 100,
   "happy": 0,
   "heat": 0,
-  "arrests": 6,
-  "served": 12,
-  "people": 20,
-  "log": 232,
-  "decisions": 91,
-  "logHash": "e09bc3fa"
+  "arrests": 10,
+  "served": 15,
+  "people": 13,
+  "log": 256,
+  "decisions": 103,
+  "logHash": "6caea709"
  },
  "31": {
   "age": 51,
@@ -502,19 +502,19 @@
   "logHash": "2b6e7f57"
  },
  "33": {
-  "age": 63,
+  "age": 57,
   "alive": false,
-  "cause": "complications of diabetes",
-  "money": 307,
-  "smarts": 91,
-  "happy": 0,
+  "cause": "heart disease",
+  "money": 6691,
+  "smarts": 90,
+  "happy": 16,
   "heat": 0,
-  "arrests": 3,
+  "arrests": 2,
   "served": 7,
-  "people": 9,
-  "log": 239,
-  "decisions": 78,
-  "logHash": "31d635ba"
+  "people": 12,
+  "log": 229,
+  "decisions": 69,
+  "logHash": "e21b0c76"
  },
  "34": {
   "age": 56,
@@ -549,19 +549,19 @@
   "logHash": "16c03f"
  },
  "36": {
-  "age": 56,
+  "age": 52,
   "alive": false,
-  "cause": "kidney failure",
-  "money": -8580,
-  "smarts": 80,
+  "cause": "cancer",
+  "money": -10324,
+  "smarts": 76,
   "happy": 0,
   "heat": 0,
-  "arrests": 4,
-  "served": 14,
-  "people": 13,
-  "log": 185,
-  "decisions": 74,
-  "logHash": "96d0a41e"
+  "arrests": 1,
+  "served": 4,
+  "people": 10,
+  "log": 194,
+  "decisions": 57,
+  "logHash": "6d842aa4"
  },
  "37": {
   "age": 60,
@@ -577,7 +577,7 @@
   "people": 17,
   "log": 233,
   "decisions": 67,
-  "logHash": "6acbaeea"
+  "logHash": "fe7ba7b"
  },
  "38": {
   "age": 59,
@@ -596,34 +596,34 @@
   "logHash": "e3deb8e7"
  },
  "39": {
-  "age": 57,
-  "alive": false,
-  "cause": "declining health",
-  "money": -26090,
-  "smarts": 76,
-  "happy": 0,
-  "heat": 0,
-  "arrests": 8,
-  "served": 17,
-  "people": 12,
-  "log": 211,
-  "decisions": 91,
-  "logHash": "3cc6bc37"
- },
- "40": {
-  "age": 55,
+  "age": 61,
   "alive": false,
   "cause": "complications of diabetes",
-  "money": -81037,
-  "smarts": 86,
+  "money": -11454,
+  "smarts": 67,
+  "happy": 0,
+  "heat": 0,
+  "arrests": 5,
+  "served": 15,
+  "people": 14,
+  "log": 212,
+  "decisions": 82,
+  "logHash": "5b0700ad"
+ },
+ "40": {
+  "age": 53,
+  "alive": false,
+  "cause": "natural causes",
+  "money": -2586,
+  "smarts": 80,
   "happy": 0,
   "record": 0,
   "heat": 0,
   "arrests": 0,
   "served": 0,
-  "people": 17,
-  "log": 198,
-  "decisions": 60,
-  "logHash": "a233ab30"
+  "people": 10,
+  "log": 196,
+  "decisions": 53,
+  "logHash": "7eaf66f8"
  }
 }

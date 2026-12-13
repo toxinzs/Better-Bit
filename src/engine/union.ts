@@ -12,6 +12,7 @@ import { changeStat } from "./stats";
 import { livingIndex, inflation } from "./where";
 import { spaceHave, spaceNeed } from "./housing";
 import { hooked } from "./addiction";
+import { weeklyHours } from "./workplace";
 
 // A partnership is more than a bond number. Underneath `level` there are three things that move for
 // different reasons:
@@ -97,7 +98,7 @@ export function sourcesOf(c: Character, r: Relationship): Source[] {
   const u = r.union;
   const out: Source[] = [];
   const add = (key: UnionIssueKey | undefined, w: number, why: string) => { if (w > 0) out.push({ key, w, why }); };
-  const hrs = c.job?.hours ?? 0;
+  const hrs = weeklyHours(c);
   const owner = !!c.business || !!c.empire;
   if (!c.retired && !c.inJail) {
     const w = (hrs >= 60 ? 24 : hrs >= 50 ? 14 : 0) + (owner ? 12 : 0);

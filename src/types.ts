@@ -225,6 +225,40 @@ export type Job = {
   since?: number; // age you started this rung
   pip?: boolean; // on a performance improvement plan
   review?: { age: number; perf: number; verdict: string; note: string };
+  wp?: Workplace; // alpha.21: the place itself - the boss, the mentor, the rival, how you feel about it
+};
+
+// ---- the workplace (alpha.21): everything about THIS employer that isn't a number on a pay slip ----
+export type BossStyle = "backer" | "fair" | "hands-off" | "micromanager" | "credit-taker" | "volatile";
+export type Workplace = {
+  sat: number; // 0-100 how you feel about this job (shown as a word, driven by real things)
+  why: string[]; // what moved it this year
+  boss?: string; // relationship ids of the people who matter here
+  mentor?: string;
+  rival?: string;
+  hrs: number; // the real working week, last time it was worked out
+  flex?: "remote" | "hours"; // an arrangement you won: remote (no commute) or capped hours
+  low?: number; // years in a row you've felt bad about it
+  looking?: number; // age you started looking around quietly
+  rumour?: number; // age redundancies were rumoured
+  protect?: number; // age you were told you're safe
+  contest?: { with: string; since: number; play: "work" | "team" | "undercut" | "concede" };
+  crunch?: number; // age of a crunch year
+  stretch?: number; // age you took a bigger load
+  passed?: number; // age you were last passed over
+  raised?: number; // age your pay or rung last moved
+  qAge?: number; // one workplace story a year
+  beats?: string[]; // things that have happened here, once
+};
+// what follows you from job to job
+export type WorkLife = {
+  rep: number; // 0-100 what your field thinks of you
+  burn: number; // 0-100 burnout
+  wins: { age: number; text: string }[]; // the moments you'd put on the story of your career
+  leave?: { kind: "parental" | "medical" | "sabbatical"; since: number; pay: number };
+  leaveSeen?: string; // the baby a leave was already offered for
+  restAge?: number; // last year you took real time off
+  noThanks?: number; // age you turned down a step up
 };
 
 // a big thing that happened, shown as its own popup instead of only in the life log
@@ -847,6 +881,7 @@ export type Character = {
   // ---- work (v2.1a) ----
   partTime?: Job | null; // a second, part-time job alongside school or a career
   workYears?: number; // years spent in any job - experience for interviews
+  work?: WorkLife; // alpha.21: reputation, burnout, the story of the career
   gigRep?: number; // 0-100, how well known you are for odd jobs
   gigsThisYear?: number;
   appsThisYear?: number; // job applications made this year (capped)

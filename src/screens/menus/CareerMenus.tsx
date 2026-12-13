@@ -11,6 +11,7 @@ import { TAX, WELFARE } from "../../data/economy";
 import { BUSINESSES, bizDef } from "../../data/businesses";
 import { getRegion } from "../../data/regions";
 import { canRetire, courseCost, ensureRole, networkCost, perfFactors, promoCheck, retireAge, pensionIncome, salaryNow, verdictFor, yearsInRole } from "../../engine/career";
+import { benefitsOf, bossOf, bossStyle, burnWord, commuteMins, ensureWork, ensureWorkplace, PERK_DOES, rel, repWord, satFactors, satWord, STYLE, weeklyHours } from "../../engine/workplace";
 import { empireUnlocked, holdings as empireHoldings } from "../../engine/empire";
 import { canStart, capacity, expandCost, hireCost, marketingCost, outlook, startupCost, startupWarning, valueOf } from "../../engine/business";
 import { bankruptcyCheck, debtTotal, rentalListings } from "../../engine/wealth";
@@ -43,12 +44,73 @@ const perfColor = (p: number) => (p >= 70 ? colors.primary : p >= 45 ? colors.go
 
 // ---------- career ----------
 
+function WorkplaceCard({ c, onTimeOff, onFlex }: { c: NonNullable<ReturnType<typeof useGameStore.getState>["character"]>; onTimeOff: () => void; onFlex: () => void }) {
+  const wp = ensureWorkplace(c);
+  const w = ensureWork(c);
+  if (!wp || !c.job) return null;
+  const boss = bossOf(c);
+  const style = bossStyle(c);
+  const mentor = rel(c, wp.mentor);
+  const rival = rel(c, wp.rival);
+  const why = satFactors(c).filter((f) => Math.abs(f.delta) >= 2).sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta)).slice(0, 4);
+  const perks = benefitsOf(c.job);
+  const mins = commuteMins(c.job);
+  const hrs = weeklyHours(c);
+  const satCol = wp.sat >= 62 ? colors.primary : wp.sat >= 42 ? colors.gold : colors.danger;
+  return (
+    <Card>
+      <Text style={ms.subheading}>Your workplace</Text>
+      <View style={styles.rowBetween}>
+        <Text style={styles.lineLabel}>How you feel about it</Text>
+        <Text style={[styles.lineValue, { color: satCol }]}>{satWord(wp.sat)}</Text>
+      </View>
+      <Bar value={wp.sat} color={satCol} />
+      {why.map((f) => (
+        <View key={f.label} style={styles.line}>
+          <Text style={styles.lineLabel}>{f.label}</Text>
+          <Text style={[styles.lineValue, { color: f.delta > 0 ? colors.primary : colors.danger }]}>{f.delta > 0 ? "+" : ""}{Math.round(f.delta)}</Text>
+        </View>
+      ))}
+      <View style={[styles.rowBetween, { marginTop: spacing.sm }]}>
+        <Text style={styles.lineLabel}>Energy</Text>
+        <Text style={[styles.lineValue, w.burn >= 70 ? { color: colors.danger } : null]}>{burnWord(w.burn)}</Text>
+      </View>
+      <Bar value={w.burn} color={w.burn >= 70 ? colors.danger : w.burn >= 50 ? colors.gold : colors.primary} />
+      <Line label="Real week" value={`${hrs} hrs${wp.flex === "remote" ? " · remote" : wp.flex === "hours" ? " · capped" : ""}${mins && wp.flex !== "remote" ? ` · ${mins} min commute` : ""}`} bad={hrs >= 55} />
+      <Line label="Standing in your field" value={repWord(w.rep)} />
+      {boss && style && <Text style={[ms.note, { marginTop: spacing.sm }]}>{boss.name} - {STYLE[style].word}. {STYLE[style].line}</Text>}
+      {mentor && (wp.beats ?? []).includes("mentoring") && <Text style={ms.note}>{mentor.name} is in your corner.</Text>}
+      {rival && <Text style={ms.note}>{rival.name} wants what you want{wp.contest ? " - and it's out in the open" : ""}.</Text>}
+      {wp.rumour ? <Text style={[ms.note, { color: colors.danger }]}>People are saying there will be cuts.</Text> : null}
+      {w.leave && <Text style={ms.note}>You're on {w.leave.kind === "parental" ? "family" : w.leave.kind === "sabbatical" ? "sabbatical" : "medical"} leave.</Text>}
+      {perks.length > 0 && (
+        <View style={{ marginTop: spacing.sm }}>
+          <Text style={styles.lineLabel}>Perks</Text>
+          {perks.map((p) => <Text key={p} style={ms.note}>{p}{PERK_DOES[p] ? ` - ${PERK_DOES[p]}` : ""}</Text>)}
+        </View>
+      )}
+      <View style={ms.btnRow}>
+        <Button label="Take a week off" icon="sunny" size="sm" disabled={w.restAge === c.age || !!w.leave} onPress={onTimeOff} />
+        <Button label="Ask for a different week" icon="home" size="sm" variant="ghost" onPress={onFlex} />
+      </View>
+      {w.wins.length > 0 && (
+        <View style={{ marginTop: spacing.sm }}>
+          <Text style={styles.lineLabel}>Your career so far</Text>
+          {w.wins.slice(-5).reverse().map((t, i) => <Text key={i} style={ms.note}>· {t.text}</Text>)}
+        </View>
+      )}
+    </Card>
+  );
+}
+
 export function CareerMenu() {
   const character = useGameStore((s) => s.character);
   const world = useGameStore((s) => s.worldState);
   const setWorkMode = useGameStore((x) => x.setWorkMode);
   const askRaise = useGameStore((x) => x.askRaise);
   const askPromotion = useGameStore((x) => x.askPromotion);
+  const takeTimeOff = useGameStore((x) => x.takeTimeOff);
+  const askFlex = useGameStore((x) => x.askFlex);
   const doNetwork = useGameStore((x) => x.doNetwork);
   const takeCourse = useGameStore((x) => x.takeCourse);
   const toggleUnion = useGameStore((x) => x.toggleUnion);
@@ -119,6 +181,8 @@ export function CareerMenu() {
               </View>
             ))}
           </Card>
+
+          <WorkplaceCard c={c} onTimeOff={takeTimeOff} onFlex={askFlex} />
 
           <Card>
             <Text style={ms.subheading}>How hard do you work?</Text>

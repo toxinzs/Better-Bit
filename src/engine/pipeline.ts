@@ -22,6 +22,9 @@ import { casualTick } from "./casual";
 import { affairTick } from "./affair";
 import { unionTick, partnerNow } from "./union";
 import { recoverWork } from "./unionLife";
+import { tickWorkplace, leaveFactor, overtimePay } from "./workplace";
+import "./workLife";
+import { workBeats } from "./workPeople";
 import { youngParentTick } from "./youngParent";
 import { random } from "./rng";
 import { resetStatNotes } from "./stats";
@@ -192,7 +195,8 @@ function schoolStage(c: Character): void {
 function payPacket(c: Character, world: WorldState): void {
   if (!c.job) return;
   // a head for business shows up in the pay packet
-  const gross = Math.round(effectiveSalary(c.job, world, c.originRegion, cityWage(c)) * (1 + ((c.talents?.business ?? 50) - 50) / 1000) * attendanceFactor(c) * commuteFactor(c));
+  const base = Math.round(effectiveSalary(c.job, world, c.originRegion, cityWage(c)) * (1 + ((c.talents?.business ?? 50) - 50) / 1000) * attendanceFactor(c) * commuteFactor(c) * leaveFactor(c));
+  const gross = base + overtimePay(c, base);
   const { contribution, employerMatch, taxableIncome } = applyContribution(c, gross);
   const tax = incomeTax(taxableIncome, c.originRegion, taxCredit(c));
   const net = taxableIncome - tax;
@@ -275,6 +279,8 @@ export const PIPELINE: Step[] = [
 
   // economy
   s("economy", "career", tickCareer),
+  s("economy", "workplace", tickWorkplace), // the place itself: hours, burnout, how you feel about it, what your field thinks
+  s("economy", "work-beats", workBeats), // one story a year from the people there, and the baby, and the family at the other end of the day
   s("economy", "business", tickBusiness),
   s("economy", "empire", tickEmpire),
   s("economy", "luxury", tickLuxury),

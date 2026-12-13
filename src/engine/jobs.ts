@@ -229,6 +229,7 @@ export function preparedness(c: Character, job: Job): number {
   if ((c.stress ?? 0) >= 75) p -= 0.5;
   if (c.flags?.includes("return-offer")) p += 1.5;
   p += (c.network ?? 0) / 60;
+  p += ((c.work?.rep ?? 50) - 50) / 40; // what your field says about you
   // a friend put in a word for you (arcs: the favour)
   if (c.wordFor && c.wordFor.until >= c.age) p += 1.5;
   if (c.firedAge !== undefined && c.age - c.firedAge <= 2) p -= 1;

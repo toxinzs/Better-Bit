@@ -92,6 +92,7 @@ import { afterBuyHome, afterSellHome, ensureLocation, moveBackHome, moveTo, rent
 import { cityByKey } from "../data/cities";
 import { apply as engineApplyVisa, ensureAbroad, leaveVoluntarily as engineLeaveAbroad, naturalize as engineNaturalize, returnTo as engineReturnTo, sendMoneyHome as engineSendMoneyHome, studyLanguage as engineStudyLanguage, takeTrip as engineTakeTrip, withdraw as engineWithdrawVisa } from "../engine/immigration";
 import type { LanguageKey } from "../data/countries";
+import { takeTimeOff as engineTimeOff, flexEvent as engineFlex } from "../engine/workLife";
 import { askForPromotion, askForRaise, doNetwork as engineNetwork, retire, setWorkMode, takeCourse as engineCourse, toggleUnion } from "../engine/career";
 import { expand, fireStaff, hire, marketing, sellBusiness, closeBusiness, startBusiness } from "../engine/business";
 import { addHolding, dismissManager, goPublic as engineGoPublic, hireManager, holdingAction, sellHolding, takePrivate as engineTakePrivate, MgrTier } from "../engine/empire";
@@ -213,6 +214,8 @@ type GameState = {
   setWorkMode: (mode: "coast" | "steady" | "grind") => void;
   askRaise: () => void;
   askPromotion: () => void;
+  takeTimeOff: () => void;
+  askFlex: () => void;
   doNetwork: () => void;
   takeCourse: () => void;
   toggleUnion: () => void;
@@ -602,6 +605,8 @@ export const useGameStore = create<GameState>((set, get) => {
     setWorkMode: (mode) => applyToCharacter((c) => { setWorkMode(c, mode); }),
     askRaise: () => applyToCharacterWithWorld((c, w) => { askForRaise(c, w); }),
     askPromotion: () => applyToCharacterWithWorld((c, w) => { askForPromotion(c, w); }),
+    takeTimeOff: () => applyToCharacterWithWorld((c, w) => { engineTimeOff(c, w); }),
+    askFlex: () => applyChained((c) => engineFlex(c)),
     doNetwork: () => applyToCharacter((c) => { engineNetwork(c); }),
     takeCourse: () => applyToCharacter((c) => { engineCourse(c); }),
     toggleUnion: () => applyToCharacter((c) => { toggleUnion(c); }),

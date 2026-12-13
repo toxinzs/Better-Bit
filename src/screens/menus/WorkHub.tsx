@@ -12,6 +12,7 @@ import { getRegion } from "../../data/regions";
 import { stageLabel } from "../../data/education";
 import { RUNG_NAMES } from "../../data/careers";
 import { salaryNow } from "../../engine/career";
+import { burnWord, ensureWork, satWord } from "../../engine/workplace";
 import { colors, fonts, fontSize, mixColors, radii, spacing } from "../../theme";
 import { tabStyles } from "../tabs/sharedStyles";
 import type { Character, WorldState } from "../../types";
@@ -46,6 +47,27 @@ function Hero({ c, world, push }: { c: Character; world: WorldState; push: (id: 
           </View>
           <Text style={styles.heroTitle} numberOfLines={1}>{job.title}</Text>
           <Text style={styles.heroSub} numberOfLines={1}>{job.company?.name ?? "Your employer"} · {money(salaryNow(c, world))} a year</Text>
+
+          {(() => {
+            const wk = ensureWork(c);
+            const sat = job.wp?.sat ?? 55;
+            const chips: { t: string; col: string }[] = [];
+            if (wk.leave) chips.push({ t: "On leave", col: colors.sky });
+            if (wk.burn >= 70) chips.push({ t: burnWord(wk.burn), col: colors.danger });
+            else if (wk.burn >= 50) chips.push({ t: burnWord(wk.burn), col: colors.happiness });
+            if (sat < 42) chips.push({ t: satWord(sat), col: colors.danger });
+            if (job.wp?.rumour) chips.push({ t: "Cuts rumoured", col: colors.danger });
+            if (job.wp?.contest) chips.push({ t: "Promotion race", col: colors.happiness });
+            return chips.length ? (
+              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: spacing.sm }}>
+                {chips.map((x) => (
+                  <View key={x.t} style={{ borderWidth: 1, borderColor: x.col, borderRadius: 999, paddingHorizontal: 9, paddingVertical: 2 }}>
+                    <Text style={{ color: x.col, fontFamily: fonts.semiBold, fontSize: fontSize.sm }}>{x.t}</Text>
+                  </View>
+                ))}
+              </View>
+            ) : null;
+          })()}
 
           <View style={styles.rungs}>
             {RUNG_NAMES.map((n, i) => (
