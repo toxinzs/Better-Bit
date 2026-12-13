@@ -25,6 +25,9 @@ import AppBackdrop from "../components/AppBackdrop";
 import GradientBg from "../components/GradientBg";
 import ThemePicker from "../components/ThemePicker";
 import ModalBase from "../components/ModalBase";
+import LivesPanel from "../components/LivesPanel";
+import { useSlots } from "../state/saveManager";
+import { MAX_SLOTS } from "../engine/slots";
 import { FadeInUp, Pop } from "../motion";
 import { settings } from "../settings";
 import { stageTint } from "../data/stageTint";
@@ -113,7 +116,7 @@ function LoadSaveModal({ onClose }: { onClose: () => void }) {
   return (
     <ModalBase icon="download" iconColor={colors.primary}>
       <Text style={styles.loadTitle}>Load a saved life</Text>
-      <Text style={styles.cardText}>Paste a save you copied from Settings in another browser or device.</Text>
+      <Text style={styles.cardText}>Paste a code you copied from Settings. It becomes a new life in your list.</Text>
       <TextInput style={[styles.input, { height: 110, marginTop: spacing.md, textAlignVertical: "top" }]} value={text} onChangeText={(t) => { setText(t); setErr(null); }} placeholder="Paste a save here" placeholderTextColor={colors.textMuted} multiline autoCapitalize="none" autoCorrect={false} />
       {err ? <Text style={[styles.cardText, { color: colors.danger, marginBottom: spacing.sm }]}>{err}</Text> : null}
       <View style={{ flexDirection: "row", gap: spacing.sm }}>
@@ -140,6 +143,8 @@ export default function StartScreen() {
   const [showThemes, setShowThemes] = useState(false);
   const [showLoad, setShowLoad] = useState(false);
   const [revealKey, setRevealKey] = useState(0);
+  const slotCount = useSlots((x) => x.index.slots.length);
+  const full = slotCount >= MAX_SLOTS;
 
   const setApp = (patch: Partial<Appearance>) => setAppearance((a) => ({ ...a, ...patch }));
   const rerollLook = () => setAppearance(appearanceFromSeed((Math.random() * 999983) | 0, gender, region));
@@ -242,6 +247,25 @@ export default function StartScreen() {
     );
   }
 
+  if (step === -3) {
+    return (
+      <SafeAreaView style={styles.root}>
+        <AppBackdrop tint={colors.gradStart} />
+        <View style={styles.wizHeader}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" activeOpacity={0.7} style={styles.back} onPress={() => setStep(-1)}>
+            <Ionicons name="chevron-back" size={22} color={colors.primary} />
+          </TouchableOpacity>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.stepTitle}>Your lives</Text>
+          </View>
+        </View>
+        <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingBottom: spacing.xl * 2 }} showsVerticalScrollIndicator={false}>
+          <LivesPanel />
+        </ScrollView>
+      </SafeAreaView>
+    );
+  }
+
   if (step < 0) {
     return (
       <SafeAreaView style={styles.root}>
@@ -261,8 +285,15 @@ export default function StartScreen() {
             <Text style={styles.subtitle}>A life, from birth.</Text>
           </View>
           <LifeCarousel gender={gender} region={region} seed={seed} appearance={appearance} />
-          <Button label="Random life" icon="dice" variant="primary" size="lg" onPress={rollRandom} style={styles.wide} />
-          <Button label="Create my own" icon="create" variant="secondary" size="lg" onPress={() => setStep(0)} style={styles.wideGap} />
+          {slotCount > 0 ? <Button label={`Your lives (${slotCount})`} icon="people" variant="primary" size="lg" onPress={() => setStep(-3)} style={styles.wide} /> : null}
+          {full ? (
+            <Text style={styles.fullNote}>All {MAX_SLOTS} life slots are in use. Delete one in Your lives to start another.</Text>
+          ) : (
+            <>
+              <Button label="Random life" icon="dice" variant={slotCount > 0 ? "secondary" : "primary"} size="lg" onPress={rollRandom} style={slotCount > 0 ? styles.wideGap : styles.wide} />
+              <Button label="Create my own" icon="create" variant="secondary" size="lg" onPress={() => setStep(0)} style={styles.wideGap} />
+            </>
+          )}
           <TouchableOpacity accessibilityRole="button" activeOpacity={0.7} onPress={() => setShowLoad(true)} style={styles.loadRow}>
             <Ionicons name="download" size={14} color={colors.textSecondary} />
             <Text style={styles.loadText}>Load a saved life</Text>
@@ -470,6 +501,7 @@ const styles = StyleSheet.create({
   ageTagText: { color: colors.textSecondary, fontFamily: fonts.semiBold, fontSize: fontSize.md, marginTop: 1 },
   stageDots: { flexDirection: "row", gap: 5, marginTop: spacing.sm },
   stageDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.border },
+  fullNote: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: fontSize.sm, textAlign: "center", marginTop: spacing.md, maxWidth: 320 },
   loadRow: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: spacing.md, padding: spacing.sm },
   loadText: { color: colors.textSecondary, fontFamily: fonts.semiBold, fontSize: fontSize.md },
   loadTitle: { color: colors.textPrimary, fontFamily: fonts.semiBold, fontSize: fontSize.xl, marginBottom: spacing.sm },

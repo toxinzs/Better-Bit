@@ -2,7 +2,7 @@
 // Core Update or DLC pack landing, major for something that changes the
 // game in a fundamental way. Add a matching CHANGELOG entry (newest first)
 // whenever the version bumps - that's what WhatsNewModal reads from.
-export const APP_VERSION = "3.0.0-alpha.23";
+export const APP_VERSION = "3.0.0-alpha.24";
 
 export type ChangelogEntry = {
   version: string;
@@ -11,6 +11,17 @@ export type ChangelogEntry = {
 };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "3.0.0-alpha.24",
+    title: "Real Saves",
+    highlights: [
+      "Lives are slots now. Start as many as you like (up to 12), each one saves itself as you play, and you can switch between them from Your lives on the start screen or in Settings.",
+      "Play inside Claude and your lives are kept in your account, not just in the browser. Open the game on another device and your lives are there, right where you left them. Nothing to copy or paste.",
+      "If the same life was played on two devices, nothing is overwritten. You're shown both and choose which version to keep.",
+      "Starting a different life no longer throws the old one away. It stays in your list until you delete it, and deleting it on one device removes it everywhere.",
+      "A life saved by an older version comes across automatically. Copy codes still work, and now add a pasted life as a new one instead of replacing the one you're in.",
+    ],
+  },
   {
     version: "3.0.0-alpha.23",
     title: "Balance Pass",

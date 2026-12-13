@@ -26,6 +26,7 @@ if (!quick) {
 }
 run("golden lives", node(["scripts/golden.mjs"]));
 run("saves", node(["scripts/test-saves.mjs"]));
+run("save-slots", node(["scripts/test-slots.mjs"]));
 run("invariants", node(["scripts/test-invariants.mjs", String(N)]));
 for (const s of ["sim-debt", "sim-empire", "sim-people", "sim-arcs", "sim-talk", "sim-family", "sim-dating", "sim-casual", "sim-affair", "sim-affair-life", "sim-union", "sim-career", "sim-friends", "sim-youngparent", "sim-places", "sim-hardship", "sim-planning", "sim-ambitions", "sim-legacy", "sim-underworld", "sim-memories", "sim-creator-growth", "sim-creator-lives"]) {
   run(s, node([`scripts/${s}.mjs`, String(N)]));

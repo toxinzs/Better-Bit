@@ -11,6 +11,8 @@ import { setSetting, useSettings } from "../../settings";
 import { THEMES, colors, currentThemeId, fonts, fontSize, radii, spacing } from "../../theme";
 import { APP_VERSION } from "../../version";
 import { ms } from "./menuStyles";
+import LivesPanel from "../../components/LivesPanel";
+import { useNav } from "../../nav/navStore";
 
 function Toggle({ icon, title, sub, on, onPress }: { icon: keyof typeof Ionicons.glyphMap; title: string; sub: string; on: boolean; onPress: () => void }) {
   return (
@@ -41,6 +43,7 @@ export function SettingsMenu() {
   const exportSave = useGameStore((x) => x.exportSave);
   const importSave = useGameStore((x) => x.importSave);
   const restart = useGameStore((x) => x.restart);
+  const resetNav = useNav((s) => s.reset);
   const [themes, setThemes] = React.useState(false);
   const [news, setNews] = React.useState(false);
   const [code, setCode] = React.useState("");
@@ -74,6 +77,9 @@ export function SettingsMenu() {
 
   return (
     <MenuScreen title="Settings" icon="settings" color={colors.textSecondary}>
+      <SectionLabel>Your lives</SectionLabel>
+      <LivesPanel onOpened={() => resetNav()} />
+
       <SectionLabel>Look and feel</SectionLabel>
       <Card>
         <TouchableOpacity accessibilityRole="button" activeOpacity={0.75} style={styles.row} onPress={() => setThemes(true)}>
@@ -111,16 +117,16 @@ export function SettingsMenu() {
 
       {character ? (
         <>
-          <SectionLabel>Back up and move your life</SectionLabel>
+          <SectionLabel>Copy a life as a code</SectionLabel>
           <Card>
-            <Text style={ms.note}>A save is just text. Copy it, and you can load the same life in another browser, on another device, or the downloaded copy of the game. Saves live in the browser you play in, so clearing site data erases them.</Text>
+            <Text style={ms.note}>Every life already saves itself, and syncs to your account when you play inside Claude. This is only a backup you can keep: a life as a block of text that you can paste back as a new life. Saves live in the browser you play in, so clearing site data erases them.</Text>
             <Button label="Copy my save" icon="copy" variant="secondary" onPress={copy} />
             {code ? <TextInput style={[styles.input, { height: 90 }]} value={code} multiline editable={false} selectTextOnFocus /> : null}
             <Text style={ms.subheading}>Load a save</Text>
             <TextInput style={[styles.input, { height: 90 }]} value={paste} onChangeText={(t) => { setPaste(t); setConfirmLoad(false); }} placeholder="Paste a save here" placeholderTextColor={colors.textMuted} multiline autoCapitalize="none" autoCorrect={false} />
             {confirmLoad ? (
               <View style={ms.btnRow}>
-                <Button label="Yes, replace my current life" icon="warning" variant="danger" onPress={load} />
+                <Button label="Add it as a new life" icon="warning" variant="danger" onPress={load} />
                 <Button label="Cancel" variant="ghost" onPress={() => setConfirmLoad(false)} />
               </View>
             ) : (
@@ -135,14 +141,14 @@ export function SettingsMenu() {
       <Card>
         {confirmNew ? (
           <>
-            <Text style={ms.note}>This ends {character ? `${character.firstName}'s` : "this"} life without a game over screen and takes you back to the start. Copy a save first if you might want it back.</Text>
+            <Text style={ms.note}>Takes you back to the start screen to begin another life. {character ? `${character.firstName}` : "This life"} stays saved in Your lives, so you can come back to them any time.</Text>
             <View style={ms.btnRow}>
-              <Button label="Yes, start over" icon="trash" variant="danger" onPress={() => restart()} />
+              <Button label="Yes, go to the start" icon="trash" variant="danger" onPress={() => restart()} />
               <Button label="Cancel" variant="ghost" onPress={() => setConfirmNew(false)} />
             </View>
           </>
         ) : (
-          <Button label="Abandon this life and start over" icon="refresh" variant="ghost" onPress={() => setConfirmNew(true)} />
+          <Button label="Start a different life" icon="refresh" variant="ghost" onPress={() => setConfirmNew(true)} />
         )}
       </Card>
 

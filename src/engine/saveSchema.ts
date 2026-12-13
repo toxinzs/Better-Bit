@@ -110,7 +110,7 @@ export function parseSaveObject(o: any): ParseResult {
   };
 }
 
-export function serializeSave(character: Character | null, screen: SaveScreen, worldState: WorldState, appVersion?: string): string {
-  const file: SaveFile = { v: SAVE_VERSION, savedAt: Date.now(), appVersion, character, worldState, screen };
+export function serializeSave(character: Character | null, screen: SaveScreen, worldState: WorldState, appVersion?: string, savedAt: number = Date.now()): string {
+  const file: SaveFile = { v: SAVE_VERSION, savedAt, appVersion, character, worldState, screen };
   return JSON.stringify(file);
 }

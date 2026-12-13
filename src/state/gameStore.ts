@@ -2,7 +2,6 @@ import { continueFamilyLine } from "../engine/legacy";
 import { layLow as engineLayLow, goStraight as engineGoStraight, buyFront as engineBuyFront, launder as engineLaunder } from "../engine/underworld";
 import { recruit as engineRecruit, dismiss as engineDismiss, setCut as engineSetCut, startScore as engineStartScore } from "../engine/crew";
 import { create } from "zustand";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Appearance, AddictionKey, Character, FrontType, Diet, Routine, Gender, JobKind, LifeEvent, Lifestyle, RentKey, VisaRoute, SchoolKind, StudyMode, RegionKey, SkillKey, WorldState } from "../types";
 import type { CreationOptions } from "../engine/lifeEngine";
 import { CarListing, HomeListing } from "../data/assets";
@@ -118,17 +117,12 @@ import { buyFollowers as engineBuyFollowers, closeChannel as engineCloseChannel,
 import type { Role } from "../engine/creator";
 import { ensureSocial } from "../engine/creatorCore";
 import { decodeSave, encodeSave } from "../engine/saveio";
-import { parseSave, serializeSave } from "../engine/saveSchema";
+import { parseSave, serializeSave, type SaveFile } from "../engine/saveSchema";
+import { activeSlotId, deleteSlot, initSlots, readSlot, setActive, setSlotHandlers, slotsFull, startCloud, writeActive } from "./saveManager";
 import { APP_VERSION } from "../version";
 import { answerInbox as engineAnswerInbox } from "../engine/inbox";
 import type { Cadence, PlatformKey, PostStyle, QualityTier } from "../types";
 
-// Save slots: the v2 envelope is the live save; a rolling backup is kept from the
-// last time the player aged up; the original v1 key is only ever read (never
-// written or removed) so a life saved by an older version still loads.
-const STORAGE_KEY = "@better-bit/save/v2";
-const BACKUP_KEY = "@better-bit/save/backup";
-const LEGACY_KEY = "@better-bit/save/v1";
 
 export type Screen = "start" | "home" | "gameover";
 
@@ -150,6 +144,9 @@ type GameState = {
   resultChanges: { for: string[]; items: ChangeChip[] } | null;
   hydrated: boolean;
   hydrate: () => Promise<void>;
+  // lives kept side by side (see state/saveManager.ts)
+  openLife: (id: string) => Promise<{ ok: boolean; error?: string }>;
+  deleteLife: (id: string) => Promise<void>;
   startNewLife: (firstName: string, lastName: string, gender: Gender, region: RegionKey, avatarSeed?: number, options?: CreationOptions) => void;
   // begin with a character the creation flow already built (so the family
   // revealed on screen is the one you actually get)
@@ -315,24 +312,29 @@ type GameState = {
   importSave: (text: string) => { ok: boolean; error?: string };
 };
 
-let lastWritten: string | null = null;
-let lastWrittenAge = -1;
-
+// Every change to the life lands here. The save manager keeps it in the active slot (making the
+// slot on the first write), keeps the rolling backup, and mirrors it to the cloud when there is one.
 function persist(character: Character | null, screen: Screen, worldState: WorldState) {
-  const text = serializeSave(character, screen, worldState, APP_VERSION);
-  // keep the save from before this birthday as a backup, so one bad year (or a bug)
-  // never costs a whole life
-  const age = character?.age ?? -1;
-  if (lastWritten && age !== lastWrittenAge && lastWrittenAge >= 0) {
-    AsyncStorage.setItem(BACKUP_KEY, lastWritten).catch(() => {});
-  }
-  lastWritten = text;
-  lastWrittenAge = age;
-  AsyncStorage.setItem(STORAGE_KEY, text).catch(() => {
-    // best-effort; ignore storage errors
-  });
+  if (!character) return;
+  const savedAt = Date.now();
+  writeActive(character, serializeSave(character, screen, worldState, APP_VERSION, savedAt), savedAt, APP_VERSION);
 }
 
+
+// Open a slot's stored life: the live save first, then its rolling backup if that one is damaged.
+async function loadSlotFile(id: string): Promise<SaveFile | null> {
+  const texts = await readSlot(id);
+  for (let i = 0; i < texts.length; i++) {
+    const r = parseSave(texts[i]);
+    if (!r.ok || !r.file.character) continue;
+    if (i > 0) writeActiveFrom(r.file); // promote the backup so the live save is whole again
+    return r.file;
+  }
+  return null;
+}
+function writeActiveFrom(file: SaveFile) {
+  if (file.character) persist(file.character, file.screen, file.worldState);
+}
 
 export type ChangeChip = { label: string; delta: string; good: boolean };
 const STAT_LABEL: Record<string, string> = { health: "Health", happiness: "Happy", smarts: "Smarts", looks: "Looks" };
@@ -419,29 +421,48 @@ export const useGameStore = create<GameState>((set, get) => {
     hydrated: false,
 
     hydrate: async () => {
-      // newest first: the live save, then the rolling backup, then a pre-overhaul save
-      for (const key of [STORAGE_KEY, BACKUP_KEY, LEGACY_KEY]) {
-        try {
-          const r = parseSave(await AsyncStorage.getItem(key));
-          if (!r.ok) continue;
-          const { character, worldState, screen } = r.file;
-          if (!character) {
-            set({ worldState, hydrated: true });
-            return;
-          }
-          // a decision the player still owed an answer to when they closed the app comes back too
-          const pendingEvent = screen === "home" ? nextDecisionEvent(character, worldState) : null;
-          set({ character, screen, worldState, pendingEvent, hydrated: true });
-          if (key !== STORAGE_KEY) persist(character, screen, worldState); // promote what we recovered
-          return;
-        } catch {
-          // ignore a corrupt slot and try the next
-        }
+      await initSlots();
+      setSlotHandlers({
+        // the cloud had a newer copy of the life being played (and this device hadn't changed it): swap it in
+        applyRemote: (_id, file) => {
+          if (!file.character) return;
+          const pendingEvent = file.screen === "home" ? nextDecisionEvent(file.character, file.worldState) : null;
+          set({ character: file.character, worldState: file.worldState, screen: file.screen, pendingEvent, actionResultLines: null, heldEvent: null, resultChanges: null });
+        },
+        // that life was deleted on another device
+        activeRemoved: () => set({ screen: "start", character: null, pendingEvent: null, actionResultLines: null, heldEvent: null, resultChanges: null }),
+      });
+      const id = activeSlotId();
+      const file = id ? await loadSlotFile(id) : null;
+      if (file?.character) {
+        // a decision the player still owed an answer to when they closed the app comes back too
+        const pendingEvent = file.screen === "home" ? nextDecisionEvent(file.character, file.worldState) : null;
+        set({ character: file.character, screen: file.screen, worldState: file.worldState, pendingEvent, hydrated: true });
+      } else {
+        if (id) setActive(null);
+        set({ hydrated: true });
       }
-      set({ hydrated: true });
+      startCloud();
+    },
+
+    openLife: async (id) => {
+      const prev = activeSlotId();
+      setActive(id); // first, so a backup that has to be promoted lands in this slot
+      const file = await loadSlotFile(id);
+      if (!file?.character) { setActive(prev); return { ok: false, error: "That life couldn't be opened. It may be damaged." }; }
+      const pendingEvent = file.screen === "home" ? nextDecisionEvent(file.character, file.worldState) : null;
+      set({ character: file.character, screen: file.screen, worldState: file.worldState, pendingEvent, actionResultLines: null, heldEvent: null, resultChanges: null });
+      return { ok: true };
+    },
+
+    deleteLife: async (id) => {
+      const wasActive = activeSlotId() === id;
+      await deleteSlot(id);
+      if (wasActive) set({ screen: "start", character: null, pendingEvent: null, actionResultLines: null, heldEvent: null, resultChanges: null });
     },
 
     startNewLife: (firstName, lastName, gender, region, avatarSeed, options) => {
+      if (slotsFull() && !activeSlotId()) return;
       const character = createCharacter(firstName, lastName, gender, region, avatarSeed, options);
       set({ character, screen: "home", pendingEvent: null, actionResultLines: null, heldEvent: null });
       persist(character, "home", get().worldState);
@@ -457,6 +478,7 @@ export const useGameStore = create<GameState>((set, get) => {
     },
 
     beginLife: (character) => {
+      if (slotsFull() && !activeSlotId()) return; // the start screen asks the player to free a slot first
       set({ character, screen: "home", pendingEvent: null, actionResultLines: null, heldEvent: null });
       persist(character, "home", get().worldState);
     },
@@ -741,8 +763,9 @@ export const useGameStore = create<GameState>((set, get) => {
     },
 
     restart: () => {
+      // the life stays in its slot; this just steps away from it
+      setActive(null);
       set({ screen: "start", character: null, pendingEvent: null, actionResultLines: null, heldEvent: null });
-      persist(null, "start", get().worldState);
     },
 
     ageUpMany: (years) => {
@@ -776,6 +799,8 @@ export const useGameStore = create<GameState>((set, get) => {
     importSave: (text) => {
       const r = decodeSave(text);
       if (!r.ok) return { ok: false, error: r.error };
+      if (slotsFull()) return { ok: false, error: "All your life slots are full. Delete one first." };
+      setActive(null); // a pasted life gets a slot of its own; it never replaces the one you were in
       const c = r.payload.character;
       const worldState = r.payload.worldState ?? get().worldState;
       const screen: Screen = r.payload.screen === "gameover" || !c.alive ? "gameover" : "home";
