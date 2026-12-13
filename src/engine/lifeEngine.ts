@@ -277,7 +277,9 @@ export function resolveEvent(c: Character, world: WorldState, event: LifeEvent, 
     c.fullLog.push({ age: c.age, text: line });
   }
   // a chained follow-up wins; otherwise the next queued decision (if any)
-  return next || nextDecisionEvent(c, world) || undefined;
+  // (an effect written as `(c) => (c.money -= 50)` hands back a number: only a real event chains)
+  const chained = next && typeof next === "object" && typeof (next as LifeEvent).id === "string" ? next : undefined;
+  return chained || nextDecisionEvent(c, world) || undefined;
 }
 
 export function spendTimeWith(c: Character, relationshipId: string) {

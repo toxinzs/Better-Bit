@@ -19,7 +19,7 @@ const R = Object.fromEntries(POLICIES.map((p) => [p, { n: 0, mood: 0, seen: 0, s
 function drive(c, w, ev, policy) {
   let g = 0;
   while (ev && g++ < 30) {
-    S.popups++;
+    S.popups++; if (typeof ev.id !== "string") { console.log("NO ID prev", globalThis.__prev, JSON.stringify(ev), "queue", JSON.stringify((c.decisions ?? []).map((d) => d.kind))); S.badText++; }
     const isKd = (ev.id ?? "").startsWith("kd");
     if (isKd) { const k = ev.id.split("-")[0]; S.kinds[k] = (S.kinds[k] ?? 0) + 1; S.kdTotal++; }
     const t0 = ev.text?.(c, w); if (bad(t0)) { S.badText++; console.log("BAD TEXT:", ev.id, t0); }
@@ -29,7 +29,7 @@ function drive(c, w, ev, policy) {
     const pick = policy === "present" ? (good[0] ?? o[0]) : policy === "passive" ? o[o.length > 1 ? 1 : 0] : policy === "careless" ? o[o.length - 1] : o[Math.floor(Math.random() * o.length)];
     const next = resolveEvent(c, w, ev, pick.idx);
     const t = pick.ch.resultText?.(c, w); if (bad(t)) { S.badText++; console.log("BAD RESULT:", ev.id, t); }
-    ev = next;
+    globalThis.__prev = ev.id; ev = next;
   }
 }
 
