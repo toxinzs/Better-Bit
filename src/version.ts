@@ -2,7 +2,7 @@
 // Core Update or DLC pack landing, major for something that changes the
 // game in a fundamental way. Add a matching CHANGELOG entry (newest first)
 // whenever the version bumps - that's what WhatsNewModal reads from.
-export const APP_VERSION = "3.0.0-alpha.33";
+export const APP_VERSION = "3.0.0-alpha.34";
 
 export type ChangelogEntry = {
   version: string;
@@ -11,6 +11,17 @@ export type ChangelogEntry = {
 };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "3.0.0-alpha.34",
+    title: "Crossing the Line",
+    highlights: [
+      "You can now kill someone. It's adults only on both sides, never a child, and it's a chain of choices rather than a button: whether to go through with it (or walk away, or talk to someone first), how, what to do afterwards, and then the long tail.",
+      "Six ways: in a rage, a knife, a gun, poison, a staged accident, or a hired professional. Each has its own odds, cost and trail of evidence, and it can fail.",
+      "Afterwards you can leave, stage it, clean up, call it in, pin it on someone else, or turn yourself in. You might be arrested within days, or detectives might come back years later and you choose how to face them.",
+      "Guilt doesn't go away: it weighs on your mood and stress, can wake you at night, and the people who find out stop speaking to you.",
+      "Under the hood: a real enrolment test checks that university scenes fire and that course load, prizes and mentors change admission odds.",
+    ],
+  },
   {
     version: "3.0.0-alpha.33",
     title: "The School Year",

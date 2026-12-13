@@ -209,7 +209,7 @@ scene({ id: "Senior", min: 17, max: 17, where: "school", w: (x) => (inK12(x.c) ?
     { label: "Coast", sub: "Senioritis", run: (x) => { help(x, -2); hap(x, 5, "A relaxed last year"); x.c.conduct = clamp((x.c.conduct ?? 80) - 3); return `It was the best social year you'd ever had, and a couple of teachers made a point of mentioning it in their comments.`; } },
   ] });
 
-scene({ id: "Burnout", min: 12, max: 22, where: "school", cool: 2, w: (x) => (((x.s.load === "heavy" && (x.c.stress ?? 25) >= 65) || (x.c.stress ?? 25) >= 82) && (inK12(x.c) || inCollege(x.c)) ? 5 : 0),
+scene({ id: "Burnout", min: 12, max: 40, where: "school", cool: 3, w: (x) => ((inK12(x.c) && ((x.s.load === "heavy" && (x.c.stress ?? 25) >= 65) || (x.c.stress ?? 25) >= 82)) || (inCollege(x.c) && (x.c.stress ?? 25) >= 85) ? 5 : 0),
   text: () => `You've been running on empty for weeks. Sleep isn't helping, and you can't remember what you used to enjoy. Something has to give.`,
   opts: () => [
     { label: "Ease off and ask for help", tone: "good", run: (x) => { stress(x, -18); hap(x, 5, "Taking a break"); help(x, 0); if (x.s.load === "heavy") x.s.load = "standard"; return `You told a teacher, and then your family. Nobody said you'd failed. The load came down a notch, and so did the knot in your chest.`; } },

@@ -29,6 +29,7 @@ import { isCourting, startCourtship, buildDateScene, endCourtship, makeOfficial,
 import { askAdvice, askFavor, checkIn, counselling, counsellingCost, doFavor, hobbyTogether } from "./social";
 
 import { random } from "./rng";
+import { buildMurderEvent, murderLock } from "./murder";
 // Everything you can do with a person from their sheet. `actionsFor()` is the
 // pure catalog the UI renders (available / used up / locked, with a reason);
 // `runPersonAction()` performs one. Adult-only options are gated here with
@@ -42,7 +43,7 @@ export type ActionKey =
   | "playWith" | "readStory" | "helpHomework" | "discipline" | "payCollege" | "talkKid" | "cheerKid" | "dayOut"
   | "pushJob" | "pushCollege" | "pushSettle" | "pushMarriage" | "grandDay" | "grandStory"
   | "askLife" | "confide" | "reminisce" | "apologise"
-  | "makeMove" | "confess" | AffairKey | UnionKey | "propose" | "askExclusive" | "endCourt" | "askAdvice" | "doFavor" | "askFavor" | "hobbyTogether" | "counselling" | "checkIn";
+  | "makeMove" | "confess" | AffairKey | UnionKey | "propose" | "askExclusive" | "endCourt" | "askAdvice" | "doFavor" | "askFavor" | "hobbyTogether" | "counselling" | "checkIn" | "murder";
 
 export type ActionCategory = "Connect" | "Outings" | "Money" | "Romance" | "Secret" | "Parenting" | "Conflict" | "Remember";
 
@@ -64,7 +65,7 @@ const CAPS: Record<ActionKey, number> = {
   exText: 3, exCall: 2, argue: 2, stalk: 2, askBack: 1, bootyCall: 2, block: 1, unblock: 1,
   playWith: 3, readStory: 2, helpHomework: 2, discipline: 2, payCollege: 1, talkKid: 2, cheerKid: 2, dayOut: 1, pushJob: 1, pushCollege: 1, pushSettle: 1, pushMarriage: 1, grandDay: 1, grandStory: 2,
   askLife: 2, confide: 1, reminisce: 1, apologise: 1,
-  makeMove: 2, confess: 1, ...AFFAIR_CAPS, ...UNION_CAPS, propose: 1, askExclusive: 1, endCourt: 1, askAdvice: 2, doFavor: 2, askFavor: 1, hobbyTogether: 2, counselling: 1, checkIn: 2,
+  makeMove: 2, confess: 1, ...AFFAIR_CAPS, ...UNION_CAPS, propose: 1, askExclusive: 1, endCourt: 1, askAdvice: 2, doFavor: 2, askFavor: 1, hobbyTogether: 2, counselling: 1, checkIn: 2, murder: 1,
 };
 
 const KID_KEYS: ActionKey[] = [
@@ -170,6 +171,8 @@ function lockFor(c: Character, r: Relationship, key: ActionKey): string | null {
   const theirAge = ageOf(c, r);
   const adultPair = bothAdults(c, r);
   switch (key) {
+    case "murder":
+      return murderLock(c, r);
     case "talk":
       if (blocked) return blocked;
       if (c.age < MIN_AGE_CONVERSATION || theirAge < 3) return "Too young to chat";
@@ -406,6 +409,7 @@ const META: Record<ActionKey, { label: string; icon: string; cat: ActionCategory
   hobbyTogether: { label: "Share a Hobby", icon: "color-palette", cat: "Outings" },
   counselling: { label: "Couples Counselling", icon: "heart-half", cat: "Romance" },
   checkIn: { label: "Check In on Them", icon: "medkit", cat: "Connect" },
+  murder: { label: "Kill Them", icon: "skull", cat: "Conflict" },
   leaveFlowers: { label: "Leave Flowers", icon: "rose", cat: "Remember" },
   remember: { label: "Remember Them", icon: "images", cat: "Remember" },
 };
@@ -413,7 +417,7 @@ const META: Record<ActionKey, { label: string; icon: string; cat: ActionCategory
 const ORDER: ActionKey[] = [
   "talk", "spendTime", "goOut", "party", "sleepover", "gift", "giveMoney", "askMoney",
   "exText", "exCall", "askOut", "askExclusive", "propose", "makeMove", "confess", "meetSecret", "sneakDate", "textThem", "coverTracks", "affairTalk", "endAffair", "stateOfUs", "getaway", "askSpace", "comeHome", "renewVows", "holdHands", "firstKiss", "makeLove", "askBack", "bootyCall",
-  "writeLetter", "visitChild", "argue", "stalk", "block", "unblock",
+  "writeLetter", "visitChild", "argue", "stalk", "murder", "block", "unblock",
   "playWith", "readStory", "helpHomework", "discipline", "payCollege", "talkKid", "cheerKid", "dayOut", "pushJob", "pushCollege", "pushSettle", "pushMarriage", "grandDay", "grandStory",
   "askLife", "confide", "reminisce", "apologise",
   "askAdvice", "doFavor", "askFavor", "hobbyTogether", "checkIn", "counselling",
@@ -813,6 +817,9 @@ function runPersonActionInner(
       return buildFavourEvent(c, r, () => bump(c, r, key));
     case "askFavor":
       return buildAskFavourEvent(c, r, () => bump(c, r, key));
+    case "murder":
+      bump(c, r, key);
+      return buildMurderEvent(c, r, _world);
     case "hobbyTogether":
       bump(c, r, key);
       c.yearLog.push(hobbyTogether(c, r, dim(used)));
