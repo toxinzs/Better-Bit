@@ -42,8 +42,11 @@ ok(availablePersonalLoans(30, 560).some((l) => l.name === "Payday Advance"), "pa
   const poorCredit = adult(480, 100000); poorCredit.residence = { housing: "family", since: 20 };
   const r520 = canRent(poorCredit, "studio"); ok(!r520.ok && /Landlords/.test(r520.reason ?? ""), "landlord refuses a 480 studio: " + r520.reason);
   const r540 = canRent(Object.assign(adult(540, 100000), { residence: { housing: "family", since: 20 } }), "onebed");
-  const r700 = canRent(Object.assign(adult(700, 100000), { residence: { housing: "family", since: 20 } }), "onebed");
-  if (r540.ok && r700.ok) ok(r540.cost > r700.cost, "poor credit pays a bigger deposit"); else console.log("(rent gate keys differ, skipped deposit check)", r540.reason, r700.reason);
+  const sameLife = Object.assign(adult(540, 100000), { residence: { housing: "family", since: 20 } });
+  const r540b = canRent(sameLife, "onebed");
+  sameLife.creditScore = 700; // the same person and place, only the score differs, so the deposit is the only change
+  const r700 = canRent(sameLife, "onebed");
+  if (r540b.ok && r700.ok) ok(r540b.cost > r700.cost, "poor credit pays a bigger deposit"); else console.log("(rent gate keys differ, skipped deposit check)", r540.reason, r700.reason);
 }
 
 // ---------- 2. missed payments escalate ----------

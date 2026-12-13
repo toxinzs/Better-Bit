@@ -8,7 +8,7 @@ import { CrimeMenu, DatingMenu, EndRoadMenu, FertilityMenu, HealthMenu, LessonsM
 import { AmbitionMenu } from "../screens/menus/AmbitionMenus";
 import { CarMenu, FundMenu, HomeMenu, InvestMenu, LoansMenu, RetireMenu } from "../screens/menus/AssetMenus";
 import { CampusMenu, CollegeHub, CollegeMoneyMenu, DegreeMenu, ApplyMenu, ExamMenu, GradMenu, TradesMenu, TranscriptMenu } from "../screens/menus/CollegeMenus";
-import { ClubsMenu, MySchoolMenu, ReportCardMenu, SchoolMenu, SchoolSocialMenu, StudyMenu, TeachersMenu } from "../screens/menus/SchoolMenus";
+import { ClubsMenu, MySchoolMenu, ReportCardMenu, SchoolMenu, GrowingUpMenu, SchoolSocialMenu, StudyMenu, TeachersMenu } from "../screens/menus/SchoolMenus";
 import { FindWorkMenu, OccupationMenu } from "../screens/menus/JobMenus";
 import { LookMenu, ProfileMenu, StatDetailMenu } from "../screens/menus/ProfileMenus";
 import { BudgetMenu, MoveCityMenu, MoveMenu, PlaceHub, RentMenu } from "../screens/menus/PlaceMenus";
@@ -52,6 +52,7 @@ export default function MenuHost({ route }: { route: Route }) {
     case "study": return <StudyMenu />;
     case "myschool": return <MySchoolMenu />;
     case "schoolsocial": return <SchoolSocialMenu />;
+    case "growingup": return <GrowingUpMenu />;
     case "clubs": return <ClubsMenu />;
     case "teachers": return <TeachersMenu />;
     case "college": return <CollegeHub />;

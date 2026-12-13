@@ -2,7 +2,7 @@
 // Core Update or DLC pack landing, major for something that changes the
 // game in a fundamental way. Add a matching CHANGELOG entry (newest first)
 // whenever the version bumps - that's what WhatsNewModal reads from.
-export const APP_VERSION = "3.0.0-alpha.31";
+export const APP_VERSION = "3.0.0-alpha.32";
 
 export type ChangelogEntry = {
   version: string;
@@ -11,6 +11,17 @@ export type ChangelogEntry = {
 };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "3.0.0-alpha.32",
+    title: "Growing Up",
+    highlights: [
+      "Childhood now has a character of its own. From three to seventeen you're a kid who shares or grabs, owns up or blames the dog, goes along with the group chat or says it's not funny, and your parents learn whether to trust you.",
+      "Twenty-seven new moments, each at the age it belongs: the red truck at four, a dare at eight, a stranger in a game chat at eleven, a vape at thirteen, a party with drink at fifteen, an unlocked car at sixteen. Serious things only arrive when you're old enough.",
+      "Secrets matter. Hide a shop-lift or a sneaked-out night and it can be found, which means a conversation, a grounding, and trust that takes years to rebuild. Own up first and it goes much easier.",
+      "Good deeds count too: volunteering, looking after a younger kid, staying sober to get your friends home. They can turn into a real reference at seventeen.",
+      "New Growing up screen under School. By eighteen you're 'the good kid', 'the troublemaker', 'the rebel with a heart', and it nudges who you are as an adult.",
+    ],
+  },
   {
     version: "3.0.0-alpha.31",
     title: "Room to Breathe",

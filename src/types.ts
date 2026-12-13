@@ -593,6 +593,21 @@ export type Appearance = {
 // ---- school (v2.2) ----
 export type SchoolKind = "public" | "private" | "magnet" | "boarding" | "alternative";
 
+// alpha.32: growing up. How far you push against the rules, how much you look after others, how far your parents
+// trust you, and what you're hiding from them. Everything between 3 and 17 reads and writes this.
+export type YouthSecret = { key: string; age: number; sev: 1 | 2 | 3; text: string };
+export type Youth = {
+  rebel: number; // 0-100: how far you push
+  kind: number; // 0-100: how much you look out for other people
+  trust: number; // 0-100: how far your parents trust you
+  secrets: YouthSecret[]; // things they don't know
+  grounded?: number; // grounded until this age is over
+  beats: string[];
+  qAge?: number;
+  label?: string; // who you were, set at 17
+  good?: number; // good deeds done
+};
+
 export type School = {
   name: string;
   kind: SchoolKind;
@@ -977,6 +992,7 @@ export type Character = {
   circle?: Social; // alpha.22: the circle, loneliness, the scenes friends bring
   spending?: Spending; // alpha.28: how you spend what's left
   ageing?: Ageing; // alpha.26: frailty, where you live in old age, who looks after you
+  youth?: Youth; // alpha.32: how you're growing up (engine/youthLife.ts)
   grandparenting?: { beats: string[]; qAge?: number }; // alpha.30: when a grandchild scene last came up
   parenting?: Parenting; // alpha.25: what kind of parent you are, from what you actually do
   gigRep?: number; // 0-100, how well known you are for odd jobs

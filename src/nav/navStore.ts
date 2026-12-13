@@ -9,7 +9,7 @@ import { create } from "zustand";
 export type MenuId =
   | "venues" | "lessons" | "health" | "dating" | "fertility" | "vacations" | "endroad" | "crime"
   | "car" | "home" | "loans" | "invest" | "retire"
-  | "occupation" | "findwork" | "school" | "reportcard" | "study" | "myschool" | "schoolsocial" | "clubs" | "teachers" | "college" | "exam" | "apply" | "trades" | "grad" | "campus" | "collegemoney" | "degree" | "transcript"
+  | "occupation" | "findwork" | "school" | "reportcard" | "study" | "myschool" | "schoolsocial" | "growingup" | "clubs" | "teachers" | "college" | "exam" | "apply" | "trades" | "grad" | "campus" | "collegemoney" | "degree" | "transcript"
   | "body" | "mind" | "habits" | "hobbies" | "achievements" | "tree"
   | "career" | "business" | "bizstart" | "taxes" | "rentals" | "bankrupt"
   | "empire" | "holding" | "acquire" | "luxury" | "fund" | "ambition" | "legacy" | "crew" | "launder"

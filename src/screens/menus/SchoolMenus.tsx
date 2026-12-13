@@ -14,6 +14,7 @@ import { SKILL_LABELS } from "../../data/skills";
 import {
   MAX_ACTIVITIES, UPBRINGING_BLURB, clubStatus, effortLevel, gedCost, hasDiploma, inK12, popularityWord, recommendedTrack, schoolOptions, teacherList,
 } from "../../engine/education";
+import { ensureYouth, kindWord, rebelWord, trustWord, youthLabel } from "../../engine/youthLife";
 import { colors, fonts, fontSize, radii, spacing } from "../../theme";
 import { ms } from "./menuStyles";
 import { tabStyles } from "../tabs/sharedStyles";
@@ -47,6 +48,9 @@ export function SchoolMenu() {
       ) : (
         <>
           <MenuRow icon="document-text" color={colors.looks} title="Report card" summary={card ? `${card.gpa.toFixed(1)} GPA · ${ord(card.rank)} of ${card.classSize}` : `GPA ${(c.gpa ?? 3).toFixed(2)}`} delay={0} onPress={() => push("reportcard")} />
+          {c.age >= 3 && c.age < 18 && (
+            <MenuRow icon="happy" color={colors.happiness} title="Growing up" summary={`${youthLabel(ensureYouth(c))} · ${trustWord(ensureYouth(c).trust).toLowerCase()}`} badge={(ensureYouth(c).grounded ?? 0) > 0 ? "!" : undefined} delay={20} onPress={() => push("growingup")} />
+          )}
           {k12 && (
             <>
               <MenuRow icon="book" color={colors.smarts} title="Study & help" summary={`${c.studyMode === "hard" ? "Studying hard" : c.studyMode === "slack" ? "Taking it easy" : "Normal pace"}${c.track ? ` · plan: ${c.track}` : ""}`} delay={40} onPress={() => push("study")} />
@@ -473,3 +477,46 @@ const styles = StyleSheet.create({
 void ScrollView;
 void tabStyles;
 void getRegion;
+
+export function GrowingUpMenu() {
+  const c = useGameStore((s) => s.character);
+  if (!c) return null;
+  const y = ensureYouth(c);
+  const bar = (n: number, color: string) => (
+    <View style={[styles.track, { marginTop: spacing.xs }]}>
+      <View style={[styles.fill, { width: `${n}%`, backgroundColor: color }]} />
+    </View>
+  );
+  return (
+    <MenuScreen title="Growing up" icon="happy" color={colors.happiness}>
+      <Card>
+        <Text style={ms.subheading}>How you're seen</Text>
+        <Text style={styles.heroTitle}>{youthLabel(y)}</Text>
+        <Text style={[ms.note, { marginTop: spacing.sm }]}>What you do when no one's making you is who you're becoming. By eighteen it settles into who you are.</Text>
+      </Card>
+      <Card>
+        <Text style={ms.subheading}>Rule-breaking</Text>
+        <Text style={styles.heroSub}>{rebelWord(y.rebel)}</Text>
+        {bar(y.rebel, colors.danger)}
+        <Text style={[ms.subheading, { marginTop: spacing.md }]}>Looking out for people</Text>
+        <Text style={styles.heroSub}>{kindWord(y.kind)}</Text>
+        {bar(y.kind, colors.love)}
+        <Text style={[ms.subheading, { marginTop: spacing.md }]}>What your family thinks</Text>
+        <Text style={styles.heroSub}>{trustWord(y.trust)}</Text>
+        {bar(y.trust, colors.primary)}
+      </Card>
+      {(y.grounded ?? 0) > 0 && (
+        <Card style={{ borderColor: colors.danger + "88" }}>
+          <Text style={[ms.subheading, { color: colors.danger }]}>Grounded</Text>
+          <Text style={ms.note}>No going out until it's over. Staying honest from here is the quickest way back.</Text>
+        </Card>
+      )}
+      {y.secrets.length > 0 && (
+        <Card>
+          <Text style={ms.subheading}>On your conscience</Text>
+          <Text style={ms.note}>{y.secrets.length === 1 ? "There's one thing" : `There are ${y.secrets.length} things`} you haven't told them. The longer you wait, the more it weighs. If it comes out first, it's worse.</Text>
+        </Card>
+      )}
+    </MenuScreen>
+  );
+}
