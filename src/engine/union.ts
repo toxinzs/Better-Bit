@@ -361,8 +361,8 @@ export function unionTick(c: Character): void {
   if (years < 2) dc += 3;
   dc += 1.5; // a shared home carries its own ordinary contact
   dc -= u.strain * 0.08;
-  if (years >= 3) dc -= 0.8;
-  if (did === 0) dc -= 3; // nothing deliberate together, all year
+  if (years >= 3) dc -= 0.6;
+  if (did === 0) dc -= 2.2; // nothing deliberate together, all year
   else dc += Math.min(3, did * 0.4);
   dc -= 0.8 * Math.min(4, u.issues.length);
   if (u.close > 70) dc -= (u.close - 70) * 0.12; // nothing stays perfect without being tended
@@ -371,7 +371,10 @@ export function unionTick(c: Character): void {
   if (p.values.includes("money") && (c.worry ?? 0) < 25) dc += 1.5;
   if (u.helped !== undefined && c.age - u.helped <= 2) dc += 2;
   dc += random() * 2 - 1;
-  u.close = clamp(r1(u.close + dc));
+  // a long partnership settles: left alone it cools to a quiet, ordinary level, not to nothing. Only a real
+  // cause (an affair, heavy strain, a year in jail) takes it lower than that.
+  const settle = years >= 6 && !affairOn && u.strain < 55 ? 36 : 0;
+  u.close = clamp(r1(Math.max(u.close >= settle ? settle : 0, u.close + dc)));
 
   // ---- spark
   let ds = years < 2 ? 5 : -1.5;

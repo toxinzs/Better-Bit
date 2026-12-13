@@ -241,6 +241,8 @@ export function tickFriends(c: Character): Trigger[] {
 
     // keeping up costs time: the friendships you don't tend are the ones the rest of your life crowds out
     const worked = r.yr && r.yr.age === c.age - 1 ? Object.values(r.yr.n).reduce((a, b) => a + b, 0) : 0;
+    // old friends pick up where you left off: years of history make a friendship stickier
+    if (!worked && r.level >= 55 && r.status !== "distant" && c.age - (r.met ?? c.age) >= 4 && random() < 0.5) r.level = clamp(r.level + 2);
     if (!worked && r.status !== "distant" && r.level < 88) {
       let extra = 0;
       if (L.away) extra += 1;

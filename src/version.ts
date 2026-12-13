@@ -2,7 +2,7 @@
 // Core Update or DLC pack landing, major for something that changes the
 // game in a fundamental way. Add a matching CHANGELOG entry (newest first)
 // whenever the version bumps - that's what WhatsNewModal reads from.
-export const APP_VERSION = "3.0.0-alpha.22";
+export const APP_VERSION = "3.0.0-alpha.23";
 
 export type ChangelogEntry = {
   version: string;
@@ -11,6 +11,16 @@ export type ChangelogEntry = {
 };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "3.0.0-alpha.23",
+    title: "Balance Pass",
+    highlights: [
+      "Long, quiet marriages settle instead of dying. If you never tend a marriage it cools to an ordinary, steady level rather than to nothing. Only a real cause (an affair, heavy strain, jail) takes it lower.",
+      "Old friends pick up where you left off. A close friend of several years doesn't fade just because life got busy.",
+      "Union and friend drift were softened, so someone who plays quietly keeps more people around them.",
+      "Pacing was checked across whole lives: one decision per birthday, with fewer filler events and more of the stories that matter.",
+    ],
+  },
   {
     version: "3.0.0-alpha.22",
     title: "A Circle of Friends",
