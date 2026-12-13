@@ -16,7 +16,7 @@ export type MenuId =
   | "abroad" | "abroadlist" | "abroadcountry" | "passport" | "travel" | "citizen" | "gohome"
   | "place" | "move" | "movecity" | "rent" | "budget"
   | "social" | "newchannel" | "channel" | "socialfeed" | "inbox" | "deals" | "analytics" | "trending" | "team" | "createpost" | "settings"
-  | "peopleGroup"
+  | "peopleGroup" | "circle"
   | "profile" | "customize" | "statDetail" | "memories" | "person" | "relmap";
 
 export type Route = { id: MenuId; params?: Record<string, string | number | undefined> };

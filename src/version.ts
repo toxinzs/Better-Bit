@@ -2,7 +2,7 @@
 // Core Update or DLC pack landing, major for something that changes the
 // game in a fundamental way. Add a matching CHANGELOG entry (newest first)
 // whenever the version bumps - that's what WhatsNewModal reads from.
-export const APP_VERSION = "3.0.0-alpha.21";
+export const APP_VERSION = "3.0.0-alpha.22";
 
 export type ChangelogEntry = {
   version: string;
@@ -11,6 +11,18 @@ export type ChangelogEntry = {
 };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "3.0.0-alpha.22",
+    title: "A Circle of Friends",
+    highlights: [
+      "Friends are people now. Each has a role you can feel (the rock, the spark, the striver, the confidant, the drifter, the drama), a way you met, and a life that moves without you: weddings, babies, divorces, job losses, moves, bad patches.",
+      "Their big days come to your door as real choices. Stand up at the wedding or send a toaster. Take them in after the divorce. Put your name behind them at work. Go and get them at 2 a.m., or don't.",
+      "Your own life decides what you can keep. Long hours, little kids and a partner all squeeze the time friendships need, and the ones you don't tend fade. Friends who live far away need effort.",
+      "Groups form from where you met people. Reunions, falling-outs where you pick a side, and a best friend who is there, or isn't, when it counts. Losing them hurts.",
+      "A thin circle costs you: stress, happiness, eventually your health. You can have people round, go and meet new ones, or reach out to someone you lost touch with. Quiet people cope better alone.",
+      "Friends reach into the rest of your life: they warn you about your partner, notice when you're broke, cover for each other, and ask you to lie.",
+    ],
+  },
   {
     version: "3.0.0-alpha.21",
     title: "A Career You Live In",

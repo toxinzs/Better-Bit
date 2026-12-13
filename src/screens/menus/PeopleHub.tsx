@@ -10,6 +10,7 @@ import { PersonAvatar } from "../../components/Avatar";
 import { FadeInUp } from "../../motion";
 import { GROUPS } from "../tabs/PeopleTab";
 import { ageOf } from "../../engine/people";
+import { circleWord, ensureCircle, lonelyWord, solid } from "../../engine/friends";
 import { lostTouch, stageOf, thisYear } from "../../engine/bonds";
 import { colors, fonts, fontSize, radii, spacing } from "../../theme";
 import { tabStyles } from "../tabs/sharedStyles";
@@ -20,6 +21,7 @@ const summarize = (names: string[]) => {
   return first.join(", ") + (names.length > 3 ? ` +${names.length - 3}` : "");
 };
 
+const circleSummary = (c: Character): string => { const n = solid(c).length; const soc = ensureCircle(c); return `${circleWord(n)} · ${lonelyWord(soc.lonely).toLowerCase()}`; };
 const bondColor = (n: number) => (n >= 65 ? colors.mint : n >= 35 ? colors.primary : colors.ember);
 
 function roleWord(r: Relationship): string {
@@ -146,6 +148,7 @@ export default function PeopleHub() {
       ) : null}
 
       <SectionLabel>Explore</SectionLabel>
+      {c.age >= 14 && <MenuRow icon="people" color={colors.happiness} title="Your circle" summary={circleSummary(c)} delay={0} onPress={() => push("circle")} />}
       <MenuRow icon="git-network" color={colors.looks} title="Relationship map" summary="Everyone around you, by how close they are" delay={0} onPress={() => push("relmap")} />
 
       <SectionLabel>Everyone</SectionLabel>

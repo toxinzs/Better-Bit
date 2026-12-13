@@ -24,6 +24,7 @@ import { unionTick, partnerNow } from "./union";
 import { recoverWork } from "./unionLife";
 import { tickWorkplace, leaveFactor, overtimePay } from "./workplace";
 import "./workLife";
+import { friendYear } from "./friendLife";
 import { workBeats } from "./workPeople";
 import { youngParentTick } from "./youngParent";
 import { random } from "./rng";
@@ -266,6 +267,7 @@ export const PIPELINE: Step[] = [
   s("people", "union", (c) => unionTick(c)), // the pair itself: closeness, spark, strain; what gets raised, what breaks
   s("people", "young-parent", (c) => youngParentTick(c)), // a baby at 18-24: family reaction, the squeeze, school and work strain
   s("people", "coparent", (c) => casualTick(c)), // a child you share without being together; a secret that comes out
+  s("people", "friends", friendYear), // the circle lives its year: weddings, babies, divorces, crises, who you lose touch with
   s("people", "arcs", (c) => tickArcs(c)), // the stories between you and them: anchors every life gets, pursuits a deep life collects
   s("people", "grief", (c) => grief(c)),
 

@@ -1,3 +1,4 @@
+import { CircleMenu } from "../screens/menus/CircleMenu";
 import { CrewMenu, LaunderMenu } from "../screens/menus/UnderworldMenus";
 import { FamilyLineMenu } from "../screens/menus/LegacyMenus";
 import React from "react";
@@ -68,6 +69,7 @@ export default function MenuHost({ route }: { route: Route }) {
     case "achievements": return <AchievementsMenu />;
     case "tree": return <TreeMenu />;
     case "career": return <CareerMenu />;
+    case "circle": return <CircleMenu />;
     case "business": return <BusinessMenu />;
     case "bizstart": return <StartBusinessMenu bizKey={String(route.params?.key ?? "")} />;
     case "empire": return <EmpireMenu />;

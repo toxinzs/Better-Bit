@@ -141,6 +141,31 @@ export type Relationship = {
   favorite?: boolean; // starred: first in your circle and on the map
   met?: number; // your age when you met (friends, coworkers, partners)
   known?: string[]; // what you've learned about who they are (engine/knowing.ts): values, quirk, want, fear, past, secret
+  pal?: Pal; // a friend: where you met, what their own life is doing, what you've been through together (engine/friends.ts)
+};
+
+// ---- friends (engine/friends.ts) ----
+export type FriendOrigin = "childhood" | "school" | "work" | "neighbour" | "hobby" | "abroad" | "chance" | "online";
+export type Pal = {
+  how: FriendOrigin;
+  life?: { mate?: "single" | "partnered" | "married" | "divorced"; kids?: number; away?: boolean; struggle?: "job" | "drink" | "low" | "money"; since?: number };
+  stood?: boolean; // you stood up at their wedding
+  godchild?: boolean; // you are godparent to their child
+  staying?: number; // age at which they moved onto your sofa
+  beats?: string[]; // one-off scenes already played with them ("wedding", "baby"...)
+  last?: number; // age of the last real scene together
+};
+export type Social = {
+  best?: string; // relationship id of your best friend
+  bestSince?: number;
+  lonely: number; // consecutive years without anyone close
+  qAge?: number; // age at which this year's social scene was queued
+  met?: Record<string, number>; // group key -> age you last all got together
+  host?: number; // age you last hosted
+  made?: number; // age you last made a friend on purpose
+  offered?: number; // age a friend last offered you a lifeline
+  askedLonely?: number; // age you were last asked what you were going to do about the quiet
+  beats?: string[];
 };
 
 // ---- a partnership's health (engine/union.ts) ----
@@ -882,6 +907,7 @@ export type Character = {
   partTime?: Job | null; // a second, part-time job alongside school or a career
   workYears?: number; // years spent in any job - experience for interviews
   work?: WorkLife; // alpha.21: reputation, burnout, the story of the career
+  circle?: Social; // alpha.22: the circle, loneliness, the scenes friends bring
   gigRep?: number; // 0-100, how well known you are for odd jobs
   gigsThisYear?: number;
   appsThisYear?: number; // job applications made this year (capped)

@@ -288,6 +288,7 @@ export function refreshCoworkers(c: Character): void {
     if (r.level >= 55) {
       r.type = "friend";
       r.boss = false;
+      r.pal = { how: "work" };
       return true;
     }
     return !r.alive; // keep memorials

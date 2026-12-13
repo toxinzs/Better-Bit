@@ -54,6 +54,7 @@ export function onEnterSchoolStage(c: Character, stage: EducationStage): void {
     if (belongsToCurrentStage) return true;
     if (r.type === "classmate" && r.level >= 55) {
       r.type = "friend";
+      r.pal = { how: "school" };
       return true;
     }
     return false;

@@ -92,6 +92,7 @@ import { afterBuyHome, afterSellHome, ensureLocation, moveBackHome, moveTo, rent
 import { cityByKey } from "../data/cities";
 import { apply as engineApplyVisa, ensureAbroad, leaveVoluntarily as engineLeaveAbroad, naturalize as engineNaturalize, returnTo as engineReturnTo, sendMoneyHome as engineSendMoneyHome, studyLanguage as engineStudyLanguage, takeTrip as engineTakeTrip, withdraw as engineWithdrawVisa } from "../engine/immigration";
 import type { LanguageKey } from "../data/countries";
+import { hostGathering as engineHost, makeFriends as engineMakeFriends } from "../engine/friendLife";
 import { takeTimeOff as engineTimeOff, flexEvent as engineFlex } from "../engine/workLife";
 import { askForPromotion, askForRaise, doNetwork as engineNetwork, retire, setWorkMode, takeCourse as engineCourse, toggleUnion } from "../engine/career";
 import { expand, fireStaff, hire, marketing, sellBusiness, closeBusiness, startBusiness } from "../engine/business";
@@ -214,6 +215,8 @@ type GameState = {
   setWorkMode: (mode: "coast" | "steady" | "grind") => void;
   askRaise: () => void;
   askPromotion: () => void;
+  hostGathering: () => void;
+  makeFriends: () => void;
   takeTimeOff: () => void;
   askFlex: () => void;
   doNetwork: () => void;
@@ -607,6 +610,8 @@ export const useGameStore = create<GameState>((set, get) => {
     askPromotion: () => applyToCharacterWithWorld((c, w) => { askForPromotion(c, w); }),
     takeTimeOff: () => applyToCharacterWithWorld((c, w) => { engineTimeOff(c, w); }),
     askFlex: () => applyChained((c) => engineFlex(c)),
+    hostGathering: () => applyChained((c) => engineHost(c)),
+    makeFriends: () => applyChained((c) => engineMakeFriends(c)),
     doNetwork: () => applyToCharacter((c) => { engineNetwork(c); }),
     takeCourse: () => applyToCharacter((c) => { engineCourse(c); }),
     toggleUnion: () => applyToCharacter((c) => { toggleUnion(c); }),
