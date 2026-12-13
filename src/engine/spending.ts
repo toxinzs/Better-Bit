@@ -97,10 +97,10 @@ function offerScene(c: Character): void {
   if (c.age >= 22 && c.money >= sum(c, 5000) && inc > 0 && !beat(s, "splurge" + Math.floor(c.age / 4))) opts.push({ kind: "spSplurge", weight: 1.5, beat: "splurge" + Math.floor(c.age / 4) });
   if (c.age >= 30 && c.age <= 65 && inc > sum(c, 30000) && !beat(s, "keepup" + Math.floor(c.age / 6))) opts.push({ kind: "spKeepUp", weight: 1.2, beat: "keepup" + Math.floor(c.age / 6) });
   if (c.age >= 25 && c.money >= sum(c, 3000) && !beat(s, "give" + Math.floor(c.age / 5))) opts.push({ kind: "spGive", weight: 1, beat: "give" + Math.floor(c.age / 5) });
-  if (s.habit >= 60 && mo < 2 && inc > 0 && !beat(s, "crunch" + Math.floor(c.age / 4))) opts.push({ kind: "spCrunch", weight: 4, beat: "crunch" + Math.floor(c.age / 4) });
+  if (((s.habit >= 50 && mo < 3) || mo < 1.5) && c.age >= 22 && inc > 0 && !beat(s, "crunch" + Math.floor(c.age / 4))) opts.push({ kind: "spCrunch", weight: 4, beat: "crunch" + Math.floor(c.age / 4) });
   if (!opts.length) return;
   const strong = opts.some((o) => o.weight >= 4);
-  if (!strong && random() > 0.2) return;
+  if (!strong && random() > 0.28) return;
   const total = opts.reduce((t, o) => t + o.weight, 0);
   let x = random() * total, chosen = opts[0];
   for (const o of opts) { x -= o.weight; if (x <= 0) { chosen = o; break; } }

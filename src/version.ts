@@ -2,7 +2,7 @@
 // Core Update or DLC pack landing, major for something that changes the
 // game in a fundamental way. Add a matching CHANGELOG entry (newest first)
 // whenever the version bumps - that's what WhatsNewModal reads from.
-export const APP_VERSION = "3.0.0-alpha.28";
+export const APP_VERSION = "3.0.0-alpha.29";
 
 export type ChangelogEntry = {
   version: string;
@@ -11,6 +11,14 @@ export type ChangelogEntry = {
 };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "3.0.0-alpha.29",
+    title: "Tidying Up",
+    highlights: [
+      "The money crunch (spending past what you can cover) now shows up for anyone running a thin cushion, not only big spenders, and spending moments turn up a little more often.",
+      "Checked that marriages respond to how you treat them: a couple where you keep up with each other lasts to fifty about eight times in ten, one you ignore about six in ten.",
+    ],
+  },
   {
     version: "3.0.0-alpha.28",
     title: "Where the Money Goes",

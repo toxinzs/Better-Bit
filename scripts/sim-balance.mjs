@@ -30,14 +30,14 @@ let badText = 0, exceptions = 0;
 const pops = Object.fromEntries(BANDS.map((b) => [b[2], []])); // per-year popup counts
 const share = {}; let totalPop = 0;
 const stat = Object.fromEntries(BANDS.map((b) => [b[2], { h: 0, hp: 0, st: 0, n: 0 }]));
-const life = { ages: [], earlyDeaths: 0, cause: {}, divorces: 0, affairs: 0, kids: 0, partnered30: 0, partnered50: 0, bankrupt: 0, employed: 0, empYears: 0, lonelyYears: 0, adultYears: 0, solid40: [], cash: { 30: [], 50: [], 65: [] }, nw: { 30: [], 50: [], 65: [] }, maxQ: 0, solidAt: {}, chains: 0, quietYears: 0, delays: [], stale: {}, queued: 0, qSum: 0, qN: 0, busyYears: 0, years: 0 };
+const life = { scenes: {}, ages: [], earlyDeaths: 0, cause: {}, divorces: 0, affairs: 0, kids: 0, partnered30: 0, partnered50: 0, bankrupt: 0, employed: 0, empYears: 0, lonelyYears: 0, adultYears: 0, solid40: [], cash: { 30: [], 50: [], 65: [] }, nw: { 30: [], 50: [], 65: [] }, maxQ: 0, solidAt: {}, chains: 0, quietYears: 0, delays: [], stale: {}, queued: 0, qSum: 0, qN: 0, busyYears: 0, years: 0 };
 const kindsByBand = Object.fromEntries(BANDS.map((b) => [b[2], {}]));
 
 function drive(c, w, ev, yearBox) {
   let g = 0;
   while (ev && g++ < 40) {
     if (g > 1) { yearBox.chain = (yearBox.chain ?? 0) + 1; }
-    else { yearBox.n++; const b = bucket(ev.id); share[b] = (share[b] ?? 0) + 1; totalPop++; kindsByBand[band(c.age)][b] = (kindsByBand[band(c.age)][b] ?? 0) + 1; }
+    else { yearBox.n++; { const kid = String(ev.id).replace(/-[a-z0-9]{6,}$/, ""); life.scenes[kid] = (life.scenes[kid] ?? 0) + 1; } const b = bucket(ev.id); share[b] = (share[b] ?? 0) + 1; totalPop++; kindsByBand[band(c.age)][b] = (kindsByBand[band(c.age)][b] ?? 0) + 1; }
     const t0 = ev.text?.(c, w); if (bad(t0)) { badText++; console.log("BAD TEXT", ev.id, String(t0).slice(0, 100)); }
     const o = (ev.choices ?? []).map((ch, idx) => ({ ch, idx })).filter((x) => !x.ch.disabled);
     if (!o.length) break;
@@ -85,7 +85,7 @@ for (let i = 0; i < N; i++) {
   } catch (e) { exceptions++; if (exceptions < 4) console.log("THROW", e.message, (e.stack ?? "").split("\n").slice(1, 5).join(" | ")); }
   life.ages.push(c.age);
   life.cause[c.causeOfDeath ?? "alive"] = (life.cause[c.causeOfDeath ?? "alive"] ?? 0) + 1;
-  if (c.age < 40) life.earlyDeaths++;
+  if (c.age < 40) { life.earlyDeaths++; (life.earlyCause ??= {})[c.causeOfDeath ?? "?"] = ((life.earlyCause ??= {})[c.causeOfDeath ?? "?"] ?? 0) + 1; }
   life.divorces += (c.memories ?? []).filter((m) => m.kind === "divorced").length;
   life.affairs += (c.memories ?? []).filter((m) => /cheated/.test(m.kind)).length;
   life.kids += c.relationships.filter((r) => r.type === "child").length;
@@ -102,7 +102,9 @@ console.log(`\n== how lives feel (happy / health / stress) ==`);
 for (const b of BANDS) { const s = stat[b[2]]; console.log(`${b[2].padEnd(6)} ${Math.round(s.h / Math.max(1, s.n))} / ${Math.round(s.hp / Math.max(1, s.n))} / ${Math.round(s.st / Math.max(1, s.n))}`); }
 console.log(`\n== how lives end ==`);
 console.log(`lifespan p10 ${q(life.ages, 0.1)} p50 ${q(life.ages, 0.5)} p90 ${q(life.ages, 0.9)}; dead before 40: ${(100 * life.earlyDeaths / N).toFixed(0)}%`);
+console.log(`early (<40) causes: ${JSON.stringify(life.earlyCause ?? {})}`);
 console.log(`causes: ${Object.entries(life.cause).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, v]) => `${k} ${v}`).join(", ")}`);
+console.log(`rare scenes per 100 lives: ${["wkReview", "wkOffer", "frWarn", "frLifeline", "hlAlone", "hlFarewell", "hlDrive", "spCrunch", "spGive", "spKeepUp", "spHoliday", "spSplurge"].map((k) => k + " " + (100 * (life.scenes[k.toLowerCase()] ?? life.scenes[k] ?? 0) / N).toFixed(0)).join(", ")}`);
 console.log(`\n== lives ==`);
 console.log(`employed 25-60: ${(100 * life.employed / Math.max(1, life.empYears)).toFixed(0)}% of years; bankruptcies ${(100 * life.bankrupt / N).toFixed(0)}% of lives`);
 console.log(`partnered at 30: ${(100 * life.partnered30 / N).toFixed(0)}%, at 50: ${(100 * life.partnered50 / N).toFixed(0)}%; divorces/life ${(life.divorces / N).toFixed(2)}; affairs/life ${(life.affairs / N).toFixed(2)}; kids/life ${(life.kids / N).toFixed(1)}`);
