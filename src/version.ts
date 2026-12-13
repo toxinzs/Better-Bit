@@ -2,7 +2,7 @@
 // Core Update or DLC pack landing, major for something that changes the
 // game in a fundamental way. Add a matching CHANGELOG entry (newest first)
 // whenever the version bumps - that's what WhatsNewModal reads from.
-export const APP_VERSION = "3.0.0-alpha.30";
+export const APP_VERSION = "3.0.0-alpha.31";
 
 export type ChangelogEntry = {
   version: string;
@@ -11,6 +11,15 @@ export type ChangelogEntry = {
 };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "3.0.0-alpha.31",
+    title: "Room to Breathe",
+    highlights: [
+      "Adult life stopped you with a popup every single year. Now, after a busy year, a decision that isn't urgent can wait, so about one year in four is genuinely quiet, and the big moments stand out.",
+      "Quiet years say something about your life: the lectures, the job, the person you share dinners with.",
+      "Tax returns stopped coming up every year for people in their twenties, and family asking for money comes up less often and never two years running.",
+    ],
+  },
   {
     version: "3.0.0-alpha.30",
     title: "Grandchildren",

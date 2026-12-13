@@ -999,6 +999,8 @@ export type Character = {
   lifeLog?: YearRecord[];
   recentEvents?: { id: string; age: number }[];
   quietLastYear?: boolean;
+  popupLastYear?: boolean; // alpha.31: last year stopped you with a popup (the Director lets you breathe after one)
+  reqAge?: number; // alpha.31: the age at which someone last asked you for money
   fullLog: LogEntry[];
   triggeredEvents: string[];
 };

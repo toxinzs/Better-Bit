@@ -9,11 +9,13 @@
 
 import type { Character, LifeEvent, WorldState } from "../types";
 import { EVENTS } from "../data/events";
+import { ageOf } from "./people";
 import { getLifeStage } from "./lifeStage";
 import { randomInt, pickWeighted } from "./util";
 import { random } from "./rng";
 import { allows } from "./status";
 import { nextDecisionEvent } from "./decisionQueue";
+import { priorityOf } from "./decisionQueue";
 import { tickPrison, tickReentry } from "./prison";
 import { tickRecordClock, tickAnkleMonitor, tickJuvenileRecordClear } from "./crime";
 
@@ -24,6 +26,18 @@ const REPEAT_COOLDOWN_YEARS = 8;
 // two quiet years in a row is much rarer than that.
 const QUIET_YEAR_CHANCE = 0.18;
 const QUIET_AFTER_QUIET_CHANCE = 0.04;
+
+// After a year that stopped you with a popup, a decision that isn't urgent can wait a year. Without this the queues
+// (people, work, money, family) always had something ready and an adult life never had a quiet year, which makes
+// every popup feel like the last one. Urgent decisions (a death, an arrest, a diagnosis) never wait. By age: the
+// chance a non-urgent decision is held back after a busy year.
+function breather(age: number): number {
+  if (age < 5) return 0;
+  if (age <= 17) return 0.15;
+  if (age <= 35) return 0.36;
+  if (age <= 64) return 0.3;
+  return 0.18;
+}
 
 const QUIET_LINES: Record<string, string[]> = {
   baby: [
@@ -52,6 +66,22 @@ const QUIET_LINES: Record<string, string[]> = {
     "A slow, peaceful year at your own pace.",
   ],
 };
+
+/** A quiet year says something about the life it was a quiet year in. */
+function quietLines(c: Character): string[] {
+  const stage = getLifeStage(c.age);
+  const base = QUIET_LINES[stage] ?? QUIET_LINES.adult;
+  if (stage !== "adult") return base;
+  const out = [...base];
+  const partner = c.relationships.find((r) => r.type === "partner" && r.alive && !r.hidden);
+  if (c.inCollege) out.push("A year of lectures, late library nights and a lot of instant noodles.", "Term followed term. You got through the reading, mostly.");
+  else if (c.job) out.push(`A year at work as a ${c.job.title.toLowerCase()}: the same people, the same coffee, a few small wins.`, "Work took its share of the year and gave a bit back.");
+  else out.push("A slow year, between things. You filled it with small plans.");
+  if (partner) out.push(`A quiet year with ${partner.name.split(" ")[0]}. Ordinary dinners, a good few lazy weekends.`, `${partner.name.split(" ")[0]} and you found a rhythm this year, and it held.`);
+  if (c.age <= 30) out.push("The kind of year you won't remember in detail and will miss anyway: late nights, cheap meals and friends on the sofa.", "You spent the year working out, a little, who you are when no one's watching.");
+  if (c.relationships.some((r) => r.type === "child" && r.alive && ageOf(c, r) < 12)) out.push("The year went in school runs, packed lunches and bedtime stories.");
+  return out;
+}
 
 export function rememberEvent(c: Character, id: string): void {
   const recent = (c.recentEvents ??= []);
@@ -114,13 +144,15 @@ export function directYear(c: Character, world: WorldState, opts: { skipRandomEv
     }
 
     const due = choicePool.filter((e) => e.id.startsWith("ripple-"));
-    const decision = nextDecisionEvent(c, world);
-    const quiet = !decision && !c.social?.crisis && due.length === 0 && random() < (c.quietLastYear ? QUIET_AFTER_QUIET_CHANCE : QUIET_YEAR_CHANCE);
+    const urgentWaiting = (c.decisions ?? []).some((q) => priorityOf(q.kind) === 0);
+    const rest = !!c.popupLastYear && !urgentWaiting && !c.social?.crisis && (c.decisions ?? []).length > 0 && random() < breather(c.age);
+    const decision = rest ? null : nextDecisionEvent(c, world);
+    const quiet = rest || !decision && !c.social?.crisis && due.length === 0 && random() < (c.quietLastYear ? QUIET_AFTER_QUIET_CHANCE : QUIET_YEAR_CHANCE);
     c.quietLastYear = quiet;
     if (decision) {
       pendingEvent = decision;
     } else if (quiet) {
-      const lines = QUIET_LINES[getLifeStage(c.age)] ?? QUIET_LINES.adult;
+      const lines = quietLines(c);
       c.yearLog.push(lines[randomInt(0, lines.length - 1)]);
     } else if (due.length > 0 && random() < 0.45) {
       // something you did years ago comes back: these get a nudge ahead of the ordinary draw, and
@@ -134,5 +166,6 @@ export function directYear(c: Character, world: WorldState, opts: { skipRandomEv
     }
   }
 
+  c.popupLastYear = !!pendingEvent;
   return pendingEvent;
 }

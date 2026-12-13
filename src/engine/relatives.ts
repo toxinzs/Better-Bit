@@ -233,13 +233,14 @@ export function tickRelatives(c: Character, world: WorldState): void {
     }
 
     // ---- money requests from people who know you can spare it ----
-    if (!requestQueued && c.age >= 18 && age >= 18 && c.money >= 200 && r.level >= 30 && !r.blocked && r.status === "active") {
+    if (!requestQueued && c.age >= 18 && age >= 18 && c.money >= 200 && r.level >= 30 && !r.blocked && r.status === "active" && (c.reqAge === undefined || c.age - c.reqAge >= 2)) {
       const eligible = ["friend", "sibling", "mother", "father", "child"].includes(r.type);
-      const chance = 0.03 + ((r.wealth ?? 50) < 35 ? 0.03 : 0);
+      const chance = (c.age <= 30 ? 0.018 : 0.03) + ((r.wealth ?? 50) < 35 ? 0.03 : 0);
       if (eligible && random() < chance) {
         const amount = Math.max(100, Math.round((randomInt(200, 2500) * (1.6 - (r.wealth ?? 50) / 100)) / 50) * 50);
         queueDecision(c, { kind: "request", relId: r.id, data: { amount } });
         requestQueued = true;
+        c.reqAge = c.age;
       }
     }
   }

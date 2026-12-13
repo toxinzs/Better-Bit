@@ -71,7 +71,7 @@ for (let i = 0; i < N; i++) {
   const g = newPerson(c, { type: "grandchild", age: 6 }); g.level = 55; g.coParent = k.id; c.relationships.push(g);
   k.alive = false; k.diedAge = 41;
   let seen = false;
-  for (let y = 0; y < 3 && !seen; y++) { const res = ageUp(c, w); let ev = res.pendingEvent ?? nextDecisionEvent(c, w), gg = 0; while (ev && gg++ < 6) { if (String(ev.id).startsWith("gkorphan")) { seen = true; const before = g.level; resolveEvent(c, w, ev, 0); console.log(`orphan scene seen, bond ${before} -> ${g.level}`); break; } const o = (ev.choices ?? []).findIndex((x) => !x.disabled); ev = o >= 0 ? resolveEvent(c, w, ev, o) : null; } }
+  for (let y = 0; y < 8 && !seen; y++) { const res = ageUp(c, w); let ev = res.pendingEvent ?? nextDecisionEvent(c, w), gg = 0; while (ev && gg++ < 6) { if (String(ev.id).startsWith("gkorphan")) { seen = true; const before = g.level; resolveEvent(c, w, ev, 0); console.log(`orphan scene seen, bond ${before} -> ${g.level}`); break; } const o = (ev.choices ?? []).findIndex((x) => !x.disabled); ev = o >= 0 ? resolveEvent(c, w, ev, o) : null; } }
   if (!seen) { console.log("ORPHAN SCENE NEVER CAME"); S.fails++; }
 }
 for (const k of ["passive", "attentive"]) { const r = R[k]; console.log(`${k}: ${r.n} lives, ${r.withGk} with living grandchildren at the end, ${(r.born / r.n).toFixed(1)} grandchildren born per life, median bond ${med(r.bond)}`); }

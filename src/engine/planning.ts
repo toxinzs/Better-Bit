@@ -49,7 +49,8 @@ export function tickTaxSeason(c: Character): void {
   }
   // you settle into a way of doing your taxes; it's only a decision again every few years or when your tax jumps
   const st = c.taxStyle;
-  if (!st || c.age - st.age >= 5 || paid > st.paid * 1.6) { queueDecision(c, { kind: "txFile", data: { paid } }); return; }
+  const jump = !!st && paid > st.paid * 1.6 && paid - st.paid > 4000 * li(c) && c.age - st.age >= 2;
+  if (!st || c.age - st.age >= (c.age < 30 ? 6 : 5) || jump) { queueDecision(c, { kind: "txFile", data: { paid } }); return; }
   const o = filingOptions(c, paid);
   if (st.k === "standard") { c.money += o.standard; c.yearLog.push(`Your tax return came back with a refund of ${money(o.standard)}.`); }
   else if (st.k === "accountant") { const net = Math.max(0, o.accountant.refund - o.accountant.fee); c.money += net; c.yearLog.push(`Your accountant did your taxes. ${money(net)} back after their fee.`); }
