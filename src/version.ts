@@ -2,7 +2,7 @@
 // Core Update or DLC pack landing, major for something that changes the
 // game in a fundamental way. Add a matching CHANGELOG entry (newest first)
 // whenever the version bumps - that's what WhatsNewModal reads from.
-export const APP_VERSION = "3.0.0-alpha.29";
+export const APP_VERSION = "3.0.0-alpha.30";
 
 export type ChangelogEntry = {
   version: string;
@@ -11,6 +11,18 @@ export type ChangelogEntry = {
 };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "3.0.0-alpha.30",
+    title: "Grandchildren",
+    highlights: [
+      "Your grandchildren are people now, not a number on a list. How near they live and how you and their parent get on decide how much of you they get, and the days you give them build the bond.",
+      "A call at dawn when one is born, a few days of looking after them, the sweets stash their parent doesn't know about, the hospital at night, the school play, the teenager who tells you what they can't tell their parents, the money for university, and the evening they ask where the family really comes from.",
+      "A grown child's marriage can end while their children are small, and you decide what you can give. If one of your children dies, their children are yours to look after, and inherit their share.",
+      "If you and a child fall out, you may not see their children. Writing to ask is one of the harder letters in the game.",
+      "New things to do with a grandchild from their page: a day together, a story.",
+      "If you have no children left, a grown grandchild can carry the family line on.",
+    ],
+  },
   {
     version: "3.0.0-alpha.29",
     title: "Tidying Up",

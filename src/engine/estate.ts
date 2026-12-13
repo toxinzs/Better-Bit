@@ -44,7 +44,11 @@ export function settleEstate(c: Character, totalWealth: number): void {
   const kids = c.relationships.filter((r) => r.alive && r.type === "child");
   const partner = c.relationships.find((r) => r.alive && (r.type === "partner"));
   const sibs = c.relationships.filter((r) => r.alive && r.type === "sibling");
-  const family = kids.length > 0 ? kids : sibs.length > 0 ? sibs : [];
+  // a child who has died is survived by their own: the grandchildren take that share between them
+  const deadKids = c.relationships.filter((r) => r.type === "child" && !r.alive && r.status !== "placed");
+  const orphaned = c.relationships.filter((r) => r.alive && r.type === "grandchild" && deadKids.some((k) => k.id === r.coParent));
+  const heirs = [...kids, ...orphaned];
+  const family = heirs.length > 0 ? heirs : sibs.length > 0 ? sibs : [];
   const lines: { name: string; amount: number }[] = [];
   let charity = 0;
   const share = (list: typeof family, amount: number) => { if (list.length === 0) return false; const each = Math.round(amount / list.length); for (const r of list) lines.push({ name: r.name, amount: each }); return true; };

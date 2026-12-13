@@ -113,6 +113,8 @@ export type Relationship = {
   order?: { by: "you" | "them"; untilAge: number; ignoring?: boolean };
   // a child of yours: hidden growth values that shape how they turn out
   care?: ParentCare; // alpha.26: a mother or father who needs looking after
+  // alpha.30: a grandchild (engine/grandkids.ts): how much of you they get, and what's passed between you
+  grand?: { time?: number; beats?: string[]; spoil?: number; trust?: number; skill?: string; helped?: boolean; heard?: boolean; seen?: number };
   kid?: {
     smarts: number;
     discipline: number;
@@ -975,6 +977,7 @@ export type Character = {
   circle?: Social; // alpha.22: the circle, loneliness, the scenes friends bring
   spending?: Spending; // alpha.28: how you spend what's left
   ageing?: Ageing; // alpha.26: frailty, where you live in old age, who looks after you
+  grandparenting?: { beats: string[]; qAge?: number }; // alpha.30: when a grandchild scene last came up
   parenting?: Parenting; // alpha.25: what kind of parent you are, from what you actually do
   gigRep?: number; // 0-100, how well known you are for odd jobs
   gigsThisYear?: number;

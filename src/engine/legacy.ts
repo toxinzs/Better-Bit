@@ -29,8 +29,10 @@ export type Heir = { rel: Relationship; age: number; inherited: number; pending:
 // A living child who wasn't given up for adoption. `pending` marks one who got nothing because the will went elsewhere.
 export function heirsOf(c: Character): Heir[] {
   const est = c.estate;
-  return c.relationships
-    .filter((r) => r.alive && r.type === "child" && r.status !== "placed")
+  const kids = c.relationships.filter((r) => r.alive && r.type === "child" && r.status !== "placed");
+  // no child left to carry it on: a grown grandchild can
+  const pool = kids.length ? kids : c.relationships.filter((r) => r.alive && r.type === "grandchild" && !r.hidden && ageOf(c, r) >= 18);
+  return pool
     .map((r) => {
       const line = est?.lines.find((l) => l.name === r.name);
       return { rel: r, age: ageOf(c, r), inherited: line?.amount ?? 0, pending: !line };

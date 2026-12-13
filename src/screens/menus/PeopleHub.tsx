@@ -1,3 +1,4 @@
+import { grandkidsOf } from "../../engine/grandkids";
 import React from "react";
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -22,7 +23,7 @@ const summarize = (names: string[]) => {
   return first.join(", ") + (names.length > 3 ? ` +${names.length - 3}` : "");
 };
 
-const familySummary = (c: Character): string => { const m = minorsOf(c).length, k = kidsOf(c).length; return m ? `${m} at home · $${upkeepOf(c).toLocaleString()} a year` : `${k} grown`; };
+const familySummary = (c: Character): string => { const m = minorsOf(c).length, k = kidsOf(c).length, gk = grandkidsOf(c).length; const gs = gk ? ` · ${gk} grandchild${gk === 1 ? "" : "ren"}` : ""; return m ? `${m} at home · $${upkeepOf(c).toLocaleString()} a year${gs}` : k ? `${k} grown${gs}` : gs.slice(3); };
 const circleSummary = (c: Character): string => { const n = solid(c).length; const soc = ensureCircle(c); return `${circleWord(n)} · ${lonelyWord(soc.lonely).toLowerCase()}`; };
 const bondColor = (n: number) => (n >= 65 ? colors.mint : n >= 35 ? colors.primary : colors.ember);
 
@@ -151,7 +152,7 @@ export default function PeopleHub() {
 
       <SectionLabel>Explore</SectionLabel>
       {c.age >= 14 && <MenuRow icon="people" color={colors.happiness} title="Your circle" summary={circleSummary(c)} delay={0} onPress={() => push("circle")} />}
-      {kidsOf(c).length > 0 && <MenuRow icon="happy" color={colors.love} title="Your family" summary={familySummary(c)} delay={0} onPress={() => push("family")} />}
+      {(kidsOf(c).length > 0 || grandkidsOf(c).length > 0) && <MenuRow icon="happy" color={colors.love} title="Your family" summary={familySummary(c)} delay={0} onPress={() => push("family")} />}
       <MenuRow icon="git-network" color={colors.looks} title="Relationship map" summary="Everyone around you, by how close they are" delay={0} onPress={() => push("relmap")} />
 
       <SectionLabel>Everyone</SectionLabel>

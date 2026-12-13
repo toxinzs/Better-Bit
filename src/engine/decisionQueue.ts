@@ -37,7 +37,7 @@ const SOFT = new Set([
   "amOffer", "pIntro", "pGoalAsk", "pRival", "pScheme", "pGrudge", "rtNudge",
   "ypJudge", "pvKindness", "pvNeighbour", "pvTraining", "rlTip", "ugOffer", "ugRival",
   "eGala", "eOffer", "lgName", "unRut", "unMile", "unMid", "wkBoss", "wkMentor", "wkOffer", "wkReview", "wkRestless",
-  "spHoliday", "spSplurge", "spKeepUp", "spGive", "spCrunch", "hlScreen", "hlAlone", "hlDrive", "hlFarewell", "kdGift", "kdAsk", "kdSibling", "kdSit", "kdMeet", "kdQuit", "kdCrush",
+  "spHoliday", "spSplurge", "spKeepUp", "spGive", "spCrunch", "hlScreen", "hlAlone", "hlDrive", "hlFarewell", "gkStay", "gkRules", "gkLearn", "gkDay", "gkGrown", "gkStories", "kdGift", "kdAsk", "kdSibling", "kdSit", "kdMeet", "kdQuit", "kdCrush",
   "frFlake", "frEnvy", "frReconnect", "frReunion", "frSplit", "frSide", "frCover",
 ]);
 export const SOFT_PER_YEAR = 2;

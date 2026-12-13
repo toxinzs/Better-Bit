@@ -4,6 +4,7 @@ import { PERSON_JOBS, addPerson, ageOf, uid } from "./people";
 import { addNews } from "./relatives";
 import { clamp } from "./util";
 import { GIFT, credit, ensureKid } from "./kidLife";
+import { welcomeGrandchild } from "./grandkids";
 
 import { random } from "./rng";
 // Raising kids and letting them go. Parenting actions depend on how old the
@@ -326,13 +327,14 @@ export function tickKids(c: Character): void {
       addNews(c, "wedding", r, `${n} got married.`);
     } else if (age >= 24 && age <= 42 && r.married && (k.grandKids ?? 0) < 4 && grandParents < 8 && random() < 0.07) {
       k.grandKids = (k.grandKids ?? 0) + 1;
-      addPerson(c, {
+      const gc = addPerson(c, {
         type: "grandchild",
         age: 0,
         lastName: r.name.split(" ").slice(-1)[0],
         level: 60,
         fields: { coParent: r.id },
       });
+      welcomeGrandchild(c, gc, r);
       c.stats.happiness = clamp(c.stats.happiness + 8);
       addNews(c, "baby", r, `${n} had a baby - you're a grandparent!`, true);
       c.yearLog.push(`${n} had a baby. You're a grandparent!`);

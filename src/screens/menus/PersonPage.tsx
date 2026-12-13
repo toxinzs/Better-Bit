@@ -29,6 +29,7 @@ import { phaseOf, closeWord, sparkWord, strainWord, airedIssues, issueLabel, yea
 import { roleOf, styleOf, STYLE } from "../../engine/workplace";
 import { friendNotes, lifeLine, roleOfFriend, ROLE } from "../../engine/friends";
 import { kidLine, kidNotes, natureLine } from "../../engine/kidLife";
+import { grandLine, grandNotes } from "../../engine/grandkids";
 import { CARE_WORD, parentNeed } from "../../engine/ageing";
 import { CONDITIONS } from "../../engine/mortality";
 import { playSound } from "../../sound";
@@ -147,6 +148,16 @@ export function PersonPage({ id }: { id: string }) {
               <View style={{ marginTop: spacing.sm, alignItems: "center" }}>
                 <Text style={[styles.blurb, { marginTop: 0, fontFamily: fonts.semiBold }]}>{natureLine(c, r)}</Text>
                 <Text style={[styles.blurb, { marginTop: 4, fontSize: fontSize.sm }]}>{kidNotes(c, r).join(" · ")}.</Text>
+                {line ? <Text style={[styles.blurb, { marginTop: 4, fontSize: fontSize.sm }]}>{line}</Text> : null}
+              </View>
+            );
+          })() : null}
+          {r.alive && r.type === "grandchild" && !r.hidden ? (() => {
+            const line = grandLine(c, r);
+            return (
+              <View style={{ marginTop: spacing.sm, alignItems: "center" }}>
+                <Text style={[styles.blurb, { marginTop: 0, fontFamily: fonts.semiBold }]}>{natureLine(c, r)}</Text>
+                <Text style={[styles.blurb, { marginTop: 4, fontSize: fontSize.sm }]}>{grandNotes(c, r).join(" · ")}.</Text>
                 {line ? <Text style={[styles.blurb, { marginTop: 4, fontSize: fontSize.sm }]}>{line}</Text> : null}
               </View>
             );

@@ -5,6 +5,7 @@ import { MIN_AGE_CONVERSATION } from "./lifeStage";
 import { romanceAllowed } from "./romanceRules";
 import { buildDisciplineEvent, helpHomework, kidLock, payForCollege, playWith, pressure, readStory } from "./kids";
 import { cheerKid, dayOut, talkKid } from "./kidLife";
+import { grandDay, grandLock, grandStory } from "./grandkids";
 import {
   adjustSanity, buildArgueEvent, buildStalkEvent, bumpHarass, canAskBack, askBack as doAskBack, exCall as doExCall,
   exText as doExText, isViolation, orderLock, violationArrest,
@@ -39,7 +40,7 @@ export type ActionKey =
   | "makeLove" | "writeLetter" | "visitChild"
   | "exText" | "exCall" | "argue" | "stalk" | "askBack" | "bootyCall" | "block" | "unblock"
   | "playWith" | "readStory" | "helpHomework" | "discipline" | "payCollege" | "talkKid" | "cheerKid" | "dayOut"
-  | "pushJob" | "pushCollege" | "pushSettle" | "pushMarriage"
+  | "pushJob" | "pushCollege" | "pushSettle" | "pushMarriage" | "grandDay" | "grandStory"
   | "askLife" | "confide" | "reminisce" | "apologise"
   | "makeMove" | "confess" | AffairKey | UnionKey | "propose" | "askExclusive" | "endCourt" | "askAdvice" | "doFavor" | "askFavor" | "hobbyTogether" | "counselling" | "checkIn";
 
@@ -61,7 +62,7 @@ const CAPS: Record<ActionKey, number> = {
   holdHands: 1, firstKiss: 1, askOut: 1, breakUp: 1, leaveFlowers: 1, remember: 1,
   makeLove: 3, writeLetter: 2, visitChild: 1,
   exText: 3, exCall: 2, argue: 2, stalk: 2, askBack: 1, bootyCall: 2, block: 1, unblock: 1,
-  playWith: 3, readStory: 2, helpHomework: 2, discipline: 2, payCollege: 1, talkKid: 2, cheerKid: 2, dayOut: 1, pushJob: 1, pushCollege: 1, pushSettle: 1, pushMarriage: 1,
+  playWith: 3, readStory: 2, helpHomework: 2, discipline: 2, payCollege: 1, talkKid: 2, cheerKid: 2, dayOut: 1, pushJob: 1, pushCollege: 1, pushSettle: 1, pushMarriage: 1, grandDay: 1, grandStory: 2,
   askLife: 2, confide: 1, reminisce: 1, apologise: 1,
   makeMove: 2, confess: 1, ...AFFAIR_CAPS, ...UNION_CAPS, propose: 1, askExclusive: 1, endCourt: 1, askAdvice: 2, doFavor: 2, askFavor: 1, hobbyTogether: 2, counselling: 1, checkIn: 2,
 };
@@ -75,7 +76,7 @@ const EX_ONLY: ActionKey[] = ["exText", "exCall", "argue", "stalk", "askBack", "
 const CONTACT_KEYS: ActionKey[] = [
   "talk", "spendTime", "goOut", "party", "sleepover", "gift", "giveMoney", "askMoney", "makeLove", "holdHands", "firstKiss",
   "askOut", "askExclusive", "endCourt", "propose", "makeMove", "confess", "meetSecret", "sneakDate", "textThem", "coverTracks", "affairTalk", "endAffair", "stateOfUs", "getaway", "askSpace", "comeHome", "renewVows", "exText", "exCall", "argue", "stalk", "askBack", "bootyCall",
-  "playWith", "readStory", "helpHomework", "discipline", "payCollege", "talkKid", "cheerKid", "dayOut", "pushJob", "pushCollege", "pushSettle", "pushMarriage",
+  "playWith", "readStory", "helpHomework", "discipline", "payCollege", "talkKid", "cheerKid", "dayOut", "pushJob", "pushCollege", "pushSettle", "pushMarriage", "grandDay", "grandStory",
   "askLife", "confide", "reminisce", "apologise",
   "askAdvice", "doFavor", "askFavor", "hobbyTogether", "counselling", "checkIn",
 ];
@@ -158,6 +159,7 @@ function lockFor(c: Character, r: Relationship, key: ActionKey): string | null {
   }
   if (key === "writeLetter" || key === "visitChild") return "n/a";
   if (EX_ONLY.includes(key) && r.type !== "ex") return "n/a";
+  if (key === "grandDay" || key === "grandStory") return grandLock(c, r, key);
   if (KID_KEYS.includes(key)) return kidLock(c, r, key);
   // unblocking is the one thing you can do to somebody you've blocked
   if (key === "unblock") return r.blocked ? null : "n/a";
@@ -388,6 +390,8 @@ const META: Record<ActionKey, { label: string; icon: string; cat: ActionCategory
   talkKid: { label: "Ask About Their Day", icon: "chatbubbles", cat: "Parenting" },
   cheerKid: { label: "Be There for Their Thing", icon: "ribbon", cat: "Parenting" },
   dayOut: { label: "A Day Out", icon: "sunny", cat: "Parenting" },
+  grandDay: { label: "A Day Together", icon: "sunny", cat: "Parenting" },
+  grandStory: { label: "Tell Them a Story", icon: "book", cat: "Parenting" },
   pushJob: { label: "Push Them to Get a Job", icon: "briefcase", cat: "Parenting" },
   pushCollege: { label: "Encourage College", icon: "school", cat: "Parenting" },
   pushSettle: { label: "Nudge Them to Settle Down", icon: "heart-half", cat: "Parenting" },
@@ -410,7 +414,7 @@ const ORDER: ActionKey[] = [
   "talk", "spendTime", "goOut", "party", "sleepover", "gift", "giveMoney", "askMoney",
   "exText", "exCall", "askOut", "askExclusive", "propose", "makeMove", "confess", "meetSecret", "sneakDate", "textThem", "coverTracks", "affairTalk", "endAffair", "stateOfUs", "getaway", "askSpace", "comeHome", "renewVows", "holdHands", "firstKiss", "makeLove", "askBack", "bootyCall",
   "writeLetter", "visitChild", "argue", "stalk", "block", "unblock",
-  "playWith", "readStory", "helpHomework", "discipline", "payCollege", "talkKid", "cheerKid", "dayOut", "pushJob", "pushCollege", "pushSettle", "pushMarriage",
+  "playWith", "readStory", "helpHomework", "discipline", "payCollege", "talkKid", "cheerKid", "dayOut", "pushJob", "pushCollege", "pushSettle", "pushMarriage", "grandDay", "grandStory",
   "askLife", "confide", "reminisce", "apologise",
   "askAdvice", "doFavor", "askFavor", "hobbyTogether", "checkIn", "counselling",
   "endCourt", "breakUp",
@@ -717,6 +721,14 @@ function runPersonActionInner(
     case "dayOut":
       bump(c, r, key);
       c.yearLog.push(dayOut(c, r));
+      return null;
+    case "grandDay":
+      bump(c, r, key);
+      c.yearLog.push(grandDay(c, r));
+      return null;
+    case "grandStory":
+      bump(c, r, key);
+      c.yearLog.push(grandStory(c, r));
       return null;
     case "payCollege":
       bump(c, r, key);
