@@ -2,7 +2,7 @@
 // Core Update or DLC pack landing, major for something that changes the
 // game in a fundamental way. Add a matching CHANGELOG entry (newest first)
 // whenever the version bumps - that's what WhatsNewModal reads from.
-export const APP_VERSION = "3.0.0-alpha.25";
+export const APP_VERSION = "3.0.0-alpha.26";
 
 export type ChangelogEntry = {
   version: string;
@@ -11,6 +11,20 @@ export type ChangelogEntry = {
 };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "3.0.0-alpha.26",
+    title: "Growing Older",
+    highlights: [
+      "Your body keeps a margin now, and it shrinks. Age, illness and neglect wear it down; looking after yourself and being looked after hold it up. Your Health menu shows how you're doing.",
+      "Long illnesses have stages: early, developing, advanced. Treatment slows them, catching them early helps most, and some, like cancer, can go into remission.",
+      "A proper check-up every few years can find something quiet before it's loud. Skip them, and what turns up later tends to turn up worse.",
+      "Old age asks real questions: a fall, a memory that's slipping, whether to give up the keys, who looks after you, and whether home is still home. Help at home, a grown child's spare room, a good or a basic care home, each with its own cost.",
+      "What your children do for you is what your years of parenting made them willing to do. A child you were close to opens the spare room. One you drifted from may not pick up.",
+      "It works the other way too. Your parents get old while you're busy. Move them in, pay for help, share it with your siblings (or find out which of them won't), or leave it to them and live with that.",
+      "The last years are a choice: stay home and comfortable, fight it with everything, or make it count: make peace with the one you stopped speaking to, a day with the one who matters, letters for later.",
+      "Medicines and care cost real money each year, and your country's health system decides how much of it you carry. If the money runs out, something gives.",
+    ],
+  },
   {
     version: "3.0.0-alpha.25",
     title: "Kids Are People",

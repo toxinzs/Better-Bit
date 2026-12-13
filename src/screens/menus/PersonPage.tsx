@@ -29,6 +29,7 @@ import { phaseOf, closeWord, sparkWord, strainWord, airedIssues, issueLabel, yea
 import { roleOf, styleOf, STYLE } from "../../engine/workplace";
 import { friendNotes, lifeLine, roleOfFriend, ROLE } from "../../engine/friends";
 import { kidLine, kidNotes, natureLine } from "../../engine/kidLife";
+import { CARE_WORD, parentNeed } from "../../engine/ageing";
 import { CONDITIONS } from "../../engine/mortality";
 import { playSound } from "../../sound";
 import { colors, fonts, fontSize, radii, spacing } from "../../theme";
@@ -147,6 +148,15 @@ export function PersonPage({ id }: { id: string }) {
                 <Text style={[styles.blurb, { marginTop: 0, fontFamily: fonts.semiBold }]}>{natureLine(c, r)}</Text>
                 <Text style={[styles.blurb, { marginTop: 4, fontSize: fontSize.sm }]}>{kidNotes(c, r).join(" · ")}.</Text>
                 {line ? <Text style={[styles.blurb, { marginTop: 4, fontSize: fontSize.sm }]}>{line}</Text> : null}
+              </View>
+            );
+          })() : null}
+          {r.alive && (r.type === "mother" || r.type === "father") && r.care ? (() => {
+            const need = parentNeed(c, r);
+            return (
+              <View style={{ marginTop: spacing.sm, alignItems: "center" }}>
+                <Text style={[styles.blurb, { marginTop: 0, fontFamily: fonts.semiBold }]}>{CARE_WORD[r.care.where]}{r.care.split ? " · costs shared" : ""}.</Text>
+                <Text style={[styles.blurb, { marginTop: 4, fontSize: fontSize.sm }]}>{need >= 75 ? "Needs a lot of help now." : need >= 55 ? "Needs more help than they'll admit." : "Still managing, mostly."}</Text>
               </View>
             );
           })() : null}

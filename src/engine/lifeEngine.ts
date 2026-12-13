@@ -20,6 +20,7 @@ import { tickSocialWorld } from "./socialWorld";
 import { ambientMessageTick } from "./relationships";
 import { addPerson, ensurePeople, newPerson, refreshCoworkers } from "./people";
 import { deathChance } from "./mortality";
+import { ageingMortality } from "./ageing";
 import { tickRelatives } from "./relatives";
 import { tickAdoption, tickPregnancy } from "./intimacy";
 import { tickExes, tickSanity } from "./exes";
@@ -227,7 +228,7 @@ export function ageUp(c: Character, world: WorldState, opts: { skipRandomEvents?
 
   // death roll: very low health raises the odds sharply but never guarantees death on its own
   const dieFromHealth = c.stats.health <= 0 && random() < 0.4;
-  const dieFromAge = random() < Math.min(0.95, deathChance(c.age, c.stats.health) * conditionMortality(c));
+  const dieFromAge = random() < Math.min(0.95, deathChance(c.age, c.stats.health) * conditionMortality(c) * ageingMortality(c));
   if (dieFromHealth || dieFromAge) {
     die(
       c,

@@ -1,3 +1,4 @@
+import { careCost, ensureAgeing, frailtyWord, LIVING_WORD, medsCost, stageOf, STAGE_WORD } from "../../engine/ageing";
 import React, { useState } from "react";
 import { ageOf } from "../../engine/people";
 import { ScrollView, Text, TouchableOpacity, View } from "react-native";
@@ -159,7 +160,7 @@ export function HealthMenu() {
               <View key={cond.key} style={ms.rowBlock}>
                 <View style={ms.rowHead}>
                   <Text style={ms.ownedName}>{def ? def.label[0].toUpperCase() + def.label.slice(1) : cond.key}</Text>
-                  <Text style={[ms.listingSub, { color: cond.treated ? colors.health : colors.danger }]}>{cond.treated ? "Treated" : "Untreated"}</Text>
+                  <Text style={[ms.listingSub, { color: cond.treated ? colors.health : colors.danger }]}>{cond.stage ? `${STAGE_WORD[stageOf(cond)]} · ` : ""}{cond.treated ? "Treated" : "Untreated"}{cond.early ? " · caught early" : ""}</Text>
                 </View>
                 {!cond.treated && <Button label={`Get treatment ($${cost.toLocaleString()})`} icon="medkit" variant="secondary" onPress={() => treatCondition(cond.key)} style={ms.inlineBtn} />}
               </View>
@@ -167,6 +168,22 @@ export function HealthMenu() {
           })}
         </Card>
       )}
+
+      {(character.age >= 50 || (character.ageing?.frailty ?? 0) >= 18 || (character.ageing?.living ?? "own") !== "own") && (() => {
+        const ag = ensureAgeing(character);
+        const meds = medsCost(character), care = careCost(character);
+        return (
+          <Card>
+            <Text style={ms.subheading}>Growing older</Text>
+            <View style={ms.statRow}><Text style={ms.listingName}>Your body</Text><Text style={[ms.ownedValue, { color: ag.frailty >= 55 ? colors.danger : ag.frailty >= 35 ? colors.happiness : colors.health }]}>{frailtyWord(ag.frailty)}</Text></View>
+            <View style={ms.statRow}><Text style={ms.listingName}>How you live</Text><Text style={ms.ownedValue}>{LIVING_WORD[ag.living]}</Text></View>
+            {meds > 0 && <View style={ms.statRow}><Text style={ms.listingName}>Medicines</Text><Text style={ms.ownedValue}>${meds.toLocaleString()} a year</Text></View>}
+            {care > 0 && <View style={ms.statRow}><Text style={ms.listingName}>Care</Text><Text style={ms.ownedValue}>${care.toLocaleString()} a year</Text></View>}
+            <View style={[ms.statRow, { borderBottomWidth: 0, marginBottom: 0, paddingBottom: 0 }]}><Text style={ms.listingName}>Last check-up</Text><Text style={ms.ownedValue}>{ag.screen === undefined ? "Never" : `At ${ag.screen}`}</Text></View>
+            <Text style={[ms.note, { marginTop: 6 }]}>A check-up every few years catches the quiet things early, and early is a different illness from late.</Text>
+          </Card>
+        );
+      })()}
 
       <Card>
         <Text style={ms.subheading}>Care</Text>

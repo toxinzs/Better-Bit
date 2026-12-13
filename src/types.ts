@@ -112,6 +112,7 @@ export type Relationship = {
   // a restraining order between you: by "them" (they filed against you) or "you"
   order?: { by: "you" | "them"; untilAge: number; ignoring?: boolean };
   // a child of yours: hidden growth values that shape how they turn out
+  care?: ParentCare; // alpha.26: a mother or father who needs looking after
   kid?: {
     smarts: number;
     discipline: number;
@@ -618,7 +619,33 @@ export type Diploma = "diploma" | "ged" | "none";
 
 // An illness or long-term condition the player has. `key` matches
 // engine/health.ts's PLAYER_CONDITIONS (which extends mortality.ts CONDITIONS).
-export type PlayerCondition = { key: string; since: number; treated?: boolean };
+export type PlayerCondition = {
+  key: string; since: number; treated?: boolean;
+  stage?: 1 | 2 | 3; // how far a long illness has got (engine/ageing.ts): early, developing, advanced
+  early?: boolean; // found at a check-up rather than when it was already bad
+};
+
+// ---- growing old (engine/ageing.ts); every field optional so older saves load as they were ----
+export type Ageing = {
+  frailty: number; // 0-100, hidden: how much of a margin your body has left
+  living: "own" | "help" | "family" | "care"; // how you live now
+  with?: string; // the relationship id of the grown child you live with
+  tier?: "basic" | "good"; // the care home you chose
+  free?: boolean; // a partner is doing the caring, so it costs money nobody sees
+  falls: number;
+  screen?: number; // age of your last proper check-up
+  refuses?: boolean; // won't go to the doctor
+  keys?: "kept" | "handed"; // driving, once the question has been asked
+  poa?: boolean; // your affairs are in order
+  hid?: boolean; // you kept a memory problem quiet
+  wish?: "home" | "fight" | "count"; // what you chose for the last years
+  farewells?: number;
+  asked?: number; // age you were last asked about help (so it isn't every year)
+  qAge?: number; // age of the last scene (one a year)
+  beats?: string[];
+};
+// ...and what a parent of yours is going through
+export type ParentCare = { where: "own" | "you" | "help" | "home"; since: number; asked?: number; split?: boolean; neglect?: number };
 
 export type StatNote = { reason: string; delta: number };
 
@@ -933,6 +960,7 @@ export type Character = {
   workYears?: number; // years spent in any job - experience for interviews
   work?: WorkLife; // alpha.21: reputation, burnout, the story of the career
   circle?: Social; // alpha.22: the circle, loneliness, the scenes friends bring
+  ageing?: Ageing; // alpha.26: frailty, where you live in old age, who looks after you
   parenting?: Parenting; // alpha.25: what kind of parent you are, from what you actually do
   gigRep?: number; // 0-100, how well known you are for odd jobs
   gigsThisYear?: number;

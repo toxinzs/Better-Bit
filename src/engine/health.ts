@@ -134,10 +134,11 @@ export function conditionMortality(c: Character): number {
   for (const cond of c.conditions ?? []) {
     let m = playerConditionDef(cond.key)?.mortality ?? 1;
     if (cond.treated) m = Math.max(1, m * 0.55);
+    if (cond.stage === 1) m = 1 + (m - 1) * 0.7; else if (cond.stage === 3) m = 1 + (m - 1) * 1.4;
     mult *= m;
   }
   // softened: the death table is already tuned for a whole life, conditions push it up, not through the roof
-  return Math.min(1 + (mult - 1) * 0.6, 5);
+  return Math.min(1 + (mult - 1) * 0.45, 4);
 }
 
 export function causeFromConditions(c: Character): string | undefined {

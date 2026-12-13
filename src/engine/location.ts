@@ -1,3 +1,4 @@
+import { hostedAway, livingCover } from "./careState";
 import { Character, Lifestyle, RentKey, Residence } from "../types";
 import { tapFund } from "./finance";
 import { CITIES, City, citiesFor, cityByKey, defaultCityFor, CITY_BIRTH_WEIGHT } from "../data/cities";
@@ -103,6 +104,7 @@ export function tickLocation(c: Character): void {
   if (carried) {
     budget.income = carried.income;
     budget.tax = carried.tax;
+    budget.upkeep = carried.upkeep; // what kids, medicines and care already cost this year
   }
 
   // family home: it ends when the parents are gone, and a grown-up with a wage moves on
@@ -138,7 +140,7 @@ export function tickLocation(c: Character): void {
   }
 
   // rent (and the landlord's yearly nudge upwards)
-  if (res.housing === "rent") {
+  if (res.housing === "rent" && !hostedAway(c)) {
     const opt = rentOption(res.rentKey) ?? RENT_OPTIONS[1];
     const market = rentFor(c, city, opt.key);
     res.rent = Math.round(Math.max(res.rent ?? market, 1) * (1 + random() * 0.05));
@@ -149,7 +151,7 @@ export function tickLocation(c: Character): void {
   }
 
   // food, bills, transport
-  const living = Math.round(livingCost(c) * livingShare(c));
+  const living = Math.round(livingCost(c) * livingShare(c) * livingCover(c));
   if (living > 0) {
     c.money -= living;
     budget.living = living;

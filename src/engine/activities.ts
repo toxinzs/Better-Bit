@@ -176,6 +176,7 @@ export function visitDoctor(c: Character): void {
     return;
   }
   c.money -= cost;
+  if (c.age >= 40) (c.ageing ??= { frailty: 0, living: "own", falls: 0, beats: [] }).screen = c.age; // a doctor's check-up counts as a screening
   const gain = c.stats.health < 60 ? 10 : 6;
   c.stats.health = clamp(c.stats.health + gain);
   const found = (c.conditions ?? []).filter((x) => !x.treated).length;

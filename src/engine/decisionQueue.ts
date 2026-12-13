@@ -31,12 +31,13 @@ const URGENT = new Set([
   "funeral", "diagnosis", "crisis", "orderServed", "dForeclose",
   "ugArrest", "ugCaught", "ugRaid", "ugRetaliate", "ugBetray",
   "jlParole", "jlFight", "rxFirst", "txAudit", "hsRobbed", "afCaught", "afFound", "wkBurnout",
+  "hlFall", "hlLast", "hlMind", "hlHelp",
 ]);
 const SOFT = new Set([
   "amOffer", "pIntro", "pGoalAsk", "pRival", "pScheme", "pGrudge", "rtNudge",
   "ypJudge", "pvKindness", "pvNeighbour", "pvTraining", "rlTip", "ugOffer", "ugRival",
   "eGala", "eOffer", "lgName", "unRut", "unMile", "unMid", "wkBoss", "wkMentor", "wkOffer", "wkReview", "wkRestless",
-  "kdGift", "kdAsk", "kdSibling", "kdSit", "kdMeet", "kdQuit", "kdCrush",
+  "hlScreen", "hlAlone", "hlDrive", "hlFarewell", "kdGift", "kdAsk", "kdSibling", "kdSit", "kdMeet", "kdQuit", "kdCrush",
   "frFlake", "frEnvy", "frReconnect", "frReunion", "frSplit", "frSide", "frCover",
 ]);
 export const SOFT_PER_YEAR = 2;

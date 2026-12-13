@@ -109,6 +109,7 @@ export function attention(c: Character): number {
   else if (!p) a -= 8;
   if ((c.stress ?? 25) > 70) a -= 10;
   a -= Math.max(0, minorsOf(c).length - 1) * 6;
+  if (c.relationships.some((r) => r.alive && (r.type === "mother" || r.type === "father") && r.care?.where === "you")) a -= 6; // a parent living with you takes some of you too
   if (c.inJail) a = 0;
   return clamp(Math.round(a));
 }
