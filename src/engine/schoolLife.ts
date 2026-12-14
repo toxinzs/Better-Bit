@@ -111,7 +111,7 @@ scene({ id: "Praise", min: 6, max: 16, where: "school", cool: 3, w: (x) => (inK1
 
 // ---- the load and the favourite subject
 
-scene({ id: "Load", min: 11, max: 17, where: "school", cool: 3, w: (x) => (!inK12(x.c) ? 0 : !seen(x.s, "Load") && x.a >= 14 ? 6 : !seen(x.s, "Load") ? 2.2 : 0.5),
+scene({ id: "Load", min: 11, max: 17, where: "school", cool: 3, w: (x) => (!inK12(x.c) ? 0 : !seen(x.s, "Load") && x.a >= 12 ? 4.5 : !seen(x.s, "Load") ? 2.2 : 0.5),
   text: (x) => `It's time to choose your classes for next year. ${x.a >= 14 ? `The advanced options are open, and the guidance sheet says they "look very good" to universities.` : `You can take the standard mix, go for the extra challenge, or ease off a bit.`}`,
   opts: () => [
     { label: "A heavy load", sub: "Advanced classes. Real stress.", tone: "good", run: (x) => { x.s.load = "heavy"; x.s.loadAge = x.a; stress(x, 5); hap(x, -2, "A heavy timetable"); return `The timetable has no gaps in it. You'll be good at this, and tired, and a little bit proud of both.`; } },
@@ -192,7 +192,7 @@ scene({ id: "Buddy", min: 12, max: 17, where: "school", cool: 3, w: (x) => (inK1
 
 // ---- where it's all heading
 
-scene({ id: "Plan", min: 16, max: 17, where: "school", w: (x) => (inK12(x.c) && !x.c.track ? 6 : 0),
+scene({ id: "Plan", min: 15, max: 17, where: "school", w: (x) => (inK12(x.c) && !x.c.track ? (x.a >= 16 ? 6 : 4.5) : 0),
   text: (x) => `Everyone seems to know what they're doing next. Your ${x.exam} results are only months away, and the application deadlines are closing in. Where is this all pointing?`,
   opts: (x) => [
     { label: "University", sub: x.c.stats.smarts >= 60 ? "You've got the marks for it" : undefined, tone: x.c.stats.smarts >= 60 ? ("good" as const) : undefined, run: (x2) => { x2.c.track = "college"; help(x2, 2); return `You started reading prospectuses at night and pretending to hate it.`; } },
@@ -201,7 +201,7 @@ scene({ id: "Plan", min: 16, max: 17, where: "school", w: (x) => (inK12(x.c) && 
     { label: "Straight into work", run: (x2) => { x2.c.track = "work"; return `You want a paycheque and a door of your own. It's a reason as good as any.`; } },
   ] });
 
-scene({ id: "Senior", min: 17, max: 17, where: "school", w: (x) => (inK12(x.c) ? 5 : 0),
+scene({ id: "Senior", min: 17, max: 18, where: "school", w: (x) => (inK12(x.c) ? 4.5 : 0),
   text: () => `It's your last year at school. Everyone says it's both the most important and the least important year of your life.`,
   opts: () => [
     { label: "All in", sub: "Give it everything", tone: "good", run: (x) => { help(x, 4); stress(x, 6); hap(x, -2, "Last-year pressure"); smart(x, 1); return `You gave up half your weekends and most of your excuses. It was the hardest year you'd had.`; } },
@@ -300,12 +300,16 @@ export function schoolLifeYear(c: Character, _w: WorldState): void {
   }
   if (!list.length) return;
   const strong = list.filter((o) => o.w >= 5);
-  const pool = strong.length ? strong : list;
+  const dueList = list.filter((o) => o.w >= 4);
+  const pool = strong.length ? strong : dueList.length ? dueList : list;
   // an ordinary year of school gives way to a childhood scene that's already queued; a set-age moment never does
-  if (!strong.length && (c.youth?.qAge === c.age || random() > 0.55)) return;
+  // a moment that's due (weight 4+) usually lands, but not the first year it could: it spreads over two or three years, so a quiet year can still happen between the set-age ones
+  const due = list.some((o) => o.w >= 4);
+  if (!strong.length && !due && (c.youth?.qAge === c.age || random() > 0.55)) return;
   const total = pool.reduce((t, o) => t + o.w, 0);
   let r = random() * total, chosen = pool[0];
   for (const o of pool) { r -= o.w; if (r <= 0) { chosen = o; break; } }
+  if (!strong.length && chosen.w >= 4 && random() > (c.age < chosen.s.min + (chosen.s.id === "Load" ? 2 : 1) ? 0.45 : 0.85)) return;
   queueDecision(c, { kind: "sl" + chosen.s.id });
   s.qAge = c.age;
 }

@@ -2,7 +2,7 @@
 // Core Update or DLC pack landing, major for something that changes the
 // game in a fundamental way. Add a matching CHANGELOG entry (newest first)
 // whenever the version bumps - that's what WhatsNewModal reads from.
-export const APP_VERSION = "3.0.0-alpha.36";
+export const APP_VERSION = "3.0.0-alpha.37";
 
 export type ChangelogEntry = {
   version: string;
@@ -11,6 +11,13 @@ export type ChangelogEntry = {
 };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "3.0.0-alpha.37",
+    title: "Room to Breathe",
+    highlights: [
+      "The big school moments (choosing your classes, planning what comes next, your final year) no longer stack up one per year from fourteen to seventeen. They now spread over two or three years, so the teenage years have quiet stretches again.",
+    ],
+  },
   {
     version: "3.0.0-alpha.36",
     title: "Their Own Lives",
