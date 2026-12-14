@@ -320,7 +320,7 @@ export function workBeats(c: Character, world: WorldState): void {
     opts.push({ kind: "wkClash", weight: 0.35 + Math.max(0, hrs - 44) * 0.07, data: k ? { kid: k.id } : undefined });
   }
   if (j.company && j.company.size !== "Small business") opts.push({ kind: "wkReorg", weight: 0.4, data: { kind: boss && random() < 0.55 ? "newboss" : "survivors" } });
-  if (j.review && j.review.perf >= 78 && !(wp.beats ?? []).some((b) => b.startsWith("rv") && c.age - Number(b.slice(2)) < 3)) opts.push({ kind: "wkReview", weight: 1.4 });
+  if (j.review && j.review.perf >= 72 && !(wp.beats ?? []).some((b) => b.startsWith("rv") && c.age - Number(b.slice(2)) < 3)) opts.push({ kind: "wkReview", weight: 2.6 });
   if (wp.looking !== undefined) opts.push({ kind: "wkOffer", weight: 2.2 });
   else if (w.rep >= 58 && (j.perf ?? 55) >= 62 && rung >= 1) opts.push({ kind: "wkOffer", weight: 0.6 });
   if (!opts.length) return;

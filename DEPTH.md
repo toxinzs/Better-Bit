@@ -120,3 +120,6 @@ dates, exclusivity, the proposal as a thread (right now "Met someone" makes a pa
 
 **Slice 3u (3.0.0-alpha.37): teen quiet years.** Measured with `sim-youth`: ages 14, 16 and 17 had 0–2% quiet years because the set-age school scenes (`slLoad` strong at 14+, `slPlan` strong at 16, `slSenior` strong at 17) fired every time. Now they are "due" scenes (weight 4.5, not strong): `slLoad` from 12, `slPlan` from 15 (strong only at 16), `slSenior` 17–18. A due scene is chosen over ordinary ones, ignores the youth-scene year block, and lands 45% of the time in its first one or two eligible years and 85% after, so each spreads over two or three ages. Result: ages 12–17 now sit at 7–13% quiet years, and the scenes still reach 74–100% of lives.
 \n
+
+**Slice 3v (3.0.0-alpha.38): rare adult scenes.** Audit (200-life `sim-career`/`sim-friends`): `wkReview` 11, `frWarn` 3, `frLifeline` 22 (fine), `wkOffer` 203 (fine; the "mentor leaves" worry was a non-issue, `wkLeave` is parental leave). `wkReview` now needs a review score of 72+ (was 78) at weight 2.6 (was 1.4) → 54. `frWarn` needs a confidant/rock friend at level 55+ and a union with close under 55, strain 48+ or trust under 70 (was 45/60/60), weight 2.4 (was 1.4), with a per-friend four-year cooldown (`wn<floor(age/4)>` pal beat) → 7.
+

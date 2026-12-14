@@ -502,8 +502,8 @@ export function friendYear(c: Character, _world: WorldState): void {
   if (p && u) {
     const rubbing = sol.filter((r) => r.level >= 50 && !["rock", "confidant"].includes(roleOfFriend(r)))[0];
     if (rubbing && (u.strain >= 40 || freeTime(c) < 45)) opts.push({ kind: "frSide", weight: 0.9, data: { id: rubbing.id } });
-    const wise = sol.filter((r) => r.level >= 55 && ["confidant", "rock"].includes(roleOfFriend(r)))[0];
-    if (wise && (u.close < 45 || u.strain >= 60 || (p.trust ?? 100) < 60)) opts.push({ kind: "frWarn", weight: 1.4, data: { id: wise.id } });
+    const wise = sol.filter((r) => r.level >= 55 && ["confidant", "rock"].includes(roleOfFriend(r)) && !(ensurePal(c, r).beats ?? []).includes(`wn${Math.floor(c.age / 4)}`))[0];
+    if (wise && (u.close < 55 || u.strain >= 48 || (p.trust ?? 100) < 70)) opts.push({ kind: "frWarn", weight: 2.4, data: { id: wise.id } });
   }
 
   const sly = sol.filter((r) => { const L = ensurePal(c, r).life; return L && (L.mate === "married" || L.mate === "partnered") && ["spark", "drama", "drifter"].includes(roleOfFriend(r)) && r.level >= 50 && ageOfSafe(c, r) >= 24; })[0];
@@ -526,6 +526,7 @@ export function friendYear(c: Character, _world: WorldState): void {
   for (const o of opts) { r -= o.weight; if (r <= 0) { chosen = o; break; } }
   queueDecision(c, { kind: chosen.kind, data: chosen.data });
   if (chosen.kind === "frLonely") soc.askedLonely = c.age;
+  if (chosen.kind === "frWarn") { const f = rel(c, chosen.data?.id as string); if (f) { const pl = ensurePal(c, f); pl.beats = [...(pl.beats ?? []), `wn${Math.floor(c.age / 4)}`]; } }
   if (chosen.kind === "frFlake") { const f = rel(c, chosen.data?.id as string); if (f) { const pl = ensurePal(c, f); pl.beats = [...(pl.beats ?? []), `fk${Math.floor(c.age / 4)}`]; } }
   soc.qAge = c.age;
 }
