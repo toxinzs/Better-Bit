@@ -2,7 +2,7 @@
 // Core Update or DLC pack landing, major for something that changes the
 // game in a fundamental way. Add a matching CHANGELOG entry (newest first)
 // whenever the version bumps - that's what WhatsNewModal reads from.
-export const APP_VERSION = "3.0.0-alpha.38";
+export const APP_VERSION = "3.0.0-alpha.39";
 
 export type ChangelogEntry = {
   version: string;
@@ -11,6 +11,13 @@ export type ChangelogEntry = {
 };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "3.0.0-alpha.39",
+    title: "Small Screens",
+    highlights: [
+      "On narrow phones the bottom tab labels no longer run into each other: they tighten up, and on the smallest screens Activities reads \"Doing\".",
+    ],
+  },
   {
     version: "3.0.0-alpha.38",
     title: "Second Opinions",

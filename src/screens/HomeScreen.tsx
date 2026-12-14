@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { creatorLabel } from "../engine/creatorCore";
-import { Animated, Easing, Platform, Pressable, SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Animated, Easing, Platform, Pressable, SafeAreaView, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useGameStore } from "../state/gameStore";
 import EventModal from "../components/EventModal";
@@ -376,6 +376,9 @@ function TabButton({
   onPress: () => void;
 }) {
   const scale = useRef(new Animated.Value(1)).current;
+  const vw = useWindowDimensions().width;
+  const narrow = vw < 340;
+  const snug = vw < 400; // five labels share the bar: tighten the tracking on small phones so ACTIVITIES doesn't touch PEOPLE
   useEffect(() => {
     if (active) {
       scale.setValue(0.78);
@@ -392,7 +395,7 @@ function TabButton({
           </View>
         ) : null}
       </Animated.View>
-      <Text style={[styles.tabLabel, active && { color: colors.primary }]}>{tab.label}</Text>
+      <Text numberOfLines={1} style={[styles.tabLabel, snug && { letterSpacing: 0.5 }, narrow && { letterSpacing: 0, fontSize: 7.5 }, active && { color: colors.primary }]}>{vw < 380 && tab.label === "Activities" ? "Doing" : tab.label}</Text>
       {active ? <View style={styles.tabDot} /> : null}
     </TouchableOpacity>
   );
